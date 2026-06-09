@@ -1,0 +1,833 @@
+#!/usr/bin/env python3
+"""
+nl2sql-gen — NL2SQL Schema Explorer & Domain Context
+
+自包含的 SQL Server 数据库 Schema 探索工具 + 语义层领域上下文。
+所有 schema 探索逻辑内嵌，无需外部依赖（除 pymssql 和数据库连接外）。
+
+Usage:
+  nl2sql-gen tables                     # List tables with row counts
+  nl2sql-gen describe <table>           # Column-level details
+  nl2sql-gen schema <table>             # CREATE TABLE DDL
+  nl2sql-gen inspect <table>            # Full table analysis
+  nl2sql-gen sample <table>             # Sample data
+  nl2sql-gen query "<SELECT ...>"       # Execute safe SELECT
+  nl2sql-gen search <keyword>           # Search tables/columns
+  nl2sql-gen list-domains               # List NL2SQL domains
+  nl2sql-gen context <domain>           # Domain context for LLM prompt
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+# ── Paths ──────────────────────────────────────────────────────────────
+
+TOOL_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = TOOL_DIR / "data"
+SCHEMA_PATH = DATA_DIR / "schema.json"
+REFERENCES_DIR = TOOL_DIR / "references"
+
+
+# ── Schema Exploration (fully built-in) ────────────────────────────────
+
+
+def _get_raw_conn(db_config=None):
+    """Get a raw pymssql connection for built-in queries."""
+    cfg = db_config or get_db_config()
+    import pymssql
+    conn = pymssql.connect(
+        host=cfg["host"], port=cfg["port"], database=cfg["database"],
+        user=cfg["user"], password=cfg["password"],
+        timeout=cfg.get("timeout", 30),
+    )
+    return conn
+
+
+def _query_dict(sql, params=None):
+    """Execute SQL and return list of dicts (built-in)."""
+    cfg = get_db_config()
+    conn = _get_raw_conn(cfg)
+    cursor = conn.cursor(as_dict=True)
+    cursor.execute(sql, params or ())
+    rows = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return rows
+
+
+def _escape_id(name):
+    return f"[{name.replace(']', ']]')}]"
+
+
+def _qualify(schema, table):
+    return f"{_escape_id(schema)}.{_escape_id(table)}"
+
+
+# ═══ Built-in metadata functions ═══
+
+_BASE_COL_QUERY = """
+SELECT
+    c.name AS column_name,
+    UPPER(t.name) AS data_type,
+    c.max_length,
+    c.precision,
+    c.scale,
+    c.is_nullable,
+    c.is_identity,
+    COLUMN_DEFAULT AS default_value,
+    c.column_id,
+    c.is_computed
+FROM sys.columns c
+LEFT JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id = OBJECT_ID('{qtable}')
+"""
+
+_BASE_PK_QUERY = """
+SELECT c.name AS column_name
+FROM sys.indexes i
+JOIN sys.index_columns ic ON i.object_id = ic.object_id AND i.index_id = ic.index_id
+JOIN sys.columns c ON ic.object_id = c.object_id AND ic.column_id = c.column_id
+WHERE i.object_id = OBJECT_ID('{qtable}') AND i.is_primary_key = 1
+"""
+
+
+def _builtin_list_tables(schema="dbo", pattern=None, hide_empty=True):
+    """List tables with row counts."""
+    where = f"AND TABLE_SCHEMA = '{schema}'"
+    rows = _query_dict(f"""
+        SELECT TABLE_SCHEMA, TABLE_NAME, TABLE_TYPE, (
+            SELECT SUM(p.rows) FROM sys.partitions p
+            WHERE p.object_id = OBJECT_ID(QUOTENAME(TABLE_SCHEMA) + '.' + QUOTENAME(TABLE_NAME))
+            AND p.index_id IN (0, 1)
+        ) AS row_count
+        FROM INFORMATION_SCHEMA.TABLES
+        WHERE TABLE_CATALOG = DB_NAME() {where}
+        ORDER BY TABLE_SCHEMA, TABLE_NAME
+    """)
+    result = [{"schema": r["TABLE_SCHEMA"], "name": r["TABLE_NAME"],
+               "type": r["TABLE_TYPE"].replace("BASE TABLE", "TABLE"),
+               "rows": r["row_count"] or 0} for r in rows]
+    if hide_empty:
+        result = [r for r in result if r["rows"] > 0]
+    return result
+
+
+def _builtin_describe(table, schema="dbo"):
+    """Column-level details for a table."""
+    qt = _qualify(schema, table)
+    cols = _query_dict(_BASE_COL_QUERY.format(qtable=qt))
+    pks = {r["column_name"] for r in _query_dict(_BASE_PK_QUERY.format(qtable=qt))}
+    return [{
+        "name": c["column_name"], "type": c["data_type"],
+        "max_length": c["max_length"], "precision": c["precision"], "scale": c["scale"],
+        "nullable": bool(c["is_nullable"]), "is_pk": c["column_name"] in pks,
+        "is_identity": bool(c["is_identity"]), "default": c["default_value"],
+        "is_computed": bool(c["is_computed"]),
+    } for c in sorted(cols, key=lambda x: x["column_id"])]
+
+
+def _builtin_ddl(table, schema="dbo"):
+    """Generate CREATE TABLE DDL."""
+    qt = _qualify(schema, table)
+    cols = _query_dict(_BASE_COL_QUERY.format(qtable=qt))
+    pks = {r["column_name"] for r in _query_dict(_BASE_PK_QUERY.format(qtable=qt))}
+
+    lines = [f"CREATE TABLE {qt} ("]
+    col_defs = []
+    for c in sorted(cols, key=lambda x: x["column_id"]):
+        parts = [c["column_name"]]
+        parts.append(c["data_type"])
+        if c["data_type"] in ("VARCHAR", "NVARCHAR", "CHAR", "NCHAR"):
+            parts.append(f"({c['max_length'] if c['max_length'] > 0 else 'MAX'})")
+        col_str = " ".join(parts)
+        if c["is_identity"]:
+            col_str += " IDENTITY(1,1)"
+        if c["is_nullable"] == 0:
+            col_str += " NOT NULL"
+        else:
+            col_str += " NULL"
+        if c["default_value"]:
+            col_str += f" DEFAULT {c['default_value']}"
+        col_defs.append(f"    {col_str}")
+
+    if pks:
+        pk_str = ", ".join(sorted(pks))
+        col_defs.append(f"    PRIMARY KEY ({pk_str})")
+
+    lines.append(",\n".join(col_defs))
+    lines.append(")")
+    return "\n".join(lines)
+
+
+def _builtin_indexes(table, schema="dbo"):
+    """Get index information."""
+    qt = _qualify(schema, table)
+    return _query_dict(f"""
+        SELECT i.name AS index_name, i.type_desc AS index_type,
+            i.is_unique, i.is_primary_key,
+            STUFF((SELECT ', ' + c.name FROM sys.index_columns ic
+                   JOIN sys.columns c ON ic.object_id = c.object_id AND ic.column_id = c.column_id
+                   WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id
+                   ORDER BY ic.key_ordinal FOR XML PATH('')), 1, 2, '') AS columns,
+            i.fill_factor
+        FROM sys.indexes i
+        WHERE i.object_id = OBJECT_ID('{qt}')
+        ORDER BY i.index_id
+    """)
+
+
+def _builtin_fk(table, schema="dbo"):
+    """Get foreign key relationships."""
+    qt = _qualify(schema, table)
+    return _query_dict(f"""
+        SELECT fk.name AS fk_name,
+            OBJECT_NAME(fkc.parent_object_id) AS parent_table,
+            COL_NAME(fkc.parent_object_id, fkc.parent_column_id) AS parent_column,
+            OBJECT_NAME(fkc.referenced_object_id) AS referenced_table,
+            COL_NAME(fkc.referenced_object_id, fkc.referenced_column_id) AS referenced_column
+        FROM sys.foreign_keys fk
+        JOIN sys.foreign_key_columns fkc ON fk.object_id = fkc.constraint_object_id
+        WHERE fk.parent_object_id = OBJECT_ID('{qt}')
+        UNION
+        SELECT fk.name AS fk_name,
+            OBJECT_NAME(fkc.parent_object_id) AS parent_table,
+            COL_NAME(fkc.parent_object_id, fkc.parent_column_id) AS parent_column,
+            OBJECT_NAME(fkc.referenced_object_id) AS referenced_table,
+            COL_NAME(fkc.referenced_object_id, fkc.referenced_column_id) AS referenced_column
+        FROM sys.foreign_keys fk
+        JOIN sys.foreign_key_columns fkc ON fk.object_id = fkc.constraint_object_id
+        WHERE fk.referenced_object_id = OBJECT_ID('{qt}')
+        ORDER BY fk_name
+    """)
+
+
+def _builtin_search(keyword, schema="dbo"):
+    """Search tables and columns by keyword."""
+    like = f"%{keyword}%"
+    tables = _query_dict(f"""
+        SELECT TABLE_SCHEMA, TABLE_NAME, 'TABLE' AS TABLE_TYPE
+        FROM INFORMATION_SCHEMA.TABLES
+        WHERE TABLE_CATALOG = DB_NAME() AND TABLE_SCHEMA = '{schema}'
+          AND TABLE_NAME LIKE '{like}'
+        ORDER BY TABLE_SCHEMA, TABLE_NAME
+    """)
+    columns = _query_dict(f"""
+        SELECT TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, DATA_TYPE
+        FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_CATALOG = DB_NAME() AND TABLE_SCHEMA = '{schema}'
+          AND (COLUMN_NAME LIKE '{like}' OR TABLE_NAME LIKE '{like}')
+        ORDER BY TABLE_SCHEMA, TABLE_NAME, ORDINAL_POSITION
+    """)
+    return {"tables": tables, "columns": columns}
+
+
+def _builtin_relations(tables, schema="dbo"):
+    """Analyze JOIN paths between tables."""
+    results = []
+    for t in tables:
+        got = _builtin_fk(t, schema)
+        for r in got:
+            results.append({
+                "source_table": t,
+                "fk_name": r["fk_name"],
+                "parent_table": r["parent_table"],
+                "parent_column": r["parent_column"],
+                "referenced_table": r["referenced_table"],
+                "referenced_column": r["referenced_column"],
+            })
+    return results
+
+
+def _builtin_sample(table, schema="dbo", rows=5):
+    """Get sample data from table."""
+    cols = _builtin_describe(table, schema)
+    qt = _qualify(schema, table)
+    data = _query_dict(f"SELECT TOP {rows} * FROM {qt}")
+    return {"table": f"{schema}.{table}", "columns": cols, "rows": data}
+
+
+def _builtin_databases():
+    """List accessible databases."""
+    return _query_dict("SELECT name FROM sys.databases WHERE database_id > 4 ORDER BY name")
+
+
+# ═══ Built-in formatters ═══
+
+def _fmt_table_list(data):
+    lines = ["## Tables", "| Schema | Table | Type | Rows |", "|--------|------|------|------|"]
+    for r in data:
+        lines.append(f"| {r['schema']} | {r['name']} | {r['type']} | {r['rows']:,} |")
+    return "\n".join(lines)
+
+
+def _fmt_describe(cols):
+    lines = ["| Column | Type | Nullable | PK | Identity | Default |", "|--------|------|----------|-----|----------|---------|"]
+    for c in cols:
+        nullable = "YES" if c["nullable"] else "NO"
+        pk = "🔑" if c.get("is_pk") else ""
+        ident = "auto" if c.get("is_identity") else ""
+        dflt = (c.get("default") or "")[:30]
+        lines.append(f"| {c['name']} | {c['type']} | {nullable} | {pk} | {ident} | {dflt} |")
+    return "\n".join(lines)
+
+
+def _fmt_indexes(data):
+    if not data:
+        return "(no indexes)"
+    lines = ["| Index Name | Type | Unique | PK | Columns |", "|------------|------|--------|-----|---------|"]
+    for r in data:
+        lines.append(f"| {r['index_name']} | {r['index_type']} | {r['is_unique']} | {r['is_primary_key']} | {r['columns']} |")
+    return "\n".join(lines)
+
+
+def _fmt_fk(data):
+    if not data:
+        return "(no foreign keys)"
+    lines = ["| FK Name | From | Column | → To | Column |", "|---------|------|--------|------|--------|"]
+    for r in data:
+        lines.append(f"| {r['fk_name']} | {r['parent_table']} | {r['parent_column']} | {r['referenced_table']} | {r['referenced_column']} |")
+    return "\n".join(lines)
+
+
+def _fmt_search(result):
+    out = ["### Matching Tables", "| Schema | Table | Type |", "|--------|------|------|"]
+    for r in result.get("tables", []):
+        out.append(f"| {r['TABLE_SCHEMA']} | {r['TABLE_NAME']} | {r['TABLE_TYPE']} |")
+    out.append("\n### Matching Columns")
+    out.append("| Table | Column | Type |")
+    out.append("|--------|--------|------|")
+    for r in result.get("columns", []):
+        out.append(f"| {r['TABLE_NAME']} | {r['COLUMN_NAME']} | {r['DATA_TYPE']} |")
+    return "\n".join(out)
+
+
+def _fmt_relations(data):
+    if not data:
+        return "(no relations found)"
+    out = []
+    current = None
+    for r in data:
+        if r["source_table"] != current:
+            current = r["source_table"]
+            out.append(f"\n**{current}**:")
+        out.append(f"  {r['parent_table']}.{r['parent_column']} → {r['referenced_table']}.{r['referenced_column']}")
+    return "\n".join(out)
+
+
+def _fmt_query_res(columns, rows, row_count, duration):
+    out = [f"**Result:** {row_count} row(s) in {duration:.2f}s", ""]
+    if not rows:
+        return "\n".join(out)
+    col_widths = {c: max(len(c), max((len(str(r.get(c, ''))) for r in rows), default=len(c))) for c in columns}
+    header = "| " + " | ".join(c.ljust(col_widths[c]) for c in columns) + " |"
+    sep = "| " + " | ".join("-" * col_widths[c] for c in columns) + " |"
+    out.append(header)
+    out.append(sep)
+    for r in rows:
+        out.append("| " + " | ".join(str(r.get(c, '')).ljust(col_widths[c]) for c in columns) + " |")
+    return "\n".join(out)
+
+
+def _fmt_sample(result):
+    out = [f"### {result['table']}"]
+    cols = result.get("columns", [])
+    if cols:
+        out.append(f"\n**Columns ({len(cols)}):** {', '.join(c['name'] for c in cols[:10])}{'...' if len(cols) > 10 else ''}")
+    rows = result.get("rows", [])
+    if rows:
+        out.append(f"\n**Sample Data ({len(rows)} rows):**")
+        columns = list(rows[0].keys())[:15]
+        col_w = {c: max(len(c), 12) for c in columns}
+        out.append("| " + " | ".join(c.ljust(col_w[c]) for c in columns) + " |")
+        out.append("| " + " | ".join("-" * col_w[c] for c in columns) + " |")
+        for r in rows:
+            out.append("| " + " | ".join(str(r.get(c, ''))[:20].ljust(col_w[c]) for c in columns) + " |")
+    else:
+        out.append("\n_(no data)_")
+    return "\n".join(out)
+
+
+def _fmt_context(table_name, ddl, indexes, fks, sample_result):
+    """Simple context output."""
+    out = [f"### {table_name}", "", f"```sql\n{ddl}\n```"]
+    if indexes:
+        out.append(f"\n**Indexes:**\n{_fmt_indexes(indexes)}")
+    if fks:
+        out.append(f"\n**Foreign Keys:**\n{_fmt_fk(fks)}")
+    if sample_result:
+        out.append(f"\n**Sample Data:**\n{_fmt_sample(sample_result)}")
+    return "\n".join(out)
+
+
+def _fmt_json(data):
+    return json.dumps(data, ensure_ascii=False, indent=2, default=str)
+# ══════════════════════════════════════════════════════════════════════
+# SQL SCHEMA EXPLORATION SUBCOMMANDS
+# ══════════════════════════════════════════════════════════════════════
+
+def cmd_tables(args):
+    """List tables with row counts (fully built-in)."""
+    rows = _builtin_list_tables(schema=args.schema, pattern=args.pattern, hide_empty=not args.all)
+    print(_fmt_json(rows) if args.json else _fmt_table_list(rows))
+
+
+# ══════════════════════════════════════════════════════════════════════
+# SUBCOMMAND: context (via built-in metadata)
+# ══════════════════════════════════════════════════════════════════════
+
+def _cmd_context_mssql(args):
+    """Full LLM table context (fully built-in)."""
+    for t in args.tables:
+        schema = 'dbo'
+        table = t
+        if '.' in t:
+            schema, table = t.split('.', 1)
+        try:
+            ddl = _builtin_ddl(table, schema)
+            indexes = _builtin_indexes(table, schema)
+            fks = _builtin_fk(table, schema)
+            sample = _builtin_sample(table, schema, rows=args.rows)
+            ctx = _fmt_context(f"{schema}.{table}", ddl, indexes, fks, sample)
+            print(ctx)
+            print()
+        except Exception as e:
+            print(f"❌ {t}: {e}", file=sys.stderr)
+
+
+# ══════════════════════════════════════════════════════════════════════
+# SUBCOMMAND: describe
+# ══════════════════════════════════════════════════════════════════════
+
+def cmd_describe(args):
+    """Column-level details for tables (fully built-in)."""
+    for t in args.tables:
+        schema = 'dbo' if '.' not in t else t.split('.')[0]
+        table_name = t.split('.')[-1]
+        try:
+            cols = _builtin_describe(table_name, schema)
+            print(f"\n=== {t} ===")
+            print(_fmt_json(cols) if args.json else _fmt_describe(cols))
+        except Exception as e:
+            print(f"❌ {t}: {e}", file=sys.stderr)
+
+
+# ══════════════════════════════════════════════════════════════════════
+# SUBCOMMAND: schema / ddl
+# ══════════════════════════════════════════════════════════════════════
+
+def cmd_schema(args):
+    """Get CREATE TABLE DDL (fully built-in)."""
+    for t in args.tables:
+        schema = 'dbo' if '.' not in t else t.split('.')[0]
+        table_name = t.split('.')[-1]
+        try:
+            ddl = _builtin_ddl(table_name, schema)
+            print(ddl)
+            print()
+        except Exception as e:
+            print(f"❌ {t}: {e}", file=sys.stderr)
+
+
+# ══════════════════════════════════════════════════════════════════════
+# SUBCOMMAND: inspect
+# ══════════════════════════════════════════════════════════════════════
+
+def cmd_inspect(args):
+    """Full table analysis (columns + indexes + FK) (fully built-in)."""
+    for t in args.tables:
+        schema = 'dbo' if '.' not in t else t.split('.')[0]
+        table_name = t.split('.')[-1]
+        try:
+            print(f"\n{'='*50}")
+            print(f"🔍 {t}")
+            print(f"{'='*50}")
+            print("\n📋 Columns:")
+            cols = _builtin_describe(table_name, schema)
+            print(_fmt_describe(cols))
+            print("\n📊 Indexes:")
+            idx = _builtin_indexes(table_name, schema)
+            print(_fmt_indexes(idx))
+            print("\n🔗 Foreign Keys:")
+            fks = _builtin_fk(table_name, schema)
+            print(_fmt_fk(fks))
+            print(f"\n📝 DDL:")
+            print(_builtin_ddl(table_name, schema))
+        except Exception as e:
+            print(f"❌ {t}: {e}", file=sys.stderr)
+
+
+# ══════════════════════════════════════════════════════════════════════
+# SUBCOMMAND: sample
+# ══════════════════════════════════════════════════════════════════════
+
+def cmd_sample(args):
+    """Table structure + sample data (fully built-in)."""
+    for t in args.tables:
+        schema = 'dbo' if '.' not in t else t.split('.')[0]
+        table_name = t.split('.')[-1]
+        try:
+            result = _builtin_sample(table_name, schema, rows=args.rows)
+            print(_fmt_sample(result) if not args.json else _fmt_json(result))
+            print()
+        except Exception as e:
+            print(f"❌ {t}: {e}", file=sys.stderr)
+
+
+# ══════════════════════════════════════════════════════════════════════
+# SUBCOMMAND: query
+# ══════════════════════════════════════════════════════════════════════
+
+def cmd_query(args):
+    """Execute safe SELECT (fully built-in)."""
+    import time
+    import re as _re
+    if not _re.match(r"^\s*(SELECT|WITH)\b", args.sql, _re.IGNORECASE):
+        print("❌ Only SELECT/WITH queries allowed", file=sys.stderr)
+        return
+    cfg = get_db_config()
+    conn = _get_raw_conn(cfg)
+    cursor = conn.cursor(as_dict=True)
+    t0 = time.time()
+    try:
+        cursor.execute(args.sql)
+        rows = cursor.fetchmany(args.limit)
+        elapsed = time.time() - t0
+    except Exception as e:
+        print(f"❌ SQL Error: {e}", file=sys.stderr)
+        cursor.close()
+        conn.close()
+        return
+    cursor.close()
+    conn.close()
+    if args.json:
+        print(_fmt_json(rows))
+    else:
+        columns = list(rows[0].keys()) if rows else []
+        print(_fmt_query_res(columns, rows, len(rows), elapsed))
+
+
+# ══════════════════════════════════════════════════════════════════════
+# SUBCOMMAND: search
+# ══════════════════════════════════════════════════════════════════════
+
+def cmd_search(args):
+    """Search tables and columns by keyword (fully built-in)."""
+    result = _builtin_search(args.keyword, schema=args.schema)
+    print(_fmt_json(result) if args.json else _fmt_search(result))
+
+
+# ══════════════════════════════════════════════════════════════════════
+# SUBCOMMAND: fk / indexes / relations
+# ══════════════════════════════════════════════════════════════════════
+
+def cmd_fk(args):
+    """Foreign key relationships (fully built-in)."""
+    for t in args.tables:
+        schema = 'dbo' if '.' not in t else t.split('.')[0]
+        table_name = t.split('.')[-1]
+        try:
+            result = _builtin_fk(table_name, schema)
+            print(f"\n=== {t} ===")
+            print(_fmt_json(result) if args.json else _fmt_fk(result))
+        except Exception as e:
+            print(f"❌ {t}: {e}", file=sys.stderr)
+
+
+def cmd_indexes(args):
+    """Index information (fully built-in)."""
+    for t in args.tables:
+        schema = 'dbo' if '.' not in t else t.split('.')[0]
+        table_name = t.split('.')[-1]
+        try:
+            result = _builtin_indexes(table_name, schema)
+            print(f"\n=== {t} ===")
+            print(_fmt_json(result) if args.json else _fmt_indexes(result))
+        except Exception as e:
+            print(f"❌ {t}: {e}", file=sys.stderr)
+
+
+def cmd_relations(args):
+    """JOIN path analysis (fully built-in)."""
+    result = _builtin_relations(args.tables)
+    print(_fmt_json(result) if args.json else _fmt_relations(result))
+
+
+# ══════════════════════════════════════════════════════════════════════
+# SUBCOMMAND: databases
+# ══════════════════════════════════════════════════════════════════════
+
+def cmd_databases(args):
+    """List accessible databases (fully built-in)."""
+    result = _builtin_databases()
+    if args.json:
+        print(_fmt_json(result))
+    else:
+        for r in result:
+            print(r["name"])
+
+# ══════════════════════════════════════════════════════════════════════
+# SEMANTIC LAYER: DOMAIN CONTEXT
+# ══════════════════════════════════════════════════════════════════════
+
+def load_schema() -> dict:
+    if not SCHEMA_PATH.exists():
+        print(f"❌ schema.json not found at {SCHEMA_PATH}", file=sys.stderr)
+        sys.exit(1)
+    with open(SCHEMA_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def list_domains() -> list[dict]:
+    schema = load_schema()
+    return schema.get("domains", [])
+
+
+# ── Database Connection ────────────────────────────────────────────────
+
+def get_db_config() -> dict:
+    """Load DB config from env vars or config file."""
+    config = {
+        "host": os.environ.get("NL2SQL_DB_HOST", "192.168.131.11"),
+        "port": int(os.environ.get("NL2SQL_DB_PORT", "1433")),
+        "database": os.environ.get("NL2SQL_DB_NAME", "cssd80-lhl"),
+        "user": os.environ.get("NL2SQL_DB_USER", "sa"),
+        "password": os.environ.get("NL2SQL_DB_PASSWORD", "ZHAOhang1234"),
+        "timeout": int(os.environ.get("NL2SQL_DB_TIMEOUT", "30")),
+    }
+    # Check for config file override
+    config_file = os.environ.get("NL2SQL_CONFIG")
+    if config_file and os.path.exists(config_file):
+        with open(config_file, encoding='utf-8') as f:
+            file_cfg = json.load(f)
+            config.update(file_cfg.get("database", file_cfg))
+    return config
+
+
+def get_connection(db_config: dict = None):
+    """Create pymssql connection."""
+    import pymssql
+    cfg = db_config or get_db_config()
+    return pymssql.connect(
+        host=cfg["host"],
+        port=cfg["port"],
+        database=cfg["database"],
+        user=cfg["user"],
+        password=cfg["password"],
+        timeout=cfg.get("timeout", 30),
+    )
+
+
+# ══════════════════════════════════════════════════════════════════════
+# SUBCOMMAND: list-domains
+# ══════════════════════════════════════════════════════════════════════
+
+def cmd_list_domains(args):
+    """List all available domains."""
+    domains = list_domains()
+    print(f"{'Domain Name':<30} {'Core Tables':<40} Description")
+    print(f"{'─'*30}  {'─'*40}  {'─'*30}")
+    for d in domains:
+        tables = ", ".join(d.get("core_tables", []))
+        desc = d.get("description", "")[:50]
+        print(f"{d['domain_name']:<30} {tables:<40} {desc}")
+    print(f"\nTotal: {len(domains)} domains")
+
+
+# ══════════════════════════════════════════════════════════════════════
+# SUBCOMMAND: context
+# ══════════════════════════════════════════════════════════════════════
+
+def build_domain_context(domain_name: str) -> dict:
+    """Extract generation context for a single domain."""
+    schema = load_schema()
+
+    domain = None
+    for d in schema.get("domains", []):
+        if d.get("domain_name") == domain_name:
+            domain = d
+            break
+    if not domain:
+        print(f"❌ Domain '{domain_name}' not found", file=sys.stderr)
+        sys.exit(1)
+
+    table_meta = schema.get("table_metadata", {})
+
+    table_structures = {}
+    for tname in domain.get("tables", []):
+        meta = table_meta.get(tname)
+        if not meta:
+            continue
+        columns = []
+        for col in meta.get("columns", []):
+            if col.get("priority") in ("recommended", "allowed"):
+                columns.append({
+                    "name": col["name"],
+                    "type": col["type"],
+                    "is_pk": col.get("is_pk", False),
+                })
+        fk_relations = []
+        for jp in domain.get("preferred_join_paths", []):
+            if jp.get("is_supported") and tname in jp.get("tables", []):
+                fk_relations.append(jp["tables"])
+        table_structures[tname] = {"columns": columns, "related_via_joins": fk_relations}
+
+    fields_dict_path = REFERENCES_DIR / "field_dictionary.json"
+    field_meanings = {}
+    if fields_dict_path.exists():
+        with open(fields_dict_path, encoding='utf-8') as f:
+            fd = json.load(f)
+        field_meanings = fd.get("domain_specific", {}).get(domain_name, {})
+
+    return {
+        "domain_name": domain_name,
+        "description": domain.get("description", ""),
+        "aliases": domain.get("aliases", []),
+        "core_tables": domain.get("core_tables", []),
+        "all_tables": domain.get("tables", []),
+        "preferred_join_paths": [
+            jp for jp in domain.get("preferred_join_paths", []) if jp.get("is_supported")
+        ],
+        "defaults": domain.get("defaults", []),
+        "table_structures": table_structures,
+        "field_meanings": field_meanings,
+        "recommended_tables": domain.get("recommended_tables", []),
+    }
+
+
+def cmd_context(args):
+    """Print domain context for LLM prompt construction."""
+    ctx = build_domain_context(args.domain)
+
+    print(f"# Domain: {ctx['domain_name']}")
+    print(f"# Description: {ctx['description']}")
+    print(f"# Aliases: {', '.join(ctx['aliases'])}")
+    print()
+
+    print("## Core Tables")
+    for t in ctx["core_tables"]:
+        print(f"- {t}")
+
+    print(f"\n## All Tables ({len(ctx['all_tables'])})")
+    for tname, struct in ctx["table_structures"].items():
+        cols = struct["columns"]
+        pk = [c["name"] for c in cols if c["is_pk"]]
+        print(f"\n### {tname}")
+        print(f"  PK: {', '.join(pk) if pk else '(none)'}")
+        print(f"  Columns ({len(cols)}):")
+        for c in cols:
+            hint = ctx["field_meanings"].get(f"{tname.split('_')[-1]}.{c['name']}", "")
+            note = f" ({hint})" if hint else ""
+            pk_mark = " 🔑" if c["is_pk"] else ""
+            print(f"    - {c['name']} ({c['type']}){pk_mark}{note}")
+
+    print(f"\n## Preferred JOIN Paths ({len(ctx['preferred_join_paths'])})")
+    for jp in ctx["preferred_join_paths"]:
+        print(f"  {' → '.join(jp['tables'])}")
+
+    print(f"\n## Business Defaults")
+    for d in ctx["defaults"]:
+        print(f"  - {d}")
+
+    if ctx["field_meanings"]:
+        print(f"\n## Field Meanings")
+        for field, meaning in ctx["field_meanings"].items():
+            print(f"  - {field}: {meaning}")
+
+
+# ══════════════════════════════════════════════════════════════════════
+# MAIN
+# ══════════════════════════════════════════════════════════════════════
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="nl2sql-gen — NL2SQL Schema Explorer & Domain Context (self-contained)",
+    )
+    parser.add_argument("--version", action="version", version="nl2sql-gen 1.0.0")
+
+    sub = parser.add_subparsers(dest="command", help="Available commands")
+
+    # ── Semantic Layer ──
+    p_list = sub.add_parser("list-domains", help="List available business domains")
+    p_list.set_defaults(func=cmd_list_domains)
+
+    p_ctx = sub.add_parser("context", help="Show domain context for LLM prompt")
+    p_ctx.add_argument("domain", help="Domain name")
+    p_ctx.set_defaults(func=cmd_context)
+
+    # ── Schema Exploration ──
+    p_tables = sub.add_parser("tables", help="List tables with row counts")
+    p_tables.add_argument("--schema", default="dbo", help="Schema filter")
+    p_tables.add_argument("--pattern", help="Table name pattern (SQL LIKE)")
+    p_tables.add_argument("--all", action="store_true", help="Include empty tables")
+    p_tables.add_argument("--json", action="store_true", help="JSON output")
+    p_tables.set_defaults(func=cmd_tables)
+
+    p_ctx2 = sub.add_parser("mssql-context", help="Full LLM table context from live DB")
+    p_ctx2.add_argument("tables", nargs="+", help="Table name(s)")
+    p_ctx2.add_argument("--rows", type=int, default=5, help="Sample rows per table")
+    p_ctx2.set_defaults(func=_cmd_context_mssql)
+
+    p_desc = sub.add_parser("describe", help="Column-level details for tables")
+    p_desc.add_argument("tables", nargs="+")
+    p_desc.add_argument("--json", action="store_true")
+    p_desc.set_defaults(func=cmd_describe)
+
+    p_sch = sub.add_parser("schema", help="Get CREATE TABLE DDL")
+    p_sch.add_argument("tables", nargs="+")
+    p_sch.set_defaults(func=cmd_schema)
+
+    p_insp = sub.add_parser("inspect", help="Full table analysis (columns + indexes + FK)")
+    p_insp.add_argument("tables", nargs="+")
+    p_insp.set_defaults(func=cmd_inspect)
+
+    p_samp = sub.add_parser("sample", help="Table structure + sample data")
+    p_samp.add_argument("tables", nargs="+")
+    p_samp.add_argument("--rows", type=int, default=5)
+    p_samp.add_argument("--json", action="store_true")
+    p_samp.set_defaults(func=cmd_sample)
+
+    p_q = sub.add_parser("query", help="Execute safe SELECT query")
+    p_q.add_argument("sql", help="SQL query")
+    p_q.add_argument("--limit", type=int, default=100)
+    p_q.add_argument("--json", action="store_true")
+    p_q.set_defaults(func=cmd_query)
+
+    p_srch = sub.add_parser("search", help="Search tables and columns by keyword")
+    p_srch.add_argument("keyword", help="Search keyword")
+    p_srch.add_argument("--schema", default="dbo", help="Schema filter")
+    p_srch.add_argument("--json", action="store_true")
+    p_srch.set_defaults(func=cmd_search)
+
+    p_fk = sub.add_parser("fk", help="Foreign key relationships")
+    p_fk.add_argument("tables", nargs="+")
+    p_fk.add_argument("--json", action="store_true")
+    p_fk.set_defaults(func=cmd_fk)
+
+    p_idx = sub.add_parser("indexes", help="Index information")
+    p_idx.add_argument("tables", nargs="+")
+    p_idx.add_argument("--json", action="store_true")
+    p_idx.set_defaults(func=cmd_indexes)
+
+    p_rel = sub.add_parser("relations", help="JOIN path analysis across tables")
+    p_rel.add_argument("tables", nargs="+")
+    p_rel.add_argument("--json", action="store_true")
+    p_rel.set_defaults(func=cmd_relations)
+
+    p_db = sub.add_parser("databases", help="List accessible databases")
+    p_db.add_argument("--json", action="store_true")
+    p_db.set_defaults(func=cmd_databases)
+
+    args = parser.parse_args()
+    if not args.command:
+        parser.print_help()
+        sys.exit(1)
+
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()
