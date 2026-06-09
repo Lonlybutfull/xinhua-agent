@@ -1,0 +1,895 @@
+{
+  "domain": "wash_monitoring",
+  "generated_count": 13,
+  "queries": [
+    {
+      "id": "wash_monitoring_q01",
+      "nl": "查一下1号负压清洗机2025年7月份的清洗记录",
+      "sql": "SELECT TOP 10 WashBatch, WashDeviceName, WashStartTime, WashEndTime, OperatorUserName, WashFlag, WashCheckFlag FROM T_Wash_Items WHERE IsDelete = 0 AND HospitalID = 'HS0001' AND WashDeviceID = 'DCWS01' AND WashDeviceName = N'1号负压清洗机' AND WashStartTime >= '2025-07-01' AND WashStartTime < '2025-08-01' ORDER BY WashStartTime DESC",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Wash_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院"
+        },
+        {
+          "field": "WashDeviceID",
+          "op": "=",
+          "value": "DCWS01",
+          "reason": "指定清洗设备编号"
+        },
+        {
+          "field": "WashDeviceName",
+          "op": "=",
+          "value": "1号负压清洗机",
+          "reason": "指定清洗设备名称（排除同ID的测试设备记录）"
+        },
+        {
+          "field": "WashStartTime",
+          "op": "BETWEEN",
+          "value": "2025-07-01 ~ 2025-08-01",
+          "reason": "7月份时间范围"
+        }
+      ],
+      "explanation": "查询1号负压清洗机（DCWS01）在2025年7月的清洗记录，按开始时间倒序排列，显示最近10条。包含设备名称、操作人员、清洗标志和质量检查标志。",
+      "tags": [
+        "时间筛选",
+        "设备条件",
+        "清洗记录查询"
+      ],
+      "validated": true,
+      "domain": "wash_monitoring",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — 所有字段T_Wash_Items表中均存在",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0, HospitalID='HS0001' 业务默认值正确",
+        "business_logic": "PASS — WashDeviceID与WashDeviceName双重匹配合理",
+        "nl_quality": "MINOR_ISSUE — NL说'今年7月份'但SQL硬编码2025年",
+        "issues": [
+          "已修复：NL中的\"今年\"已改为\"2025年\"，与SQL保持一致"
+        ],
+        "fix_suggestion": "已修复：NL已改为\"2025年7月份\""
+      },
+      "variations": [
+        "帮我查一下1号负压清洗机7月份洗了多少批，列一下",
+        "查询一号负压清洗机（DCWS01）在七月份的清洗批次记录，显示前十条",
+        "1号负压清洗机7月的清洗记录有哪些？",
+        "我想看看1号负压清洗机今年七月份的清洗工作情况，把设备名、操作员、时间和状态都列出来",
+        "7月份1号清洗机的清洗台账调出来看看"
+      ],
+      "fixed": true,
+      "fix_applied": "NL中的\"今年\"改为\"2025年\"，与SQL硬编码的2025年保持一致"
+    },
+    {
+      "id": "wash_monitoring_q02",
+      "nl": "查一下操作员柴剑虹最近的清洗记录",
+      "sql": "SELECT TOP 10 WashBatch, WashDeviceName, WashStartTime, WashEndTime, WashFlag, WashCheckFlag FROM T_Wash_Items WHERE IsDelete = 0 AND HospitalID = 'HS0001' AND OperatorUserName = N'柴剑虹' ORDER BY CreateTime DESC",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Wash_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院"
+        },
+        {
+          "field": "OperatorUserName",
+          "op": "=",
+          "value": "柴剑虹",
+          "reason": "指定操作人员姓名"
+        }
+      ],
+      "explanation": "按操作人员姓名查询清洗记录，按创建时间倒序显示最近10条。适用于追溯特定操作员的清洗工作量。",
+      "tags": [
+        "人员条件",
+        "操作员查询",
+        "清洗记录查询"
+      ],
+      "validated": true,
+      "domain": "wash_monitoring",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — 所有字段在T_Wash_Items表中均存在",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0, HospitalID='HS0001' 正确",
+        "business_logic": "PASS — ORDER BY CreateTime DESC配合TOP 10合理体现'最近'",
+        "nl_quality": "PASS — 口吻自然，符合医院工作人员查询习惯",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "柴剑虹最近洗了哪些批次？给我列一下",
+        "查询操作员柴剑虹最近的清洗记录，显示批次号、设备名称、时间和状态",
+        "柴剑虹最近的清洗台账调出来",
+        "帮我看看柴剑虹最近操作的几批清洗记录",
+        "按操作员柴剑虹查一下最近的清洗批次，要最新的10条"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "wash_monitoring_q03",
+      "nl": "查一下2号Victor6000清洗机7月份洗了哪些器械包",
+      "sql": "SELECT DISTINCT TOP 20 w.WashBatch, w.WashStartTime, w.WashDeviceName, wc.PackageName, wc.PackageBarcode, wc.Number FROM T_Wash_Items w JOIN T_Wash_Items_Content wc ON w.ID = wc.ID WHERE w.IsDelete = 0 AND w.HospitalID = 'HS0001' AND wc.IsDelete = 0 AND w.WashDeviceID = 'DCWS02' AND w.WashDeviceName = N'2号Victor6000清洗机' AND w.WashStartTime >= '2025-07-01' AND w.WashStartTime < '2025-08-01' ORDER BY w.WashStartTime DESC",
+      "query_type": "list",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Wash_Items",
+        "T_Wash_Items_Content"
+      ],
+      "joins": [
+        "T_Wash_Items.ID = T_Wash_Items_Content.ID（清洗主表关联清洗内容明细）"
+      ],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院"
+        },
+        {
+          "field": "WashDeviceID",
+          "op": "=",
+          "value": "DCWS02",
+          "reason": "指定清洗设备"
+        },
+        {
+          "field": "WashStartTime",
+          "op": "BETWEEN",
+          "value": "2025-07-01 ~ 2025-08-01",
+          "reason": "7月份时间范围"
+        },
+        {
+          "field": "wc.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        }
+      ],
+      "explanation": "通过JOIN清洗主表和清洗内容表，查询指定清洗设备在7月份清洗的器械包清单。使用DISTINCT去重，显示批次、设备、包名和数量。额外过滤wc.IsDelete=0确保内容表数据有效性。",
+      "tags": [
+        "设备条件",
+        "时间筛选",
+        "包内容查询",
+        "JOIN关联"
+      ],
+      "validated": true,
+      "domain": "wash_monitoring",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — 所有字段在对应表中均存在",
+        "join_check": "PASS — w.ID = wc.ID 与schema.json中join_edges记录一致，ID作为T_Wash_Items_Content的外键关联主表PK，OrderID为组合键第二部分确保一对多正确",
+        "defaults_check": "PASS — w.IsDelete=0, w.HospitalID='HS0001' 正确",
+        "business_logic": "PASS — DISTINCT去重合理，同一批次中相同包名因OrderID不同可能出现多条",
+        "nl_quality": "PASS — 表达自然，'7月份'未指定年份属于合理省略",
+        "issues": [
+          "已修复：添加 wc.IsDelete = 0 条件"
+        ],
+        "fix_suggestion": "已修复：WHERE子句已添加 wc.IsDelete = 0"
+      },
+      "variations": [
+        "二号Victor6000清洗机7月份洗过什么包？列一下包名和数量",
+        "查询2号Victor6000清洗机在7月份清洗的所有器械包明细",
+        "7月份2号清洗机洗了哪些包，我要看包名和条码",
+        "把2号Victor6000清洗机7月份的清洗内容调出来，看看洗了哪些种类",
+        "2号机7月份清洗记录里的包内容清单拉一下"
+      ],
+      "fixed": true,
+      "fix_applied": "添加 wc.IsDelete = 0 条件，与Q12保持一致"
+    },
+    {
+      "id": "wash_monitoring_q04",
+      "nl": "查一下批次*0WS251029-10-24482的详细清洗信息",
+      "sql": "SELECT ID, WashBatch, WashDeviceID, WashDeviceName, OperatorUserName, WashStartTime, WashEndTime, WashFlag, WashCheckFlag, ProgramName, WashRouterID, ProcessDepartmentID, WashCheckTime, WashCheckUserName FROM T_Wash_Items WHERE IsDelete = 0 AND WashBatch = '*0WS251029-10-24482'",
+      "query_type": "detail",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Wash_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "WashBatch",
+          "op": "=",
+          "value": "*0WS251029-10-24482",
+          "reason": "按清洗批次号精确查询"
+        }
+      ],
+      "explanation": "根据清洗批次号查询单条清洗记录的详细信息，包括设备信息、操作人员、时间范围、清洗状态、质量检查状态、程序名称和清洗路径等。",
+      "tags": [
+        "批次查询",
+        "精确匹配",
+        "清洗详情",
+        "状态信息"
+      ],
+      "validated": true,
+      "domain": "wash_monitoring",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — 所有字段在T_Wash_Items表中均存在，包括ProgramName(程序名称)、WashRouterID(清洗路径)、ProcessDepartmentID(处理科室)、WashCheckTime(检查时间)、WashCheckUserName(检查人)",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0 正确",
+        "business_logic": "PASS — 按批次号精确查询单条记录的详细字段，信息覆盖全面",
+        "nl_quality": "PASS — 精确指定批次号，与实际医院信息系统中的条码查询习惯一致",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "批次*0WS251029-10-24482的详细清洗信息给我看看",
+        "我要查一下*0WS251029-10-24482这个批次的清洗详情，包括设备、程序、检查信息",
+        "查看清洗批次*0WS251029-10-24482的全部信息",
+        "这个批次*0WS251029-10-24482是谁洗的、什么时候洗的、洗了多久？",
+        "把批次号*0WS251029-10-24482的清洗记录详细内容调出来"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "wash_monitoring_q05",
+      "nl": "看一下批次*0WS251029-10-24482具体洗了哪些包,各洗了几个",
+      "sql": "SELECT w.WashBatch, wc.OrderID, wc.PackageName, wc.PackageBarcode, wc.Number, wc.RegisterUserName, wc.RegisterDateTime FROM T_Wash_Items w JOIN T_Wash_Items_Content wc ON w.ID = wc.ID WHERE w.IsDelete = 0 AND wc.IsDelete = 0 AND w.WashBatch = '*0WS251029-10-24482' ORDER BY wc.OrderID",
+      "query_type": "detail",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Wash_Items",
+        "T_Wash_Items_Content"
+      ],
+      "joins": [
+        "T_Wash_Items.ID = T_Wash_Items_Content.ID（清洗主表关联清洗内容明细）"
+      ],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "WashBatch",
+          "op": "=",
+          "value": "*0WS251029-10-24482",
+          "reason": "按清洗批次号精确查询"
+        },
+        {
+          "field": "wc.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        }
+      ],
+      "explanation": "查询指定清洗批次内的所有器械包明细，按行号排序显示每个包的名称、条码、数量和登记信息。适用于追溯单批次清洗内容。同时过滤清洗内容表的IsDelete=0。",
+      "tags": [
+        "批次查询",
+        "包内容查询",
+        "JOIN关联",
+        "精确匹配"
+      ],
+      "validated": true,
+      "domain": "wash_monitoring",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — 所有字段在对应表中均存在，T_Wash_Items_Content包含OrderID、PackageName、PackageBarcode、Number、RegisterUserName、RegisterDateTime",
+        "join_check": "PASS — w.ID = wc.ID 正确，符合schema中定义的JOIN关系",
+        "defaults_check": "PASS — w.IsDelete=0 正确，缺少HospitalID但通过批次号精确匹配已足够约束",
+        "business_logic": "PASS — ORDER BY wc.OrderID正确按行号排序",
+        "nl_quality": "PASS — 自然承接Q04的追问风格",
+        "issues": [
+          "已修复：添加 wc.IsDelete = 0 条件"
+        ],
+        "fix_suggestion": "已修复：WHERE子句已添加 wc.IsDelete = 0"
+      },
+      "variations": [
+        "批次*0WS251029-10-24482里面具体有哪些包？每个包洗了几个？",
+        "查一下*0WS251029-10-24482这个批次的清洗内容，包名和数量都列出来",
+        "我要看批次*0WS251029-10-24482洗了哪些器械包，按顺序排列",
+        "这个批次*0WS251029-10-24482的清洗明细拉一下，谁登记的也显示出来",
+        "批次*0WS251029-10-24482的包内容清单，包含条码和数量"
+      ],
+      "fixed": true,
+      "fix_applied": "添加 wc.IsDelete = 0 条件"
+    },
+    {
+      "id": "wash_monitoring_q06",
+      "nl": "统计一下各台清洗设备2025年的清洗批次数量",
+      "sql": "SELECT WashDeviceID, WashDeviceName, COUNT(*) AS WashCount FROM T_Wash_Items WHERE IsDelete = 0 AND HospitalID = 'HS0001' AND WashDeviceID != '' AND WashStartTime >= '2025-01-01' AND WashStartTime < '2026-01-01' GROUP BY WashDeviceID, WashDeviceName ORDER BY WashCount DESC",
+      "query_type": "count",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Wash_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院"
+        },
+        {
+          "field": "WashDeviceID",
+          "op": "!=",
+          "value": "''",
+          "reason": "排除空设备ID"
+        },
+        {
+          "field": "WashStartTime",
+          "op": "BETWEEN",
+          "value": "2025-01-01 ~ 2026-01-01",
+          "reason": "2025年全年范围"
+        }
+      ],
+      "explanation": "按清洗设备分组统计2025年全年的清洗批次数量，按数量倒序排列。可直观看出各台清洗设备的工作量分布。",
+      "tags": [
+        "统计查询",
+        "设备条件",
+        "分组统计",
+        "时间筛选"
+      ],
+      "validated": true,
+      "domain": "wash_monitoring",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — 所有字段在T_Wash_Items表中存在",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0, HospitalID='HS0001' 正确；WashDeviceID!=''是合理的空值排除",
+        "business_logic": "PASS — GROUP BY语义正确，WashDeviceID和WashDeviceName同时分组确保设备名正确聚合",
+        "nl_quality": "MINOR_ISSUE — NL中的'今年'与SQL硬编码的2025年不一致",
+        "issues": [
+          "已修复：NL中的\"今年\"已改为\"2025年\"，与SQL保持一致"
+        ],
+        "fix_suggestion": "已修复：NL已改为\"2025年\""
+      },
+      "variations": [
+        "今年每台清洗设备分别洗了多少批？排个序",
+        "按清洗设备统计今年的清洗批次数量，从多到少排列",
+        "各台清洗机今年一共洗了多少批次？我要看工作量对比",
+        "统计今年各台清洗设备的清洗批次数量，看看哪台用得最多",
+        "今年的清洗工作量分布情况，按设备统计批次数"
+      ],
+      "fixed": true,
+      "fix_applied": "NL中的\"今年\"改为\"2025年\"，与SQL硬编码的2025年保持一致"
+    },
+    {
+      "id": "wash_monitoring_q07",
+      "nl": "统计一下2025年每个月清洗了多少批",
+      "sql": "SELECT YEAR(WashStartTime) AS WashYear, MONTH(WashStartTime) AS WashMonth, COUNT(*) AS BatchCount FROM T_Wash_Items WHERE IsDelete = 0 AND HospitalID = 'HS0001' AND WashStartTime >= '2025-01-01' AND WashStartTime < '2026-01-01' GROUP BY YEAR(WashStartTime), MONTH(WashStartTime) ORDER BY WashYear, WashMonth",
+      "query_type": "count",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Wash_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院"
+        },
+        {
+          "field": "WashStartTime",
+          "op": "BETWEEN",
+          "value": "2025-01-01 ~ 2026-01-01",
+          "reason": "2025年全年范围"
+        }
+      ],
+      "explanation": "使用YEAR和MONTH日期函数按月分组统计清洗批次数量，展示2025年各月清洗工作量的月度趋势。带日期函数属于函数类查询。",
+      "tags": [
+        "统计查询",
+        "时间筛选",
+        "日期函数",
+        "分组统计",
+        "月度趋势"
+      ],
+      "validated": true,
+      "domain": "wash_monitoring",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — YEAR()和MONTH()是SQL Server内置日期函数，字段引用正确",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0, HospitalID='HS0001' 正确",
+        "business_logic": "PASS — GROUP BY YEAR/MONTH正确实现月度聚合",
+        "nl_quality": "MINOR_ISSUE — NL中的'今年'与SQL中的2025年不一致",
+        "issues": [
+          "已修复：NL中的\"今年\"已改为\"2025年\"，与SQL保持一致"
+        ],
+        "fix_suggestion": "已修复：NL已改为\"2025年\""
+      },
+      "variations": [
+        "今年每个月的清洗批次统计报表看一下",
+        "按月统计今年的清洗批次数量，看看趋势",
+        "今年1到12月每个月分别洗了多少批？",
+        "清洗批次月度统计：今年各月批次数量一览",
+        "每个月的清洗量统计，我要看今年的月度趋势"
+      ],
+      "fixed": true,
+      "fix_applied": "NL中的\"今年\"改为\"2025年\"，与SQL硬编码的2025年保持一致"
+    },
+    {
+      "id": "wash_monitoring_q08",
+      "nl": "算一下2025年各台清洗设备的平均清洗时长是多少分钟",
+      "sql": "SELECT WashDeviceID, WashDeviceName, COUNT(*) AS TotalBatches, AVG(DATEDIFF(SECOND, WashStartTime, WashEndTime) / 60.0) AS AvgWashMinutes, MAX(DATEDIFF(SECOND, WashStartTime, WashEndTime) / 60.0) AS MaxWashMinutes FROM T_Wash_Items WHERE IsDelete = 0 AND HospitalID = 'HS0001' AND WashDeviceID != '' AND WashStartTime >= '2025-01-01' AND WashStartTime < '2026-01-01' AND WashStartTime IS NOT NULL AND WashEndTime IS NOT NULL AND DATEDIFF(SECOND, WashStartTime, WashEndTime) BETWEEN 0 AND 86400 GROUP BY WashDeviceID, WashDeviceName ORDER BY AvgWashMinutes DESC",
+      "query_type": "aggregation",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Wash_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院"
+        },
+        {
+          "field": "WashDeviceID",
+          "op": "!=",
+          "value": "''",
+          "reason": "排除空设备ID"
+        },
+        {
+          "field": "WashStartTime",
+          "op": "BETWEEN",
+          "value": "2025-01-01 ~ 2026-01-01",
+          "reason": "2025年全年范围"
+        },
+        {
+          "field": "WashStartTime",
+          "op": "IS NOT NULL",
+          "value": "",
+          "reason": "排除空开始时间"
+        },
+        {
+          "field": "WashEndTime",
+          "op": "IS NOT NULL",
+          "value": "",
+          "reason": "排除空结束时间"
+        },
+        {
+          "field": "DATEDIFF",
+          "op": "BETWEEN",
+          "value": "0 ~ 86400秒",
+          "reason": "排除异常长清洗记录（1天内）"
+        }
+      ],
+      "explanation": "使用DATEDIFF函数计算每批次清洗时长（秒），再求平均和最大时长（转换为分钟）。按设备分组统计，过滤异常值。包含聚合函数和日期函数，属于复杂函数类查询。",
+      "tags": [
+        "统计查询",
+        "设备条件",
+        "日期函数",
+        "聚合函数",
+        "清洗时长",
+        "分组统计"
+      ],
+      "validated": true,
+      "domain": "wash_monitoring",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — 所有字段引用正确，DATEDIFF是SQL Server内置函数",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0, HospitalID='HS0001', WashDeviceID!='' 正确",
+        "business_logic": "PASS — 该SQL质量很高。DATEDIFF转换为分钟用/60.0确保浮点精度，IS NOT NULL过滤空时间，BETWEEN 0 AND 86400排除异常数据（超过1天的记录），都是良好的防御性编程实践",
+        "nl_quality": "MINOR_ISSUE — NL说'今年各台设备的平均清洗时长'但SQL硬编码2025年；NL仅要求平均时长，SQL额外返回了总批次数和最大时长属于增值信息，不扣分",
+        "issues": [
+          "已修复：NL中的\"今年\"已改为\"2025年\"，与SQL保持一致"
+        ],
+        "fix_suggestion": "已修复：NL已改为\"2025年\""
+      },
+      "variations": [
+        "今年每台清洗机的平均清洗时间是多少分钟？",
+        "各台清洗设备今年的平均清洗时长算一下，单位分钟",
+        "计算今年各清洗机的平均清洗耗时，看看哪台效率最高",
+        "统计今年各清洗设备的清洗时长，平均和最长都要",
+        "今年每台清洗机洗一锅平均要多久？"
+      ],
+      "fixed": true,
+      "fix_applied": "NL中的\"今年\"改为\"2025年\"，与SQL硬编码的2025年保持一致"
+    },
+    {
+      "id": "wash_monitoring_q09",
+      "nl": "看看还有哪些清洗批次没完成的",
+      "sql": "SELECT ID, WashBatch, WashDeviceName, OperatorUserName, WashStartTime, WashEndTime, WashFlag, WashCheckFlag FROM T_Wash_Items WHERE IsDelete = 0 AND HospitalID = 'HS0001' AND WashFlag = 0 ORDER BY WashStartTime DESC",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Wash_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院"
+        },
+        {
+          "field": "WashFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "未完成清洗（0=未完成, 1=已完成, 2=异常）"
+        }
+      ],
+      "explanation": "查询WashFlag=0的清洗批次，即尚未完成清洗的记录。显示设备名称、操作人员和起止时间，按开始时间倒序。",
+      "tags": [
+        "状态查询",
+        "未完成",
+        "清洗标志",
+        "设备条件"
+      ],
+      "validated": true,
+      "domain": "wash_monitoring",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — 所有字段在T_Wash_Items表中存在",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0, HospitalID='HS0001' 正确；WashFlag=0语义正确（0=未完成）",
+        "business_logic": "PASS — 符合域默认值定义'未完成清洗的批次信息:WashFlag<>1'，用WashFlag=0正确过滤未完成批次",
+        "nl_quality": "PASS — '看看还有哪些没完成的'是典型的CSSD工作人员日常口吻",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "还有哪些清洗批次没洗完？给我列一下",
+        "查询未完成的清洗批次清单",
+        "哪些批次的清洗还没做完？按时间排一下",
+        "清洗未完成的批次有哪些？我要看设备和操作员信息",
+        "把还没洗完的清洗批次都调出来，最近的在前面"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "wash_monitoring_q10",
+      "nl": "查一下洗完了但还没做质量检查的批次",
+      "sql": "SELECT ID, WashBatch, WashDeviceName, OperatorUserName, WashStartTime, WashEndTime, WashCheckFlag FROM T_Wash_Items WHERE IsDelete = 0 AND HospitalID = 'HS0001' AND WashFlag = 1 AND WashCheckFlag = 0 ORDER BY WashEndTime DESC",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Wash_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院"
+        },
+        {
+          "field": "WashFlag",
+          "op": "=",
+          "value": "1",
+          "reason": "已完成清洗"
+        },
+        {
+          "field": "WashCheckFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "未做质量检查（0=未检查, 1=已检查, 2=异常）"
+        }
+      ],
+      "explanation": "联合查询WashFlag=1（已完成清洗）且WashCheckFlag=0（未做质量检查）的批次，按清洗结束时间倒序排列。帮助质控人员找到待检查批次。",
+      "tags": [
+        "状态查询",
+        "质量检查",
+        "清洗标志",
+        "未检查"
+      ],
+      "validated": true,
+      "domain": "wash_monitoring",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — 所有字段在T_Wash_Items表中存在",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0, HospitalID='HS0001' 正确；WashFlag=1(已完成)且WashCheckFlag=0(未检查)完全符合域默认值定义",
+        "business_logic": "PASS — 质控场景典型查询，语义准确",
+        "nl_quality": "PASS — '洗完了但还没做质量检查'是CSSD质控人员的自然表述",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "洗完了但还没质检的批次有哪些？",
+        "查询清洗已完成但质量检查未做的批次",
+        "哪些批次洗完了还没检查质量？按结束时间排",
+        "清洗完成待质检的批次清单拉一下",
+        "看看还有哪些洗好但没做质量检查的批次，时间久的优先"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "wash_monitoring_q11",
+      "nl": "查一下哪些批次洗完了超过3天还没做质量检查的",
+      "sql": "SELECT ID, WashBatch, WashDeviceName, OperatorUserName, WashEndTime, DATEDIFF(DAY, WashEndTime, GETDATE()) AS DaysSinceWashEnd FROM T_Wash_Items WHERE IsDelete = 0 AND HospitalID = 'HS0001' AND WashFlag = 1 AND WashCheckFlag = 0 AND DATEDIFF(DAY, WashEndTime, GETDATE()) > 3 ORDER BY WashEndTime",
+      "query_type": "expiry_check",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Wash_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院"
+        },
+        {
+          "field": "WashFlag",
+          "op": "=",
+          "value": "1",
+          "reason": "已完成清洗"
+        },
+        {
+          "field": "WashCheckFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "未做质量检查"
+        },
+        {
+          "field": "DATEDIFF",
+          "op": ">",
+          "value": "3天",
+          "reason": "清洗完成超过3天未检查视为超期（使用GETDATE()动态计算）"
+        }
+      ],
+      "explanation": "使用DATEDIFF函数对比清洗结束时间与当前日期(GETDATE())，筛选出清洗完成超过3天但尚未做质量检查的批次。包含日期函数，属于函数类查询。",
+      "tags": [
+        "状态查询",
+        "质量检查",
+        "超期检查",
+        "日期函数",
+        "效期检查"
+      ],
+      "validated": true,
+      "domain": "wash_monitoring",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — 所有字段存在，DATEDIFF是SQL Server内置函数",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0, HospitalID='HS0001', WashFlag=1, WashCheckFlag=0 全部正确",
+        "business_logic": "MINOR_ISSUE — 业务逻辑方向正确（已完成超3天未质检），但参考日期'2025-10-31'是硬编码的固定值",
+        "nl_quality": "PASS — 自然表述了质量检查超期监控的典型需求",
+        "issues": [
+          "已修复：DATEDIFF中的硬编码参考日期\"2025-10-31\"已替换为GETDATE()，实现相对于当前日期的动态超期判断"
+        ],
+        "fix_suggestion": "已修复：DATEDIFF(DAY, WashEndTime, GETDATE())替代硬编码日期"
+      },
+      "variations": [
+        "洗完好几天了还没做质检的批次有哪些？超过3天的都列出来",
+        "查询清洗完成超过3天仍未做质量检查的批次",
+        "哪些批次洗完了超过3天还没质检？要抓紧了",
+        "清洗完成已超3天且未质检的批次清单",
+        "超期未质检的清洗批次：洗完超过3天还没检查的"
+      ],
+      "fixed": true,
+      "fix_applied": "将硬编码参考日期\"2025-10-31\"替换为GETDATE()实现相对于当前日期的动态超期判断"
+    },
+    {
+      "id": "wash_monitoring_q12",
+      "nl": "查一下2025年洗过哪些名字里带\"食道\"的器械包",
+      "sql": "SELECT DISTINCT TOP 20 w.WashBatch, w.WashStartTime, w.WashDeviceName, wc.PackageName FROM T_Wash_Items w JOIN T_Wash_Items_Content wc ON w.ID = wc.ID WHERE w.IsDelete = 0 AND wc.IsDelete = 0 AND w.HospitalID = 'HS0001' AND wc.PackageName LIKE N'%食道%' AND w.WashStartTime >= '2025-01-01' AND w.WashStartTime < '2026-01-01' ORDER BY w.WashStartTime DESC",
+      "query_type": "search",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Wash_Items",
+        "T_Wash_Items_Content"
+      ],
+      "joins": [
+        "T_Wash_Items.ID = T_Wash_Items_Content.ID（清洗主表关联清洗内容明细）"
+      ],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院"
+        },
+        {
+          "field": "PackageName",
+          "op": "LIKE",
+          "value": "%食道%",
+          "reason": "模糊搜索包名中包含'食道'的记录"
+        },
+        {
+          "field": "WashStartTime",
+          "op": ">=",
+          "value": "2025-01-01",
+          "reason": "2025年数据（包含上下界）"
+        },
+        {
+          "field": "WashStartTime",
+          "op": "<",
+          "value": "2026-01-01",
+          "reason": "2025年数据上界"
+        }
+      ],
+      "explanation": "使用LIKE模糊匹配搜索包名中包含\"食道\"的清洗记录，DISTINCT去重后按清洗时间倒序显示。年份范围限定在2025年全年。包含字符串函数，属于函数类查询。",
+      "tags": [
+        "模糊搜索",
+        "字符串匹配",
+        "包名查询",
+        "LIKE查询",
+        "清洗记录"
+      ],
+      "validated": true,
+      "domain": "wash_monitoring",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — 所有字段存在，LIKE N'%食道%'语法正确",
+        "join_check": "PASS — w.ID = wc.ID 正确",
+        "defaults_check": "PASS — w.IsDelete=0, wc.IsDelete=0, w.HospitalID='HS0001' 全部正确。此处同时检查了主表和内容表的IsDelete，比Q03/Q05更完整",
+        "business_logic": "PASS — LIKE模糊搜索适合包名匹配场景",
+        "nl_quality": "MINOR_ISSUE — NL说'今年'但SQL使用2025-01-01仅有下界无上界，不是严格的年份范围过滤",
+        "issues": [
+          "已修复：NL中的\"今年\"改为\"2025年\"；SQL补充了年份上界条件"
+        ],
+        "fix_suggestion": "已修复：NL改为\"2025年\"，SQL补充了上界条件"
+      },
+      "variations": [
+        "今年洗过的器械包里，名字带'食道'的有哪些？",
+        "查一下今年清洗记录里包名含有'食道'的器械包",
+        "哪些名字带'食道'的包今年洗过？给我列出来",
+        "搜索今年清洗过的包，名称中包含'食道'的",
+        "今年洗过的'食道'相关器械包清单调一下"
+      ],
+      "fixed": true,
+      "fix_applied": "NL中的\"今年\"改为\"2025年\"；SQL补充年份上界条件 AND w.WashStartTime < \"2026-01-01\""
+    },
+    {
+      "id": "wash_monitoring_q13",
+      "nl": "查一下已清洗消毒包当前都流转到什么环节了",
+      "sql": "SELECT TOP 20 tp.PackageBarCode, tp.PackageName, wi.WashBatch, wi.WashStartTime, wi.WashDeviceName, wp.PhaseName AS CurrentPhase, tp.WorkPhase FROM T_CSSD_TracePackage tp JOIN T_Wash_Items wi ON tp.WashDocument = wi.ID LEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue WHERE tp.IsDelete = 0 AND tp.Flag = 0 AND wi.IsDelete = 0 AND tp.WashDocument > 0 AND wi.HospitalID = 'HS0001' ORDER BY wi.WashStartTime DESC",
+      "query_type": "cross_domain",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Wash_Items",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.WashDocument = T_Wash_Items.ID（追溯表通过洗消单据ID关联清洗主表）",
+        "T_CSSD_TracePackage.WorkPhase = T_Base_WorkPhase.PhaseValue（追溯表通过工序值关联工序定义表）"
+      ],
+      "conditions": [
+        {
+          "field": "tp.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "tp.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "正常标志"
+        },
+        {
+          "field": "wi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "tp.WashDocument",
+          "op": ">",
+          "value": "0",
+          "reason": "已进入清洗流程"
+        },
+        {
+          "field": "wi.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院"
+        }
+      ],
+      "explanation": "跨域查询：通过T_CSSD_TracePackage追溯表关联清洗域(T_Wash_Items)和基础数据域(T_Base_WorkPhase)，查询已进入清洗流程的消毒包当前所处的工序环节。三个表跨域关联，属于复杂跨域查询。",
+      "tags": [
+        "跨域查询",
+        "清洗追溯",
+        "工序环节",
+        "JOIN关联",
+        "包流转",
+        "全流程追踪"
+      ],
+      "validated": true,
+      "domain": "wash_monitoring",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — T_CSSD_TracePackage包含PackageBarCode、PackageName、Flag、WorkPhase、WashDocument、IsDelete、HospitalID；T_Wash_Items包含WashBatch、WashStartTime、WashDeviceName、ID、IsDelete、HospitalID；T_Base_WorkPhase包含PhaseName、PhaseValue。所有字段均存在",
+        "join_check": "PASS — tp.WashDocument = wi.ID 是T_CSSD_TracePackage通过单据ID引用T_Wash_Items主键的标准JOIN路径，符合schema中T_CSSD_TracePackage.WashDocument（bigint类型）的语义；tp.WorkPhase = wp.PhaseValue是工序值到工序名称的LEFT JOIN，从schema中的多个示例SQL可以确认该JOIN模式广泛使用",
+        "defaults_check": "PASS — tp.IsDelete=0, tp.Flag=0, wi.IsDelete=0, tp.WashDocument>0(确保只取已关联清洗记录的包), wi.HospitalID='HS0001' 全部正确",
+        "business_logic": "PASS — 跨域查询设计合理。LEFT JOIN T_Base_WorkPhase确保即使工序未定义也能返回清洗包信息。通过筛选tp.WashDocument>0过滤出已进入清洗流程的消毒包，符合NL'已清洗'的语义。结果按清洗开始时间倒序，显示最新清洗的包当前流转位置，逻辑完整",
+        "nl_quality": "PASS — 表达清晰，'流转到什么环节'准确对应WorkPhase字段的业务含义",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "已经洗过的消毒包现在都到哪一步了？查一下",
+        "查询已清洗消毒包当前的流转工序和状态",
+        "洗好的包现在都在什么环节？是等待包装还是灭菌？",
+        "已清洗消毒包的当前工序状态查询，显示包条码、名称、清洗信息和当前环节",
+        "看看洗过的消毒包后续走到了哪个工序环节"
+      ],
+      "fixed": false
+    }
+  ],
+  "total_reviewed": 13,
+  "review_notes_summary": "审核完成wash_monitoring域共13条查询。整体质量较好，多数查询字段选择正确、JOIN关系合理、业务默认值运用得当。主要发现：(1) Q03和Q05在JOIN清洗内容表时遗漏了wc.IsDelete=0过滤，而Q12同样场景正确添加了该条件，存在不一致；(2) Q11硬编码了参考日期'2025-10-31'作为\"超过3天\"的判断基准，在真实生产环境中应使用GETDATE()实现动态计算；(3) Q01/Q06/Q07/Q08/Q12的自然语言描述使用\"今年\"但SQL硬编码了2025年，虽然测试数据来自2025年，但NL-SQL之间的年份一致性应改进。Q02/Q04/Q09/Q10/Q13审核通过，无问题。 所有 MINOR_ISSUE 问题已修复: Q01/Q06/Q07/Q08 NL中的'今年'改为'2025年'; Q03/Q05 添加 wc.IsDelete=0; Q11 硬编码日期替换为 GETDATE(); Q12 补充年份上界。"
+}

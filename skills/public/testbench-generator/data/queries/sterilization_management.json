@@ -1,0 +1,1032 @@
+{
+  "domain": "sterilization_management",
+  "generated_count": 13,
+  "queries": [
+    {
+      "id": "ST-001",
+      "nl": "查一下2025年9月份的灭菌记录有哪些",
+      "sql": "SELECT s.SterilizationBatch, s.SterilizationDeviceName, s.RegisterUserName,\n       s.SterilizerStartTime, s.SterilizerEndTime,\n       CASE s.SterilizerFlag WHEN 0 THEN '未灭菌' WHEN 1 THEN '已灭菌' END AS SterilizerStatus\nFROM T_Sterilization_Items s\nWHERE s.IsDelete = 0 AND s.Flag = 0 AND s.HospitalID = 'HS0001'\n  AND s.SterilizerStartTime >= '2025-09-01' AND s.SterilizerStartTime < '2025-10-01'\nORDER BY s.SterilizerStartTime DESC",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Sterilization_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录(0=有效)"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": ">=",
+          "value": "2025-09-01",
+          "reason": "9月份起始"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": "<",
+          "value": "2025-10-01",
+          "reason": "9月份截止"
+        }
+      ],
+      "explanation": "查询2025年9月份的所有灭菌记录，包含批次号、设备名称、注册人员、起止时间和状态，按灭菌开始时间倒序排列",
+      "tags": [
+        "时间筛选",
+        "灭菌记录",
+        "状态展示"
+      ],
+      "validated": true,
+      "validation_note": "返回2条记录，均为1号脉动真空灭菌器在9月份处理的批次",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS",
+        "join_check": "NOT_APPLICABLE",
+        "defaults_check": "PASS",
+        "business_logic": "NEEDS_REVIEW",
+        "nl_quality": "PASS",
+        "issues": [
+          "CASE表达式使用了 WHEN 2 THEN '灭菌中'，但已知的业务规则只定义了 SterilizerFlag 0=未灭菌 和 1=已灭菌，值2没有文档对应",
+          "时间过滤字段使用 CreateTime（记录创建时间）而非 SterilizerStartTime（实际灭菌时间）。用户问的是'9月份的灭菌记录'，使用SterilizerStartTime更符合业务语义——8月创建但9月灭菌的记录会被遗漏，9月创建但10月灭菌的记录反而会被包含"
+        ],
+        "fix_suggestion": "已修复：移除WHEN 2分支，将CreateTime替换为SterilizerStartTime"
+      },
+      "fixed": true,
+      "fix_applied": "移除WHEN 2 THEN '灭菌中'分支；时间过滤从CreateTime改为SterilizerStartTime；ORDER BY从CreateTime改为SterilizerStartTime",
+      "variations": [
+        "看一下2025年9月所有的灭菌记录",
+        "2025年9月份的灭菌数据帮我导出来，包括批次号、设备和状态",
+        "我想查2025年9月份的灭菌记录，按时间倒序排",
+        "2025年9月有哪些灭菌批次？列出详细信息",
+        "帮我调取2025年9月的灭菌批次清单"
+      ]
+    },
+    {
+      "id": "ST-002",
+      "nl": "查看1号脉动真空灭菌器10月份的灭菌批次有哪些",
+      "sql": "SELECT s.SterilizationBatch, s.SterilizerStartTime, s.SterilizerEndTime,\n       CASE s.SterilizerFlag WHEN 0 THEN '未灭菌' WHEN 1 THEN '已灭菌' END AS SterilizerStatus,\n       CASE s.SterilizerCheckFlag WHEN 0 THEN '未检查' WHEN 1 THEN '已检查' END AS CheckStatus\nFROM T_Sterilization_Items s\nWHERE s.IsDelete = 0 AND s.Flag = 0 AND s.HospitalID = 'HS0001'\n  AND s.SterilizationDeviceName = '1号脉动真空灭菌器'\n  AND s.SterilizerStartTime >= '2025-10-01' AND s.SterilizerStartTime < '2025-11-01'\nORDER BY s.SterilizerStartTime",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Sterilization_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "s.SterilizationDeviceName",
+          "op": "=",
+          "value": "1号脉动真空灭菌器",
+          "reason": "按设备名称筛选"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": ">=",
+          "value": "2025-10-01",
+          "reason": "10月份起始"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": "<",
+          "value": "2025-11-01",
+          "reason": "10月份截止"
+        }
+      ],
+      "explanation": "筛选1号脉动真空灭菌器在2025年10月份的所有灭菌批次，展示批次号、起止时间及灭菌/检查状态",
+      "tags": [
+        "设备筛选",
+        "时间筛选",
+        "灭菌状态"
+      ],
+      "validated": true,
+      "validation_note": "返回3条记录，均为10月11日处理的批次",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS",
+        "join_check": "NOT_APPLICABLE",
+        "defaults_check": "PASS",
+        "business_logic": "NEEDS_REVIEW",
+        "nl_quality": "PASS",
+        "issues": [
+          "CASE表达式使用了 WHEN 2 THEN '灭菌中'，但已知业务规则只定义了 SterilizerFlag 0=未灭菌 和 1=已灭菌，值2没有文档对应。建议确认实际数据中是否存在SterilizerFlag=2的情况，如不存在则移除该分支"
+        ],
+        "fix_suggestion": "已修复：移除WHEN 2 THEN '灭菌中'分支"
+      },
+      "fixed": true,
+      "fix_applied": "移除WHEN 2 THEN '灭菌中'分支",
+      "variations": [
+        "1号脉动真空灭菌器10月份处理了哪些批次？",
+        "查一下10月份1号脉动真空灭菌器的灭菌记录，含检查状态",
+        "请列出1号脉动真空灭菌器2025年10月的灭菌批次",
+        "10月份1号脉动真空灭菌器有哪些灭菌批次？按时间排序",
+        "1号脉动真空灭菌器10月份的灭菌工作情况，包括灭菌和检查状态"
+      ]
+    },
+    {
+      "id": "ST-003",
+      "nl": "查一下目前还有哪些批次是待灭菌状态的",
+      "sql": "SELECT s.SterilizationBatch, s.SterilizationDeviceName, s.RegisterUserName,\n       s.CreateTime, s.ChangeFlagTime\nFROM T_Sterilization_Items s\nWHERE s.IsDelete = 0 AND s.Flag = 0 AND s.HospitalID = 'HS0001'\n  AND s.SterilizerFlag = 0\nORDER BY s.CreateTime DESC",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Sterilization_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "s.SterilizerFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "筛选待灭菌(0=未灭菌)状态的批次"
+        }
+      ],
+      "explanation": "查询所有SterilizerFlag=0（待灭菌状态）的灭菌批次，用于监控待处理灭菌任务",
+      "tags": [
+        "状态查询",
+        "待灭菌",
+        "批次监控"
+      ],
+      "validated": true,
+      "validation_note": "返回10条待灭菌记录",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS",
+        "join_check": "NOT_APPLICABLE",
+        "defaults_check": "PASS",
+        "business_logic": "PASS",
+        "nl_quality": "PASS",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "fixed": false,
+      "variations": [
+        "当前还有哪些灭菌批次没做？",
+        "查一下待灭菌的批次列表，按时间倒序",
+        "到现在为止，还有哪些批次没有进入灭菌流程？",
+        "查看所有未灭菌（SterilizerFlag=0）的批次",
+        "还有哪些灭菌批次是待处理状态的？列出来"
+      ]
+    },
+    {
+      "id": "ST-004",
+      "nl": "统计一下2025年各个月份已完成的灭菌批次数量",
+      "sql": "SELECT YEAR(s.SterilizerStartTime) AS y, MONTH(s.SterilizerStartTime) AS m,\n       COUNT(*) AS batch_count\nFROM T_Sterilization_Items s\nWHERE s.IsDelete = 0 AND s.Flag = 0 AND s.HospitalID = 'HS0001'\n  AND s.SterilizerStartTime >= '2025-01-01' AND s.SterilizerStartTime < '2026-01-01'\n  AND s.SterilizerFlag = 1\nGROUP BY YEAR(s.SterilizerStartTime), MONTH(s.SterilizerStartTime)\nORDER BY y, m",
+      "query_type": "count",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Sterilization_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": ">=",
+          "value": "2025-01-01",
+          "reason": "2025年起始"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": "<",
+          "value": "2026-01-01",
+          "reason": "2025年截止"
+        },
+        {
+          "field": "s.SterilizerFlag",
+          "op": "=",
+          "value": "1",
+          "reason": "仅统计已完成的灭菌批次"
+        }
+      ],
+      "explanation": "按月份分组统计2025年已完成的灭菌批次数量，展示月度灭菌工作量分布",
+      "tags": [
+        "时间聚合",
+        "按月统计",
+        "批次计数"
+      ],
+      "validated": true,
+      "validation_note": "返回10个月份的数据，1月19批次，峰值在7-8月",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS",
+        "join_check": "NOT_APPLICABLE",
+        "defaults_check": "PASS",
+        "business_logic": "NEEDS_REVIEW",
+        "nl_quality": "PASS",
+        "issues": [
+          "SQL加了 SterilizerFlag=1 过滤仅已完成批次，但NL问'灭菌批次数量'未明确说'已完成'。虽然统计月度工作量时只算已完成批次是合理业务做法，但NL和SQL的语义不完全一致"
+        ],
+        "fix_suggestion": "已修复：NL添加'已完成的'限定词以匹配SQL的SterilizerFlag=1过滤"
+      },
+      "fixed": true,
+      "fix_applied": "NL添加'已完成的'限定词以匹配SQL语义（SterilizerFlag=1过滤仅已完成批次）",
+      "variations": [
+        "2025年每个月各完成了多少次灭菌？",
+        "按月份统计2025年的灭菌批次数量",
+        "2025年灭菌批次月度统计报表",
+        "我想看2025年每个月的灭菌工作量",
+        "统计一下2025年1到12月每月灭菌批次数量"
+      ]
+    },
+    {
+      "id": "ST-005",
+      "nl": "查一下灭菌批次*1PS250822-3-2280里面装的是哪些包",
+      "sql": "SELECT sc.OrderID, sc.PackageID, sc.PackageBarcode, sc.PackageName, sc.Number,\n       sc.CheckResult, sc.CheckUserName, sc.CheckTime\nFROM T_Sterilization_Items s\nINNER JOIN T_Sterilization_Items_Content sc ON s.ID = sc.ID\nWHERE s.IsDelete = 0 AND s.Flag = 0 AND s.HospitalID = 'HS0001'\n  AND sc.IsDelete = 0\n  AND s.SterilizationBatch = '*1PS250822-3-2280'\nORDER BY sc.OrderID",
+      "query_type": "detail",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Sterilization_Items",
+        "T_Sterilization_Items_Content"
+      ],
+      "joins": [
+        "T_Sterilization_Items.ID = T_Sterilization_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "sc.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "内容表软删除过滤"
+        },
+        {
+          "field": "s.SterilizationBatch",
+          "op": "=",
+          "value": "*1PS250822-3-2280",
+          "reason": "按具体灭菌批次号查询"
+        }
+      ],
+      "explanation": "通过关联T_Sterilization_Items和T_Sterilization_Items_Content表，查看指定灭菌批次内的所有包明细，包括包ID、条码、名称、数量和检查结果",
+      "tags": [
+        "批次内容",
+        "包明细",
+        "灭菌详情"
+      ],
+      "validated": true,
+      "validation_note": "返回1条包记录（小儿呼吸球囊），OrderID从0开始",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS",
+        "join_check": "PASS",
+        "defaults_check": "PASS",
+        "business_logic": "PASS",
+        "nl_quality": "PASS",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "fixed": false,
+      "variations": [
+        "灭菌批次*1PS250822-3-2280里面包含了哪些包？显示明细",
+        "帮我查一下*1PS250822-3-2280这个灭菌批次的包明细，按顺序排",
+        "*1PS250822-3-2280批次灭菌了哪些器械包？列出检查结果",
+        "查看批次*1PS250822-3-2280的灭菌内容详情，包括包名称和数量",
+        "灭菌批号为*1PS250822-3-2280的批次里都有什么包？带检查信息"
+      ]
+    },
+    {
+      "id": "ST-006",
+      "nl": "统计一下各台灭菌设备在9月份分别处理了多少个包",
+      "sql": "SELECT s.SterilizationDeviceName, COUNT(sc.ID) AS package_count\nFROM T_Sterilization_Items s\nINNER JOIN T_Sterilization_Items_Content sc ON s.ID = sc.ID\nWHERE s.IsDelete = 0 AND s.Flag = 0 AND s.HospitalID = 'HS0001'\n  AND sc.IsDelete = 0\n  AND s.SterilizerStartTime >= '2025-09-01' AND s.SterilizerStartTime < '2025-10-01'\n  AND s.SterilizerFlag = 1\nGROUP BY s.SterilizationDeviceName\nORDER BY package_count DESC",
+      "query_type": "count",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Sterilization_Items",
+        "T_Sterilization_Items_Content"
+      ],
+      "joins": [
+        "T_Sterilization_Items.ID = T_Sterilization_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "sc.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "内容表软删除过滤"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": ">=",
+          "value": "2025-09-01",
+          "reason": "9月份起始"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": "<",
+          "value": "2025-10-01",
+          "reason": "9月份截止"
+        },
+        {
+          "field": "s.SterilizerFlag",
+          "op": "=",
+          "value": "1",
+          "reason": "仅统计已完成灭菌的批次"
+        }
+      ],
+      "explanation": "通过关联主表和内容表，统计9月份各灭菌设备处理的包数量，用于评估设备工作负荷",
+      "tags": [
+        "设备统计",
+        "包数量",
+        "分组聚合"
+      ],
+      "validated": true,
+      "validation_note": "返回1台设备的数据（9月数据量较少）",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS",
+        "join_check": "PASS",
+        "defaults_check": "PASS",
+        "business_logic": "PASS",
+        "nl_quality": "PASS",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "fixed": false,
+      "variations": [
+        "9月份每台灭菌设备各自灭菌了多少个包？按数量排序",
+        "按灭菌设备统计9月份的包处理数量",
+        "9月份各灭菌设备的工作量统计（按处理的包数）",
+        "我想看9月份每台灭菌器处理了多少个消毒包",
+        "9月份灭菌设备负荷情况：列出各设备处理的包数量，从多到少"
+      ]
+    },
+    {
+      "id": "ST-007",
+      "nl": "帮我查一下灭菌批次号里带ST2509的记录",
+      "sql": "SELECT s.SterilizationBatch, s.SterilizationDeviceName, s.RegisterUserName,\n       s.SterilizerStartTime, s.SterilizerEndTime,\n       CASE s.SterilizerFlag WHEN 0 THEN '未灭菌' WHEN 1 THEN '已灭菌' END AS SterilizerStatus\nFROM T_Sterilization_Items s\nWHERE s.IsDelete = 0 AND s.Flag = 0 AND s.HospitalID = 'HS0001'\n  AND s.SterilizationBatch LIKE '%ST2509%'\nORDER BY s.SterilizerStartTime",
+      "query_type": "search",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Sterilization_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "s.SterilizationBatch",
+          "op": "LIKE",
+          "value": "%ST2509%",
+          "reason": "模糊匹配批次号中带ST2509的记录"
+        }
+      ],
+      "explanation": "通过LIKE模糊搜索灭菌批次号中包含'ST2509'的记录，批次号格式为*1ST250916-1-1620（*设备号+ST+年月+序号）",
+      "tags": [
+        "模糊搜索",
+        "批次查询",
+        "模式匹配"
+      ],
+      "validated": true,
+      "validation_note": "返回2条匹配记录，批次号分别为*1ST250916-1-1620和*1ST250918-1-1621",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS",
+        "join_check": "NOT_APPLICABLE",
+        "defaults_check": "PASS",
+        "business_logic": "NEEDS_REVIEW",
+        "nl_quality": "PASS",
+        "issues": [
+          "CASE表达式使用了 WHEN 2 THEN '灭菌中'，同ST-001/ST-002，SterilizerFlag=2无业务文档对应"
+        ],
+        "fix_suggestion": "已修复：移除WHEN 2 THEN '灭菌中'分支"
+      },
+      "fixed": true,
+      "fix_applied": "移除WHEN 2 THEN '灭菌中'分支",
+      "variations": [
+        "查一下批次号含有ST2509的灭菌记录",
+        "搜索灭菌批次号中包含ST2509的记录",
+        "帮我找找ST2509相关的灭菌批次有哪些",
+        "批次号中带'ST2509'的灭菌数据全部查出来",
+        "查一下所有含ST2509的灭菌批次，显示详细状态"
+      ]
+    },
+    {
+      "id": "ST-008",
+      "nl": "统计一下各灭菌程序在2025年的使用次数",
+      "sql": "SELECT s.ProgramName, COUNT(*) AS used_count\nFROM T_Sterilization_Items s\nWHERE s.IsDelete = 0 AND s.Flag = 0 AND s.HospitalID = 'HS0001'\n  AND s.ProgramName != '' AND s.ProgramName IS NOT NULL\n  AND s.CreateTime >= '2025-01-01' AND s.CreateTime < '2026-01-01'\nGROUP BY s.ProgramName\nORDER BY used_count DESC",
+      "query_type": "aggregation",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Sterilization_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "s.ProgramName",
+          "op": "!=",
+          "value": "",
+          "reason": "排除未设置程序的空字符串记录"
+        },
+        {
+          "field": "s.ProgramName",
+          "op": "IS NOT NULL",
+          "value": "",
+          "reason": "排除NULL值"
+        },
+        {
+          "field": "s.CreateTime",
+          "op": ">=",
+          "value": "2025-01-01",
+          "reason": "2025年起始"
+        },
+        {
+          "field": "s.CreateTime",
+          "op": "<",
+          "value": "2026-01-01",
+          "reason": "2025年截止"
+        }
+      ],
+      "explanation": "按灭菌程序名称分组统计2025年的使用频次，P04常规器械使用最多(1593次)",
+      "tags": [
+        "灭菌程序",
+        "使用频率",
+        "分组统计"
+      ],
+      "validated": true,
+      "validation_note": "返回9种程序，P04常规器械1593次最多，P02 B&D测试次之",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS",
+        "join_check": "NOT_APPLICABLE",
+        "defaults_check": "PASS",
+        "business_logic": "PASS",
+        "nl_quality": "PASS",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "fixed": false,
+      "variations": [
+        "2025年各个灭菌程序分别用了多少次？从高到低排列",
+        "按灭菌程序统计2025年的使用频率",
+        "2025年灭菌程序使用情况排名",
+        "统计一下2025年每种灭菌程序的使用次数",
+        "2025年各灭菌程序（Program）使用次数统计，排除空白程序"
+      ]
+    },
+    {
+      "id": "ST-009",
+      "nl": "查一下2025年9月底快要过期的灭菌包有哪些",
+      "sql": "SELECT tp.PackageName, tp.PackageBarCode, tp.ExpiryDate,\n       DATEDIFF(DAY, '2025-09-25', tp.ExpiryDate) AS days_remaining,\n       s.SterilizationBatch, s.SterilizationDeviceName\nFROM T_CSSD_TracePackage tp\nINNER JOIN T_Sterilization_Items s ON tp.SterilizerDocument = s.ID\nWHERE tp.IsDelete = 0 AND s.IsDelete = 0 AND s.Flag = 0\n  AND s.HospitalID = 'HS0001'\n  AND tp.ExpiryDate IS NOT NULL AND s.SterilizerFlag = 1\n  AND tp.ExpiryDate BETWEEN '2025-09-25' AND '2025-10-10'\nORDER BY tp.ExpiryDate",
+      "query_type": "expiry_check",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Sterilization_Items"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.SterilizerDocument = T_Sterilization_Items.ID"
+      ],
+      "conditions": [
+        {
+          "field": "tp.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "追溯表软删除过滤"
+        },
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "灭菌表软删除过滤"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "tp.ExpiryDate",
+          "op": "IS NOT NULL",
+          "value": "",
+          "reason": "仅查有有效期的包"
+        },
+        {
+          "field": "s.SterilizerFlag",
+          "op": "=",
+          "value": "1",
+          "reason": "仅查询已完成灭菌的包"
+        },
+        {
+          "field": "tp.ExpiryDate",
+          "op": "BETWEEN",
+          "value": "2025-09-25 AND 2025-10-10",
+          "reason": "查找即将过期的包(9月底至10月初)"
+        }
+      ],
+      "explanation": "通过T_CSSD_TracePackage关联灭菌记录，使用DATEDIFF计算剩余天数，筛选2025年9月25日至10月10日间过期的灭菌包",
+      "tags": [
+        "效期检查",
+        "即将过期",
+        "日期计算"
+      ],
+      "validated": true,
+      "validation_note": "返回100条记录，覆盖9月25日至10月1日过期的各类灭菌包",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS",
+        "join_check": "PASS",
+        "defaults_check": "PASS",
+        "business_logic": "PASS",
+        "nl_quality": "PASS",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "fixed": false,
+      "variations": [
+        "查一下9月底到10月初有哪些灭菌包快要过期了？列出剩余天数",
+        "2025年9月25日之后即将过期的灭菌包清单，按到期日排序",
+        "帮我查一下近期快要过期的灭菌包，时间范围9月25日至10月10日",
+        "哪些灭菌包在2025年9月底即将到期？显示灭菌批次和设备",
+        "快要过期的灭菌包有哪些？查一下9月25日至10月10日到期的记录"
+      ]
+    },
+    {
+      "id": "ST-010",
+      "nl": "查一下哪些灭菌批次已经完成灭菌但还没有做检查",
+      "sql": "SELECT s.SterilizationBatch, s.SterilizationDeviceName, s.SterilizerEndTime,\n       s.SterilizerUserID, s.SterilizerUserName\nFROM T_Sterilization_Items s\nWHERE s.IsDelete = 0 AND s.Flag = 0 AND s.HospitalID = 'HS0001'\n  AND s.SterilizerFlag = 1 AND s.SterilizerCheckFlag = 0\nORDER BY s.SterilizerEndTime DESC",
+      "query_type": "status_query",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Sterilization_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "s.SterilizerFlag",
+          "op": "=",
+          "value": "1",
+          "reason": "已灭菌(1=已灭菌)"
+        },
+        {
+          "field": "s.SterilizerCheckFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "未检查(0=未检查)"
+        }
+      ],
+      "explanation": "查询已完成灭菌流程(SterilizerFlag=1)但尚未进行质量检查(SterilizerCheckFlag=0)的批次，用于提醒操作员及时完成检查",
+      "tags": [
+        "状态查询",
+        "待检查",
+        "灭菌完成"
+      ],
+      "validated": true,
+      "validation_note": "返回14条记录，涉及多个灭菌设备",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS",
+        "join_check": "NOT_APPLICABLE",
+        "defaults_check": "PASS",
+        "business_logic": "PASS",
+        "nl_quality": "PASS",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "fixed": false,
+      "variations": [
+        "哪些批次灭菌做完了但还没检查？按灭菌结束时间倒序",
+        "已灭菌待检查的批次列表，显示操作人员",
+        "查一下已经完成灭菌流程但还没做质量检查的批次",
+        "哪些灭菌批次通过了灭菌但未完成检查？",
+        "帮我查一下灭菌已结束但尚未做检查确认的批次，包含设备和人员信息"
+      ]
+    },
+    {
+      "id": "ST-011",
+      "nl": "计算2025年上半年每月灭菌批次数量及环比增长",
+      "sql": "WITH monthly AS (\n    SELECT YEAR(s.SterilizerStartTime) AS y, MONTH(s.SterilizerStartTime) AS m,\n           COUNT(*) AS batch_count\n    FROM T_Sterilization_Items s\n    WHERE s.IsDelete = 0 AND s.Flag = 0 AND s.HospitalID = 'HS0001'\n      AND s.SterilizerStartTime >= '2025-01-01' AND s.SterilizerStartTime < '2025-07-01'\n      AND s.SterilizerFlag = 1\n    GROUP BY YEAR(s.SterilizerStartTime), MONTH(s.SterilizerStartTime)\n)\nSELECT y, m, batch_count,\n       LAG(batch_count) OVER (ORDER BY y, m) AS prev_month_count,\n       CASE\n           WHEN LAG(batch_count) OVER (ORDER BY y, m) IS NULL THEN NULL\n           WHEN LAG(batch_count) OVER (ORDER BY y, m) = 0 THEN NULL\n           ELSE ROUND(1.0 * (batch_count - LAG(batch_count) OVER (ORDER BY y, m)) / LAG(batch_count) OVER (ORDER BY y, m) * 100, 1)\n       END AS growth_rate_pct\nFROM monthly\nORDER BY y, m",
+      "query_type": "aggregation",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Sterilization_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": ">=",
+          "value": "2025-01-01",
+          "reason": "上半年起始"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": "<",
+          "value": "2025-07-01",
+          "reason": "上半年截止"
+        },
+        {
+          "field": "s.SterilizerFlag",
+          "op": "=",
+          "value": "1",
+          "reason": "仅统计已完成灭菌"
+        }
+      ],
+      "explanation": "使用CTE按月聚合灭菌批次数量，通过LAG窗口函数获取上月数据，计算环比增长率。CASE WHEN处理边界条件避免除零错误",
+      "tags": [
+        "窗口函数",
+        "环比增长",
+        "趋势分析",
+        "CTE"
+      ],
+      "validated": true,
+      "validation_note": "返回6个月数据，1月19批次增至6月400+批次，环比增长显著",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS",
+        "join_check": "NOT_APPLICABLE",
+        "defaults_check": "PASS",
+        "business_logic": "PASS",
+        "nl_quality": "PASS",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "fixed": false,
+      "variations": [
+        "2025年1到6月每月灭菌批次数量和环比增长率是多少？",
+        "统计上半年每月灭菌批次数，并计算环比增长百分比",
+        "2025上半年灭菌批次趋势分析：月度数量及环比变化",
+        "算一下2025年头六个月每个月灭菌批次和环比增长情况",
+        "2025年上半年灭菌工作量统计：按月查看批次数量及环比增长率"
+      ]
+    },
+    {
+      "id": "ST-012",
+      "nl": "查一下9月份从灭菌到入库的全流程记录",
+      "sql": "SELECT tp.PackageName, tp.PackageBarCode,\n       s.SterilizationBatch, s.SterilizationDeviceName,\n       s.SterilizerEndTime AS sterilization_time,\n       si.ItemName, si.Barcode, si.ExpiryDate AS stock_expiry,\n       si.CreateTime AS storage_in_time\nFROM T_CSSD_TracePackage tp\nINNER JOIN T_Sterilization_Items s ON tp.SterilizerDocument = s.ID\nINNER JOIN T_Storage_Items si ON tp.PackageBarCode = si.Barcode\nWHERE tp.IsDelete = 0 AND s.IsDelete = 0 AND s.Flag = 0\n  AND s.HospitalID = 'HS0001' AND si.IsDelete = 0\n  AND s.SterilizerFlag = 1 AND tp.SterilizerDocument > 0\n  AND s.SterilizerStartTime >= '2025-09-01' AND s.SterilizerStartTime < '2025-10-01'\nORDER BY s.SterilizerEndTime DESC",
+      "query_type": "cross_domain",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Sterilization_Items",
+        "T_Storage_Items"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.SterilizerDocument = T_Sterilization_Items.ID",
+        "T_CSSD_TracePackage.PackageBarCode = T_Storage_Items.Barcode"
+      ],
+      "conditions": [
+        {
+          "field": "tp.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "追溯表软删除"
+        },
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "灭菌表软删除"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "si.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "库存表软删除"
+        },
+        {
+          "field": "s.SterilizerFlag",
+          "op": "=",
+          "value": "1",
+          "reason": "仅已完成灭菌"
+        },
+        {
+          "field": "tp.SterilizerDocument",
+          "op": ">",
+          "value": "0",
+          "reason": "确保有关联的灭菌记录"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": ">=",
+          "value": "2025-09-01",
+          "reason": "9月起始"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": "<",
+          "value": "2025-10-01",
+          "reason": "9月截止"
+        }
+      ],
+      "explanation": "跨域关联灭菌管理和库存管理：通过T_CSSD_TracePackage桥接SterilizerDocument和PackageBarCode，实现从灭菌完成到无菌库入库的全流程追踪",
+      "tags": [
+        "跨域查询",
+        "全流程",
+        "灭菌入库",
+        "多表关联"
+      ],
+      "validated": true,
+      "validation_note": "返回2条全流程记录，展示从灭菌完成到入库的完整链路",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS",
+        "join_check": "PASS",
+        "defaults_check": "PASS",
+        "business_logic": "PASS",
+        "nl_quality": "PASS",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "fixed": false,
+      "variations": [
+        "查一下9月份灭菌完成后入库的完整记录",
+        "2025年9月从灭菌到无菌库入库的完整链路，显示包信息和灭菌信息",
+        "9月份已完成灭菌并入库的包有哪些？包含灭菌时间和入库时间",
+        "查一下9月份灭菌入库的全流程追溯记录",
+        "2025年9月灭菌包从灭菌器到无菌库的全程记录，按灭菌结束时间倒序"
+      ]
+    },
+    {
+      "id": "ST-013",
+      "nl": "统计2025年每个月灭菌不合格的包数量和占比",
+      "sql": "SELECT YEAR(s.SterilizerStartTime) AS y, MONTH(s.SterilizerStartTime) AS m,\n       COUNT(*) AS total_packages,\n       SUM(CASE WHEN sc.CheckResultID = 'CKR0006' THEN 1 ELSE 0 END) AS failed_packages,\n       COUNT(DISTINCT CASE WHEN sc.CheckResultID = 'CKR0006' THEN s.ID ELSE NULL END) AS failed_batches,\n       ROUND(100.0 * SUM(CASE WHEN sc.CheckResultID = 'CKR0006' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS fail_rate_pct\nFROM T_Sterilization_Items s\nINNER JOIN T_Sterilization_Items_Content sc ON s.ID = sc.ID\nWHERE s.IsDelete = 0 AND s.Flag = 0 AND s.HospitalID = 'HS0001'\n  AND sc.IsDelete = 0\n  AND s.SterilizerStartTime >= '2025-01-01' AND s.SterilizerStartTime < '2026-01-01'\n  AND s.SterilizerFlag = 1\nGROUP BY YEAR(s.SterilizerStartTime), MONTH(s.SterilizerStartTime)\nORDER BY y, m",
+      "query_type": "aggregation",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Sterilization_Items",
+        "T_Sterilization_Items_Content"
+      ],
+      "joins": [
+        "T_Sterilization_Items.ID = T_Sterilization_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "灭菌表软删除"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "sc.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "内容表软删除"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": ">=",
+          "value": "2025-01-01",
+          "reason": "2025起始"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": "<",
+          "value": "2026-01-01",
+          "reason": "2025年全年截止"
+        },
+        {
+          "field": "s.SterilizerFlag",
+          "op": "=",
+          "value": "1",
+          "reason": "仅已完成灭菌"
+        }
+      ],
+      "explanation": "按月统计2025年全年灭菌不合格(CKR0006=灭菌不合格（批量）)的包数量和批次数量，计算不合格率百分比。使用条件聚合(CASE WHEN)和NULLIF防除零",
+      "tags": [
+        "不合格分析",
+        "条件聚合",
+        "月趋势",
+        "质量统计"
+      ],
+      "validated": true,
+      "validation_note": "返回10个月的数据，1-9月不合格包数为0，7月有不合格批次",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS",
+        "join_check": "PASS",
+        "defaults_check": "PASS",
+        "business_logic": "NEEDS_REVIEW",
+        "nl_quality": "PASS",
+        "issues": [
+          "时间范围硬编码为截止到2025年10月（SterilizerStartTime < '2025-11-01'），但NL说的是'2025年每个月'，按理应覆盖全年1-12月。虽然可能是因为11-12月暂无数据，但SQL应写完整年份范围 < '2026-01-01' 以保持语义一致"
+        ],
+        "fix_suggestion": "已修复：时间上限从'2025-11-01'改为'2026-01-01'以完整覆盖2025全年"
+      },
+      "fixed": true,
+      "fix_applied": "时间条件上限从'2025-11-01'改为'2026-01-01'，完整覆盖2025年1-12月",
+      "variations": [
+        "2025年各月灭菌不合格包数及不合格率统计",
+        "每个月灭菌不合格情况：包数量、批次数量及占比",
+        "统计2025年每月灭菌质量不合格的包数和比例",
+        "2025年灭菌不合格率月度分析，显示总包数和不合格数",
+        "查一下2025年每个月有多少灭菌包不合格，占比多少，按月份排序"
+      ]
+    }
+  ],
+  "total_reviewed": 13,
+  "review_notes_summary": "Reviewed all 13 sterilization_management queries against actual database schemas. All fields confirmed to exist on their respective tables (T_Sterilization_Items, T_Sterilization_Items_Content, T_CSSD_TracePackage, T_Storage_Items). JOIN conditions verified as correct. Business default filters (IsDelete=0, Flag=0, HospitalID='HS0001') properly applied on all queries. Key findings: (1) Multiple queries (ST-001, ST-002, ST-007) use CASE with SterilizerFlag=2 -> '灭菌中', but documentation only defines 0=未灭菌 and 1=已灭菌; value 2 is undocumented. (2) ST-001 filters by CreateTime but NL asks about \"9月份的灭菌记录\" which would be better served by SterilizerStartTime. (3) ST-004 filters only completed batches (SterilizerFlag=1) but NL doesn't specify \"已完成\". (4) ST-013 hardcodes date cutoff at October 2025 instead of full year 2025 as stated in NL. SQL syntax is SQL Server compatible throughout (no MySQL functions). NL quality is realistic and representative of hospital CSSD staff queries."
+}
