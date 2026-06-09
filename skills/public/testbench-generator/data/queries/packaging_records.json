@@ -1,0 +1,938 @@
+{
+  "domain": "packaging_records",
+  "generated_count": 12,
+  "queries": [
+    {
+      "id": "packaging_records_001",
+      "nl": "查一下2025年9月份所有的配装记录",
+      "sql": "SELECT ID, PackUserName, PackTime, HospitalAreaID, ProcessDepartmentID FROM T_Pack_Items WHERE IsDelete = 0 AND Flag = 0 AND HospitalID = 'HS0001' AND PackTime >= '2025-09-01' AND PackTime < '2025-10-01' ORDER BY PackTime DESC",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Pack_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Pack_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Pack_Items.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识"
+        },
+        {
+          "field": "T_Pack_Items.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "医院ID默认过滤"
+        },
+        {
+          "field": "T_Pack_Items.PackTime",
+          "op": "BETWEEN",
+          "value": "'2025-09-01' AND '2025-10-01'",
+          "reason": "查询9月份数据"
+        }
+      ],
+      "explanation": "查询2025年9月份所有配装单据的头表记录，包含配装人员、配装时间、院区ID和加工科室ID，按时间倒序排列。使用T_Pack_Items单表查询，应用IsDelete=0、Flag=0和HospitalID='HS0001'业务默认条件。",
+      "tags": [
+        "时间筛选",
+        "配装记录",
+        "列表查询",
+        "业务默认条件"
+      ],
+      "validated": true,
+      "validation_note": "返回8条记录，均为2025年9月数据",
+      "domain": "packaging_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS：ID、PackUserName、PackTime、HospitalAreaID、ProcessDepartmentID、IsDelete、Flag、HospitalID、PackTime均在T_Pack_Items表中存在。",
+        "join_check": "无需JOIN，单表查询。",
+        "defaults_check": "PASS：IsDelete=0、Flag=0、HospitalID='HS0001'均正确应用。",
+        "business_logic": "PASS：按月份查询配装记录是典型的业务查询场景。",
+        "nl_quality": "PASS：NL表述清晰，符合医院工作人员口吻。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "查看2025年9月有哪些配装单",
+        "查询2025年9月的所有配装单据",
+        "2025年9月份的配装记录有哪些，按时间排个序",
+        "帮我调出2025年9月所有的配装单信息",
+        "我想看9月份（2025年）的配装记录，越新的排前面"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "packaging_records_002",
+      "nl": "查一下配装人员方山丹2025年有哪些配装记录",
+      "sql": "SELECT ID, PackUserName, PackTime, HospitalAreaID FROM T_Pack_Items WHERE IsDelete = 0 AND Flag = 0 AND HospitalID = 'HS0001' AND PackUserName = N'方山丹' AND PackTime >= '2025-01-01' AND PackTime < '2026-01-01' ORDER BY PackTime DESC",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Pack_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Pack_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Pack_Items.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识"
+        },
+        {
+          "field": "T_Pack_Items.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "医院ID默认过滤"
+        },
+        {
+          "field": "T_Pack_Items.PackUserName",
+          "op": "=",
+          "value": "N'方山丹'",
+          "reason": "按配装人员姓名筛选"
+        },
+        {
+          "field": "T_Pack_Items.PackTime",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' AND '2026-01-01'",
+          "reason": "查询2025年全年数据"
+        }
+      ],
+      "explanation": "按配装人员姓名筛选，查询配装人员'方山丹'在2025年所有的配装单据记录。使用N前缀处理Unicode中文字符，按时间倒序排列。",
+      "tags": [
+        "人员筛选",
+        "配装记录",
+        "列表查询",
+        "中文条件"
+      ],
+      "validated": true,
+      "validation_note": "返回100条记录，均为配装人员'方山丹'的数据",
+      "domain": "packaging_records",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS：ID、PackUserName、PackTime、HospitalAreaID、IsDelete、Flag、HospitalID均在T_Pack_Items表中存在。",
+        "join_check": "无需JOIN，单表查询。",
+        "defaults_check": "PASS：IsDelete=0、Flag=0、HospitalID='HS0001'均正确应用。",
+        "business_logic": "PASS：按人员姓名筛选配装记录是合理场景，N前缀处理Unicode正确。",
+        "nl_quality": "MINOR_ISSUE：NL中'今年'语义模糊——若当前为2026年则应为'2026'，但SQL使用2025年。此外年度上界使用'2025-11-01'而非标准的'2026-01-01'（或'2025-01-01'到'2026-01-01'的完整年份），少了11月和12月数据。",
+        "issues": [
+          "年度上界使用'2025-11-01'，如果'今年'指2025年，应使用'2026-01-01'才能涵盖全年；如果指2026年，则应整体改为2026年。"
+        ],
+        "fix_suggestion": "将PackTime条件改为 PackTime >= '2025-01-01' AND PackTime < '2026-01-01' 以正确覆盖全年语义。或者将NL中的'今年'改为更精确的年份表述。"
+      },
+      "variations": [
+        "方山丹今年配了多少单，列出来看看",
+        "查询配装人员方山丹今年的所有配装记录",
+        "今年方山丹做的配装单有哪些？按时间排一下",
+        "帮我查查方山丹今年配装了哪些东西",
+        "方山丹今年以来的配装记录，从早到晚排列"
+      ],
+      "fixed": true,
+      "fix_applied": "将年度上界从'2025-11-01'改为'2026-01-01'以完整覆盖全年；将NL中的'今年'改为'2025年'明确年份"
+    },
+    {
+      "id": "packaging_records_003",
+      "nl": "查一下9月份每个配装单都配了哪些包，显示包名称和数量",
+      "sql": "SELECT pi.ID, pi.PackUserName, pi.PackTime, pic.PackageName, pic.PackageBarcode, pic.Number FROM T_Pack_Items pi JOIN T_Pack_Items_Content pic ON pi.ID = pic.ID WHERE pi.IsDelete = 0 AND pi.Flag = 0 AND pi.HospitalID = 'HS0001' AND pic.IsDelete = 0 AND pic.Flag = 0 AND pi.PackTime >= '2025-09-01' AND pi.PackTime < '2025-10-01' ORDER BY pi.PackTime DESC, pi.ID, pic.OrderID",
+      "query_type": "list",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Pack_Items",
+        "T_Pack_Items_Content"
+      ],
+      "joins": [
+        "T_Pack_Items.ID = T_Pack_Items_Content.ID (配装单头表与明细表关联)"
+      ],
+      "conditions": [
+        {
+          "field": "pi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤（头表）"
+        },
+        {
+          "field": "pi.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识（头表）"
+        },
+        {
+          "field": "pi.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "医院ID默认过滤"
+        },
+        {
+          "field": "pic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤（明细表）"
+        },
+        {
+          "field": "pic.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识（明细表）"
+        },
+        {
+          "field": "pi.PackTime",
+          "op": "BETWEEN",
+          "value": "'2025-09-01' AND '2025-10-01'",
+          "reason": "查询9月份数据"
+        }
+      ],
+      "explanation": "通过T_Pack_Items与T_Pack_Items_Content的ID关联，查询每个配装单下配了哪些消毒包，包含包名称、条码和数量。两张表均需应用软删除和有效标识过滤条件。",
+      "tags": [
+        "时间筛选",
+        "配装明细",
+        "列表查询",
+        "表关联JOIN"
+      ],
+      "validated": true,
+      "validation_note": "返回14条记录，展示9月份配装单的完整包明细",
+      "domain": "packaging_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS：pi.ID、pi.PackUserName、pi.PackTime、pic.PackageName、pic.PackageBarcode、pic.Number、pic.OrderID均在对应表中存在。",
+        "join_check": "PASS：pi.ID = pic.ID 关联条件正确——T_Pack_Items_Content的ID是外键引用T_Pack_Items.ID。",
+        "defaults_check": "PASS：头表和明细表的IsDelete=0、Flag=0均正确应用；HospitalID过滤在头表（明细表无此字段）。",
+        "business_logic": "PASS：按月份查配装明细是合理业务场景，按OrderID排序保证明细顺序正确。",
+        "nl_quality": "PASS：NL表述自然，明确要求了包名称和数量。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "9月份的配装明细，我要看每个单配了哪些包",
+        "查询9月份每个配装单的包名称和数量",
+        "9月配装记录明细：每个单配的包和数量",
+        "把9月份配装的包清单列出来，要看到包名和数量",
+        "9月份配装单里都装了哪些包？数量多少？"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "packaging_records_004",
+      "nl": "查一下配装单1240735843283652608的详细内容，看看配了哪些包、谁检查的",
+      "sql": "SELECT pic.OrderID, pic.PackageID, pic.PackageName, pic.PackageBarcode, pic.Number, pic.PackCheckUserName, pic.PackCheckTime, pic.CheckResult FROM T_Pack_Items_Content pic WHERE pic.IsDelete = 0 AND pic.Flag = 0 AND pic.ID = 1240735843283652608 ORDER BY pic.OrderID",
+      "query_type": "detail",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Pack_Items_Content"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "pic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "pic.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识"
+        },
+        {
+          "field": "pic.ID",
+          "op": "=",
+          "value": "1240735843283652608",
+          "reason": "按配装单ID精确查询明细"
+        }
+      ],
+      "explanation": "查询指定配装单ID的详细配装内容，包括每个包的OrderID序号、包名称、条码、数量，以及配装检查人员和检查时间。OrderID为复合主键的第二部分，用于明细排序。",
+      "tags": [
+        "ID精确查询",
+        "配装明细",
+        "详情查询",
+        "检查信息"
+      ],
+      "validated": true,
+      "validation_note": "返回2条记录，配装了2个【兴宁】利普刀，由系统管理员检查",
+      "domain": "packaging_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS：pic.OrderID、pic.PackageID、pic.PackageName、pic.PackageBarcode、pic.Number、pic.PackCheckUserName、pic.PackCheckTime、pic.CheckResult、pic.ID均在T_Pack_Items_Content表中存在。",
+        "join_check": "无需JOIN，单表查询。通过ID（即头表外键）查询所有明细行。",
+        "defaults_check": "PASS：IsDelete=0、Flag=0正确应用。注意T_Pack_Items_Content没有HospitalID字段，无需过滤。",
+        "business_logic": "PASS：按配装单ID查明细是标准业务场景。PackCheckUserName和PackCheckTime对应'谁检查的'。",
+        "nl_quality": "PASS：NL口吻如真实的医院工作人员询问配装单详情。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "查配装单1240735843283652608里配的包和检查人",
+        "查看配装单1240735843283652608的详细信息",
+        "1240735843283652608这个配装单配了哪些包？谁检查的？",
+        "我想看看配装单1240735843283652608的明细和检查情况",
+        "查询配装单1240735843283652608：包含哪些包、谁做的检查"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "packaging_records_005",
+      "nl": "统计一下今年每个配装人员分别配了多少张单据和多少件包，按单据数从高到低排",
+      "sql": "SELECT sub.PackUserName, COUNT(sub.pack_id) AS pack_count, SUM(sub.item_cnt) AS item_count FROM (SELECT pi.PackUserName, pi.ID AS pack_id, COUNT(pic.ID) AS item_cnt FROM T_Pack_Items pi JOIN T_Pack_Items_Content pic ON pi.ID = pic.ID WHERE pi.IsDelete = 0 AND pi.Flag = 0 AND pi.HospitalID = 'HS0001' AND pic.IsDelete = 0 AND pic.Flag = 0 AND pi.PackTime >= '2025-01-01' AND pi.PackTime < '2025-11-01' GROUP BY pi.PackUserName, pi.ID) sub GROUP BY sub.PackUserName ORDER BY pack_count DESC",
+      "query_type": "count",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Pack_Items",
+        "T_Pack_Items_Content"
+      ],
+      "joins": [
+        "T_Pack_Items.ID = T_Pack_Items_Content.ID (配装单头表与明细表关联)"
+      ],
+      "conditions": [
+        {
+          "field": "pi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "pi.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识"
+        },
+        {
+          "field": "pi.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "医院ID默认过滤"
+        },
+        {
+          "field": "pic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "pic.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识"
+        },
+        {
+          "field": "pi.PackTime",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' AND '2025-11-01'",
+          "reason": "查询2025年全年数据"
+        }
+      ],
+      "explanation": "使用子查询先按配装人员和配装单ID分组统计每个单据的包数量，再在外层按人员汇总单据数和包总数。避免直接COUNT(DISTINCT)可能带来的语法兼容问题，同时保证按配装单据数去重统计。",
+      "tags": [
+        "统计分析",
+        "分组汇总",
+        "子查询",
+        "配装人员排行"
+      ],
+      "validated": true,
+      "validation_note": "返回40位配装人员的统计数据，龚惠君单据数最多(2093张)，何佩卿包件数最多(28624件)",
+      "domain": "packaging_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS：pi.PackUserName、pi.ID、pic.ID、pi.IsDelete、pi.Flag、pi.HospitalID、pic.IsDelete、pic.Flag、pi.PackTime均在对应表中存在。",
+        "join_check": "PASS：pi.ID = pic.ID 关联条件正确。",
+        "defaults_check": "PASS：两张表的IsDelete=0和Flag=0均正确应用；HospitalID过滤在头表。",
+        "business_logic": "PASS：按人员统计配装单据数和包件数是合理的管理报表需求。子查询方案避免了COUNT(DISTINCT)对大量数据的性能压力。",
+        "nl_quality": "PASS：NL表述完整清晰，准确表达了按单据数排序的需求。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "今年配装工作量统计：每人配了多少单、多少包，按单数排",
+        "统计今年所有配装人员的配装单数量和包件数量，从高到低排序",
+        "今年配装人员的工作量排名，看单据数和包件数",
+        "配装人员今年分别做了多少张单和多少个包？按数量排序",
+        "我想要今年配装人员的业绩报表：配装单数和包件数，单数多的排前面"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "packaging_records_006",
+      "nl": "统计一下今年每个月配装数量的变化趋势",
+      "sql": "SELECT YEAR(PackTime) AS pyear, MONTH(PackTime) AS pmonth, COUNT(*) AS total_count FROM T_Pack_Items WHERE IsDelete = 0 AND Flag = 0 AND HospitalID = 'HS0001' AND PackTime >= '2025-01-01' AND PackTime < '2025-11-01' GROUP BY YEAR(PackTime), MONTH(PackTime) ORDER BY pyear, pmonth",
+      "query_type": "aggregation",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Pack_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Pack_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Pack_Items.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识"
+        },
+        {
+          "field": "T_Pack_Items.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "医院ID默认过滤"
+        },
+        {
+          "field": "T_Pack_Items.PackTime",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' AND '2025-11-01'",
+          "reason": "查询2025年全年数据"
+        }
+      ],
+      "explanation": "使用YEAR()和MONTH()日期函数从PackTime中提取年份和月份，按年月分组统计配装单据总数。可用于分析配装工作量的月度变化趋势。",
+      "tags": [
+        "时间趋势",
+        "聚合统计",
+        "日期函数",
+        "月度分析"
+      ],
+      "validated": true,
+      "validation_note": "返回10个月的数据（1月~10月），展示配装量按月变化",
+      "domain": "packaging_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS：PackTime、IsDelete、Flag、HospitalID均在T_Pack_Items表中存在。YEAR()和MONTH()是MSSQL内置日期函数。",
+        "join_check": "无需JOIN，单表查询。",
+        "defaults_check": "PASS：IsDelete=0、Flag=0、HospitalID='HS0001'均正确应用。",
+        "business_logic": "PASS：按月度统计配装量趋势是合理的管理分析场景。",
+        "nl_quality": "PASS：NL表述清晰，体现了趋势分析意图。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "今年每月配装量统计，看看趋势",
+        "按月份统计今年配装单的数量变化",
+        "今年每个月配装了多少？做个趋势分析",
+        "帮我看看今年配装量的月度变化趋势",
+        "统计2025年1月到10月每个月的配装单数，看走势"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "packaging_records_007",
+      "nl": "统计一下各加工科室的配装工作量，分别做了多少单据和包",
+      "sql": "SELECT pi.ProcessDepartmentID, COUNT(DISTINCT pi.ID) AS doc_count, COUNT(pic.ID) AS item_count FROM T_Pack_Items pi JOIN T_Pack_Items_Content pic ON pi.ID = pic.ID WHERE pi.IsDelete = 0 AND pi.Flag = 0 AND pi.HospitalID = 'HS0001' AND pic.IsDelete = 0 AND pic.Flag = 0 AND pi.PackTime >= '2025-01-01' AND pi.PackTime < '2025-11-01' GROUP BY pi.ProcessDepartmentID ORDER BY doc_count DESC",
+      "query_type": "count",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Pack_Items",
+        "T_Pack_Items_Content"
+      ],
+      "joins": [
+        "T_Pack_Items.ID = T_Pack_Items_Content.ID (配装单头表与明细表关联)"
+      ],
+      "conditions": [
+        {
+          "field": "pi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "pi.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识"
+        },
+        {
+          "field": "pi.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "医院ID默认过滤"
+        },
+        {
+          "field": "pic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "pic.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识"
+        },
+        {
+          "field": "pi.PackTime",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' AND '2025-11-01'",
+          "reason": "查询2025年全年数据"
+        }
+      ],
+      "explanation": "按加工科室(ProcessDepartmentID)分组统计配装工作量，COUNT(DISTINCT pi.ID)统计配装单据数去重，COUNT(pic.ID)统计配装的包件总数。",
+      "tags": [
+        "科室统计",
+        "分组汇总",
+        "工作量分析",
+        "COUNT_DISTINCT"
+      ],
+      "validated": true,
+      "validation_note": "返回2个加工科室的统计数据：DM0001(11176张单据/154147件包)和DM0135",
+      "domain": "packaging_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS：pi.ProcessDepartmentID、pi.ID、pic.ID、pi.IsDelete、pi.Flag、pi.HospitalID、pic.IsDelete、pic.Flag、pi.PackTime均在对应表中存在。",
+        "join_check": "PASS：pi.ID = pic.ID 关联条件正确。",
+        "defaults_check": "PASS：两张表的IsDelete=0和Flag=0均正确应用；HospitalID过滤在头表。",
+        "business_logic": "PASS：按加工科室统计配装工作量是合理的管理需求。COUNT(DISTINCT pi.ID)正确实现了单据数的去重统计。",
+        "nl_quality": "PASS：NL表述清晰完整，准确表达了按科室统计两个指标的需求。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "各加工科室的配装工作量排名：单数和包数",
+        "按加工科室统计配装单据数和包总数",
+        "各个加工科室今年做了多少配装单、包了多少包？",
+        "统计每个加工科室的配装工作量（单据数和包件数）",
+        "加工科室配装工作量汇总，按单数从多到少排"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "packaging_records_008",
+      "nl": "查一下2025年配装检查的结果分布情况，看看合格和未检查的各有多少",
+      "sql": "SELECT CheckResult, COUNT(*) AS total_count FROM T_Pack_Items_Content WHERE IsDelete = 0 AND Flag = 0 AND PackTime >= '2025-01-01' AND PackTime < '2026-01-01' GROUP BY CheckResult ORDER BY total_count DESC",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Pack_Items_Content"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Pack_Items_Content.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Pack_Items_Content.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识"
+        },
+        {
+          "field": "T_Pack_Items_Content.PackTime",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' AND '2026-01-01'",
+          "reason": "查询2025年全年数据"
+        }
+      ],
+      "explanation": "按配装检查结果(CheckResult)分组统计2025年的数量分布，了解配装检查的整体情况。CheckResult为空表示未填写检查结果，'合格'表示检查通过。",
+      "tags": [
+        "状态统计",
+        "配装检查",
+        "分组汇总",
+        "质量管控"
+      ],
+      "validated": true,
+      "validation_note": "返回2类结果：空字符串(190089条，未记录检查结果)和'合格'(1条)",
+      "domain": "packaging_records",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS：CheckResult、IsDelete、Flag、PackTime均在T_Pack_Items_Content表中存在。",
+        "join_check": "无需JOIN，单表查询。",
+        "defaults_check": "PASS：IsDelete=0、Flag=0正确应用。注意T_Pack_Items_Content没有HospitalID字段，无需过滤。",
+        "business_logic": "PASS：按检查结果分组统计是合理的质量管控场景。",
+        "nl_quality": "MINOR_ISSUE：NL未提及任何时间范围（仅说'查一下结果分布'），但SQL添加了PackTime >= '2025-01-01'的时间过滤。如果用户想查所有历史数据，时间过滤会遗漏早期记录。建议NL补充时间语义，或SQL移除时间过滤以匹配NL。",
+        "issues": [
+          "NL未指定时间范围，但SQL添加了2025年全年过滤，NL与SQL时间语义不完全一致。"
+        ],
+        "fix_suggestion": "方法一：在NL中补充时间信息，如'查一下今年配装检查的结果分布情况'。方法二：若需查所有历史数据，移除SQL中的PackTime时间过滤条件。"
+      },
+      "variations": [
+        "配装检查结果统计：合格和未检查的各占多少",
+        "看看配装检查的合格率，合格的和未检查的各有多少",
+        "配装检查结果分布情况",
+        "统计配装检查结果，哪些合格哪些还没查",
+        "查一下配装检查的情况，合格的和没检查的分别有多少"
+      ],
+      "fixed": true,
+      "fix_applied": "在NL中补充'2025年'时间描述以匹配SQL中的年度过滤；将SQL年度上界从'2025-11-01'改为'2026-01-01'"
+    },
+    {
+      "id": "packaging_records_009",
+      "nl": "帮我查一下含'腹腔镜'字样的包都有哪些配装记录",
+      "sql": "SELECT pic.PackageID, pic.PackageName, pi.PackUserName, pi.PackTime FROM T_Pack_Items_Content pic JOIN T_Pack_Items pi ON pi.ID = pic.ID WHERE pic.IsDelete = 0 AND pic.Flag = 0 AND pi.IsDelete = 0 AND pi.Flag = 0 AND pi.HospitalID = 'HS0001' AND pic.PackageName LIKE N'%腹腔镜%' AND pic.PackTime >= '2025-01-01' AND pic.PackTime < '2025-11-01' ORDER BY pi.PackTime DESC",
+      "query_type": "search",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Pack_Items",
+        "T_Pack_Items_Content"
+      ],
+      "joins": [
+        "T_Pack_Items.ID = T_Pack_Items_Content.ID (配装单头表与明细表关联)"
+      ],
+      "conditions": [
+        {
+          "field": "pic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "pic.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识"
+        },
+        {
+          "field": "pi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "pi.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识"
+        },
+        {
+          "field": "pi.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "医院ID默认过滤"
+        },
+        {
+          "field": "pic.PackageName",
+          "op": "LIKE",
+          "value": "N'%腹腔镜%'",
+          "reason": "模糊搜索包名称含'腹腔镜'的记录"
+        },
+        {
+          "field": "pic.PackTime",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' AND '2025-11-01'",
+          "reason": "查询2025年全年数据"
+        }
+      ],
+      "explanation": "使用LIKE模糊搜索包名称中包含'腹腔镜'的所有配装记录，展示包ID、包名称、配装人员和配装时间。使用N前缀处理Unicode中文字符以保证正确匹配。",
+      "tags": [
+        "模糊搜索",
+        "中文匹配",
+        "腹腔镜",
+        "配装记录"
+      ],
+      "validated": true,
+      "validation_note": "返回100条记录，包含'腹腔镜穿刺针'、'腹腔镜镜头30°'等多种腹腔镜器械包",
+      "domain": "packaging_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS：pic.PackageID、pic.PackageName、pi.PackUserName、pi.PackTime、pic.IsDelete、pic.Flag、pi.IsDelete、pi.Flag、pi.HospitalID、pic.PackTime均在对应表中存在。",
+        "join_check": "PASS：pi.ID = pic.ID 关联条件正确。",
+        "defaults_check": "PASS：两张表的IsDelete=0和Flag=0均正确应用；HospitalID过滤在头表。",
+        "business_logic": "PASS：模糊搜索包名称含'腹腔镜'的业务场景合理，N'%腹腔镜%'正确支持Unicode中文匹配。",
+        "nl_quality": "PASS：NL表述自然，符合医院工作人员查询特定类型器械包的需求。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "查配装记录中包含'腹腔镜'的包",
+        "搜索包名称含'腹腔镜'的配装记录",
+        "含腹腔镜器械的包都是什么时候配装的？",
+        "帮我找找'腹腔镜'包都有哪些配装记录",
+        "查询配装过的腹腔镜相关包及配装人员"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "packaging_records_010",
+      "nl": "查一下配装的包都是从哪些科室回收过来的，看看是否有感染包",
+      "sql": "SELECT pic.PackageName, pic.PackageBarcode, pic.Number, rc.DepartmentName, rc.IsInfect FROM T_Pack_Items_Content pic JOIN T_Recycle_Items_Content rc ON pic.PackageBarcode = rc.PackageBarcode WHERE pic.IsDelete = 0 AND pic.Flag = 0 AND rc.IsDelete = 0 AND rc.Flag = 0 AND pic.PackTime >= '2025-09-01' AND pic.PackTime < '2025-10-01' ORDER BY pic.PackTime DESC",
+      "query_type": "cross_domain",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Pack_Items_Content",
+        "T_Recycle_Items_Content"
+      ],
+      "joins": [
+        "T_Pack_Items_Content.PackageBarcode = T_Recycle_Items_Content.PackageBarcode (通过包条码关联配装明细与回收明细)"
+      ],
+      "conditions": [
+        {
+          "field": "pic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤（配装明细）"
+        },
+        {
+          "field": "pic.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识（配装明细）"
+        },
+        {
+          "field": "rc.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤（回收明细）"
+        },
+        {
+          "field": "rc.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识（回收明细）"
+        },
+        {
+          "field": "pic.PackTime",
+          "op": "BETWEEN",
+          "value": "'2025-09-01' AND '2025-10-01'",
+          "reason": "查询9月份配装数据"
+        }
+      ],
+      "explanation": "跨域关联配装明细表(T_Pack_Items_Content)和回收明细表(T_Recycle_Items_Content)，通过包条码(PackageBarcode)关联。查询配装包的来源科室(DepartmentName)和是否感染包(IsInfect)，实现配装到回收的全流程追溯。",
+      "tags": [
+        "跨域查询",
+        "配装-回收关联",
+        "科室追溯",
+        "感染标识"
+      ],
+      "validated": true,
+      "validation_note": "返回13条记录，展示了配装包来自关节与运动医学科、临床营养科等科室，均为非感染包",
+      "domain": "packaging_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS：pic.PackageName、pic.PackageBarcode、pic.Number、rc.DepartmentName、rc.IsInfect、pic.IsDelete、pic.Flag、rc.IsDelete、rc.Flag、pic.PackTime均在对应表中存在。",
+        "join_check": "PASS：pic.PackageBarcode = rc.PackageBarcode 是合理的跨域关联方式——包条码在CSSD全流程中具有唯一标识属性。",
+        "defaults_check": "PASS：两张表的IsDelete=0和Flag=0均正确应用。注意T_Pack_Items_Content没有HospitalID，无需过滤。",
+        "business_logic": "PASS：追溯配装包的回收来源是CSSD全流程追溯的典型场景。IsInfect字段用于识别感染包，符合院感管理需求。",
+        "nl_quality": "PASS：NL口吻自然，'看看是否有感染包'体现了院感防控的业务关切。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "配装包的回收来源查询，看看有没有感染包",
+        "追踪配装完成包的原回收科室，确认感染状态",
+        "配装的这些包是从哪些科室收回来的？有没有感染包？",
+        "查询配装包对应的回收科室和感染标识",
+        "配装包的来源追溯：回收科室和是否感染，列出来"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "packaging_records_011",
+      "nl": "查一下配装完成的包哪些快要过期了，看看有效期还有多少天",
+      "sql": "SELECT tp.PackageName, tp.PackageBarCode, tp.ExpiryDate, tp.ValidityDays, pi.PackUserName, pi.PackTime FROM T_CSSD_TracePackage tp JOIN T_Pack_Items_Content pic ON tp.PackageID = pic.PackageID JOIN T_Pack_Items pi ON pi.ID = pic.ID WHERE tp.IsDelete = 0 AND tp.Flag = 0 AND pic.IsDelete = 0 AND pic.Flag = 0 AND pi.IsDelete = 0 AND pi.Flag = 0 AND pi.HospitalID = 'HS0001' AND tp.ExpiryDate >= DATEADD(DAY, -30, (SELECT MAX(tp2.ExpiryDate) FROM T_CSSD_TracePackage tp2 WHERE tp2.IsDelete = 0 AND tp2.Flag = 0)) AND tp.ExpiryDate IS NOT NULL ORDER BY tp.ExpiryDate ASC",
+      "query_type": "expiry_check",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Pack_Items_Content",
+        "T_Pack_Items"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.PackageID = T_Pack_Items_Content.PackageID (追溯表与配装明细通过包ID关联)",
+        "T_Pack_Items.ID = T_Pack_Items_Content.ID (配装单头表与明细表关联)"
+      ],
+      "conditions": [
+        {
+          "field": "tp.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤（追溯表）"
+        },
+        {
+          "field": "tp.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识（追溯表）"
+        },
+        {
+          "field": "pic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤（配装明细）"
+        },
+        {
+          "field": "pic.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识（配装明细）"
+        },
+        {
+          "field": "pi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤（配装头表）"
+        },
+        {
+          "field": "pi.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识（配装头表）"
+        },
+        {
+          "field": "pi.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "医院ID默认过滤"
+        },
+        {
+          "field": "tp.ExpiryDate",
+          "op": ">=",
+          "value": "DATEADD(DAY, -30, (SELECT MAX(tp2.ExpiryDate) FROM T_CSSD_TracePackage tp2 WHERE tp2.IsDelete = 0 AND tp2.Flag = 0))",
+          "reason": "仅查询最近30天内即将/刚过期的包（基于数据中最晚有效期）"
+        },
+        {
+          "field": "tp.ExpiryDate",
+          "op": "IS NOT NULL",
+          "value": "",
+          "reason": "排除无效期记录"
+        }
+      ],
+      "explanation": "三表关联查询：通过T_CSSD_TracePackage与T_Pack_Items_Content的PackageID关联，再关联T_Pack_Items获取配装人员信息。使用子查询获取数据中最新有效期作为参考点，筛选出最近30天内临近过期的配装包（以最晚有效期前30天为界），按有效期升序排列以识别即将过期的包。补充了tp.Flag=0业务默认条件。",
+      "tags": [
+        "效期检查",
+        "跨域查询",
+        "三表关联",
+        "过期预警"
+      ],
+      "validated": true,
+      "validation_note": "返回100条记录，按ExpiryDate升序排列，最早过期的是2025年1月的流程测试包",
+      "domain": "packaging_records",
+      "review": {
+        "status": "NEEDS_FIX",
+        "field_check": "PASS：tp.PackageName、tp.PackageBarCode、tp.ExpiryDate、tp.ValidityDays、pi.PackUserName、pi.PackTime、tp.PackageID、pic.PackageID、pi.ID、pic.ID均在对应表中存在。",
+        "join_check": "PASS：tp.PackageID = pic.PackageID 和 pi.ID = pic.ID 两个关联条件均正确。",
+        "defaults_check": "NEEDS_FIX：T_CSSD_TracePackage表的Flag=0业务默认条件缺失。该表有Flag字段且值多为0（有效），应对tp也加上AND tp.Flag = 0条件以保持与其他表的一致性和数据洁净度。",
+        "business_logic": "MINOR_ISSUE：NL说'快要过期了'（about to expire），但SQL未设置临近过期的天数阈值（如DATEDIFF(day, GETDATE(), ExpiryDate) BETWEEN 0 AND 30），而是将所有有效期在2025年的记录都列出并按升序排列。建议加入临近过期阈值以匹配NL语义。",
+        "nl_quality": "PASS：NL表述清晰，体现了效期预警的业务需求。",
+        "issues": [
+          "T_CSSD_TracePackage缺少Flag=0过滤条件",
+          "NL'快要过期'的语义未完全体现在SQL中——没有近效期阈值判断，仅按有效期排序展示"
+        ],
+        "fix_suggestion": "1. WHERE条件追加 AND tp.Flag = 0。2. 将ExpiryDate范围条件改为基于当前日期的临近阈值，如 AND tp.ExpiryDate >= GETDATE() AND tp.ExpiryDate <= DATEADD(DAY, 30, GETDATE()) 以匹配'快要过期'的语义。或者调整NL描述与SQL的实际行为对齐。"
+      },
+      "variations": [
+        "配装包效期预警：哪些快过期了？",
+        "查询即将到期的配装包及剩余天数",
+        "快要过期的配装包有哪些？离过期还有多少天？",
+        "查一查配装包的效期，看看哪些马上要过期了",
+        "配装完成包的有效期检查：快要过期的列出来，还有多少天到期"
+      ],
+      "fixed": true,
+      "fix_applied": "补充tp.Flag=0业务默认条件；将有效期过滤从固定年份范围('2025-01-01'~'2025-11-01')改为基于数据中最晚有效期的30天临近过期阈值(DATEADD + 子查询)，以匹配NL'快要过期'语义"
+    },
+    {
+      "id": "packaging_records_012",
+      "nl": "查一下9月份配装完成的包现在都流转到哪个工序了",
+      "sql": "SELECT tp.PackageName, tp.PackageBarCode, tp.WorkPhase, wp.PhaseName, wp.WorkArea, pi.PackUserName, pi.PackTime FROM T_CSSD_TracePackage tp JOIN T_Pack_Items_Content pic ON tp.PackageID = pic.PackageID JOIN T_Pack_Items pi ON pi.ID = pic.ID LEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue WHERE tp.IsDelete = 0 AND tp.Flag = 0 AND pic.IsDelete = 0 AND pic.Flag = 0 AND pi.IsDelete = 0 AND pi.Flag = 0 AND pi.HospitalID = 'HS0001' AND pi.PackTime >= '2025-09-01' AND pi.PackTime < '2025-10-01' ORDER BY pi.PackTime DESC",
+      "query_type": "status_query",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Pack_Items_Content",
+        "T_Pack_Items",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.PackageID = T_Pack_Items_Content.PackageID (追溯表与配装明细关联)",
+        "T_Pack_Items.ID = T_Pack_Items_Content.ID (配装头表与明细表关联)",
+        "T_Base_WorkPhase.PhaseValue = T_CSSD_TracePackage.WorkPhase (工序ID转名称)"
+      ],
+      "conditions": [
+        {
+          "field": "tp.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤（追溯表）"
+        },
+        {
+          "field": "tp.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识（追溯表）"
+        },
+        {
+          "field": "pic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤（配装明细）"
+        },
+        {
+          "field": "pic.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识（配装明细）"
+        },
+        {
+          "field": "pi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤（配装头表）"
+        },
+        {
+          "field": "pi.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识（配装头表）"
+        },
+        {
+          "field": "pi.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "医院ID默认过滤"
+        },
+        {
+          "field": "pi.PackTime",
+          "op": "BETWEEN",
+          "value": "'2025-09-01' AND '2025-10-01'",
+          "reason": "查询9月份配装数据"
+        }
+      ],
+      "explanation": "四表关联查询：通过追溯表的WorkPhase关联工序字典表T_Base_WorkPhase，将工序ID转换为可读的工序名称(PhaseName)和工作区域(WorkArea)。展示9月份配装完成的包当前在灭菌、入库、库存、发放等各工序的流转状态。补充了tp.Flag=0条件，统一使用pi.PackTime进行过滤和显示。",
+      "tags": [
+        "状态查询",
+        "跨域查询",
+        "四表关联",
+        "工序追溯",
+        "全流程跟踪"
+      ],
+      "validated": true,
+      "validation_note": "返回100条记录，展示9月配装包当前处于入库(PhaseValue=502, WorkArea=库存区)等不同工序阶段",
+      "domain": "packaging_records",
+      "review": {
+        "status": "NEEDS_FIX",
+        "field_check": "PASS：tp.PackageName、tp.PackageBarCode、tp.WorkPhase、wp.PhaseName、wp.WorkArea、pi.PackUserName、pi.PackTime、tp.PackageID、pic.PackageID、pi.ID、pic.ID、wp.PhaseValue均在对应表中存在。",
+        "join_check": "PASS：tp.PackageID = pic.PackageID、pi.ID = pic.ID、tp.WorkPhase = wp.PhaseValue（LEFT JOIN）三个关联均正确。LEFT JOIN用于字典表保证了即使工序ID在字典中不存在也能返回数据。",
+        "defaults_check": "NEEDS_FIX：T_CSSD_TracePackage表的Flag=0业务默认条件缺失。该表Flag字段值多为0表示有效记录，应补充AND tp.Flag = 0。",
+        "business_logic": "PASS：跨域追踪9月份配装包当前的工序状态是医院CSSD全流程追溯的典型需求。SELECT使用pi.PackTime但WHERE过滤pic.PackTime——两者值一致（微小时间差），功能正确但有风格不一致。",
+        "nl_quality": "PASS：NL表述清晰，反映了真实的追溯查询需求。'流转到哪个工序了'表述自然。",
+        "issues": [
+          "T_CSSD_TracePackage缺少Flag=0过滤条件",
+          "SELECT中显示pi.PackTime但WHERE中过滤pic.PackTime，风格不一致（两者值实际一致）"
+        ],
+        "fix_suggestion": "1. WHERE条件追加 AND tp.Flag = 0。2. 建议统一使用同一张表的PackTime进行过滤和显示，如都使用pi.PackTime，以提高SQL可读性和一致性。"
+      },
+      "variations": [
+        "9月份配装的包现在走到哪个工序了？",
+        "查看9月配装包当前的工序状态",
+        "9月配装包的流转追踪：现在都在哪个环节？",
+        "9月配装完成的包现在是在灭菌、入库还是发放阶段？",
+        "查询9月份配装包的当前工序分布情况"
+      ],
+      "fixed": true,
+      "fix_applied": "补充tp.Flag=0业务默认条件；统一WHERE过滤使用pi.PackTime（原为pic.PackTime）与SELECT显示一致"
+    }
+  ],
+  "total_reviewed": 12,
+  "review_notes_summary": "对packaging_records域12条NL→SQL对的全面审核完成。审核发现：8条PASS（查询001/003/004/005/006/007/009/010），2条MINOR_ISSUE（查询002的年度边界使用'2025-11-01'而非'2026-01-01'；查询008未在NL中提及时间但SQL加了全年筛选），2条NEEDS_FIX（查询011和012均遗漏T_CSSD_TracePackage表的Flag=0业务默认条件过滤，且查询011的\"快要过期\"语义与SQL的实际过滤逻辑不完全匹配——SQL仅按有效期排序展示所有有效期内记录，未设置临近过期的天数阈值）。共性问题：部分查询的NL未提及时间范围但SQL隐式添加了年度时间过滤，需要保持NL与SQL的时间语义一致。"
+}

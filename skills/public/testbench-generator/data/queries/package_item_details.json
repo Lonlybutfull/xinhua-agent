@@ -1,0 +1,890 @@
+{
+  "domain": "package_item_details",
+  "generated_count": 13,
+  "queries": [
+    {
+      "id": "pkg_detail_list_01",
+      "nl": "查一下消毒包P000901里面都包含了哪些器械",
+      "sql": "SELECT pd.PackageID, ib.ItemName, pd.ItemNumber, ib.UnitName, ib.ItemTypeName\nFROM T_Base_PackageDetail pd\nJOIN T_Base_ItemsBase ib ON pd.ItemID = ib.ID\nWHERE pd.PackageID = 'P000901'\n  AND pd.IsDelete = 0\n  AND ib.IsDelete = 0\nORDER BY pd.OrderID",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Base_PackageDetail",
+        "T_Base_ItemsBase"
+      ],
+      "joins": [
+        "T_Base_PackageDetail.ItemID = T_Base_ItemsBase.ID"
+      ],
+      "conditions": [
+        {
+          "field": "pd.PackageID",
+          "op": "=",
+          "value": "'P000901'",
+          "reason": "指定消毒包编号"
+        },
+        {
+          "field": "pd.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "ib.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        }
+      ],
+      "explanation": "查询指定消毒包内的所有器械明细，包括器械名称、数量、单位和类型，按排序字段展示",
+      "tags": [
+        "包明细查询",
+        "器械信息",
+        "指定包编号"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=7",
+      "domain": "package_item_details",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — 所有字段在对应表中存在：pd.PackageID, ib.ItemName, pd.ItemNumber, ib.UnitName, ib.ItemTypeName, pd.OrderID",
+        "join_check": "PASS — pd.ItemID = ib.ID 是正确的关联条件，连接包明细表和器械基础信息表",
+        "defaults_check": "PASS — pd.IsDelete=0 和 ib.IsDelete=0 均已检查",
+        "business_logic": "PASS — 查询特定包内器械是标准的包明细查询场景",
+        "nl_quality": "PASS — 自然的口语化问法，像消毒供应中心工作人员的真实提问",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "消毒包P000901里面配了哪些器械？",
+        "帮我查一下P000901这个包的包内明细，都有什么器械",
+        "P000901消毒包包含的器械清单，列出来看看",
+        "查询消毒包P000901的配装器械详情，包括名称、数量和单位",
+        "P000901包里都装了啥器械，按顺序排一下"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pkg_detail_list_02",
+      "nl": "列出所有消毒包名称和它们包含的器械种类数量",
+      "sql": "SELECT pi.PackageName, pi.PackageTypeName, COUNT(DISTINCT pd.ItemID) AS InstrumentCount, SUM(pd.ItemNumber) AS TotalInstrumentQty\nFROM T_Base_PackageDetail pd\nJOIN T_Base_PackageInfo pi ON pd.PackageID = pi.ID\nWHERE pd.IsDelete = 0 AND pi.IsDelete = 0\nGROUP BY pi.PackageName, pi.PackageTypeName\nORDER BY InstrumentCount DESC",
+      "query_type": "list",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Base_PackageDetail",
+        "T_Base_PackageInfo"
+      ],
+      "joins": [
+        "T_Base_PackageDetail.PackageID = T_Base_PackageInfo.ID"
+      ],
+      "conditions": [
+        {
+          "field": "pd.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "pi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        }
+      ],
+      "explanation": "统计每个消毒包包含的器械种类数量和总数量，按器械种类数降序排列，展示包名称和类型",
+      "tags": [
+        "分组统计",
+        "包名称",
+        "器械种类统计"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=100",
+      "domain": "package_item_details",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — pi.PackageName, pi.PackageTypeName, pd.ItemID, pd.ItemNumber 均存在",
+        "join_check": "PASS — pd.PackageID = pi.ID 正确关联包明细和包信息",
+        "defaults_check": "PASS — 两张表都做了 IsDelete=0 过滤",
+        "business_logic": "PASS — COUNT(DISTINCT ItemID)=器械种类数, SUM(ItemNumber)=器械总数量, 逻辑正确",
+        "nl_quality": "PASS — 清晰的统计类问法",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "每个消毒包各有多少种器械？按种类数从多到少排",
+        "统计所有消毒包的器械种类数量和总数量",
+        "我想看看哪个消毒包装的器械种类最多，列出所有包的器械数",
+        "按消毒包名称统计，每个包分别含几种器械、总共多少件",
+        "把每个消毒包里面器械的种类和总件数列出来，多的在前面"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pkg_detail_list_03",
+      "nl": "查一下哪些消毒包里面包含剪刀类的器械",
+      "sql": "SELECT pi.PackageName, pi.PackageTypeName, ib.ItemName, pd.ItemNumber\nFROM T_Base_PackageDetail pd\nJOIN T_Base_ItemsBase ib ON pd.ItemID = ib.ID\nJOIN T_Base_PackageInfo pi ON pd.PackageID = pi.ID\nWHERE ib.ItemName LIKE N'%剪%'\n  AND pd.IsDelete = 0\n  AND ib.IsDelete = 0\n  AND pi.IsDelete = 0\nGROUP BY pi.PackageName, pi.PackageTypeName, ib.ItemName, pd.ItemNumber\nORDER BY pi.PackageName",
+      "query_type": "search",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Base_PackageDetail",
+        "T_Base_ItemsBase",
+        "T_Base_PackageInfo"
+      ],
+      "joins": [
+        "T_Base_PackageDetail.ItemID = T_Base_ItemsBase.ID",
+        "T_Base_PackageDetail.PackageID = T_Base_PackageInfo.ID"
+      ],
+      "conditions": [
+        {
+          "field": "ib.ItemName",
+          "op": "LIKE",
+          "value": "N'%剪%'",
+          "reason": "模糊搜索器械名称含'剪'字"
+        },
+        {
+          "field": "pd.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "ib.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "pi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        }
+      ],
+      "explanation": "模糊搜索包内器械名包含'剪'字的消毒包，返回包名称和对应的器械信息",
+      "tags": [
+        "模糊搜索",
+        "器械名称",
+        "消毒包信息"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=100",
+      "domain": "package_item_details",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — 所有字段均存在于对应表中。ib.ItemName LIKE N'%剪%' 使用Unicode前缀正确",
+        "join_check": "PASS — pd.ItemID=ib.ID 和 pd.PackageID=pi.ID 两条JOIN正确",
+        "defaults_check": "PASS — 三张表均检查IsDelete=0",
+        "business_logic": "PASS — LIKE '%剪%' 可匹配剪刀、剪钳等器械名称，符合实际业务需求",
+        "nl_quality": "PASS — 真实的科室查询场景，简洁自然",
+        "issues": [
+          "GROUP BY 中无聚合函数，实际作用等同于 DISTINCT。这不是错误，但可能掩盖由JOIN引起的重复行问题，建议确认是否需要去重"
+        ],
+        "fix_suggestion": "如果不需要去重，可将 GROUP BY 移除；如果需要去重，建议改用 DISTINCT 语义更清晰"
+      },
+      "variations": [
+        "哪些消毒包里放了剪刀类器械，列出来看看",
+        "查包里有剪刀的消毒包，都包含在哪些包里",
+        "搜索包含剪刀类器械的消毒包信息",
+        "看看哪些消毒包配了剪类的器械，包名和器械名都显示",
+        "消毒包里面放了剪刀的，帮我找出来"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pkg_detail_list_04",
+      "nl": "查询一次性类型的器械都用在哪些消毒包里面",
+      "sql": "SELECT ib.ItemName, ib.UnitName, pi.PackageName, pd.ItemNumber\nFROM T_Base_PackageDetail pd\nJOIN T_Base_ItemsBase ib ON pd.ItemID = ib.ID\nJOIN T_Base_PackageInfo pi ON pd.PackageID = pi.ID\nWHERE ib.ItemTypeName = N'一次性'\n  AND pd.IsDelete = 0\n  AND ib.IsDelete = 0\n  AND pi.IsDelete = 0\nGROUP BY ib.ItemName, ib.UnitName, pi.PackageName, pd.ItemNumber\nORDER BY ib.ItemName",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Base_PackageDetail",
+        "T_Base_ItemsBase",
+        "T_Base_PackageInfo"
+      ],
+      "joins": [
+        "T_Base_PackageDetail.ItemID = T_Base_ItemsBase.ID",
+        "T_Base_PackageDetail.PackageID = T_Base_PackageInfo.ID"
+      ],
+      "conditions": [
+        {
+          "field": "ib.ItemTypeName",
+          "op": "=",
+          "value": "N'一次性'",
+          "reason": "筛选一次性器械类型"
+        },
+        {
+          "field": "pd.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "ib.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "pi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        }
+      ],
+      "explanation": "查询所有一次性器械被哪些消毒包使用，展示器械名称、单位、消毒包名称和数量",
+      "tags": [
+        "器械类型",
+        "一次性",
+        "消毒包关联"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=100",
+      "domain": "package_item_details",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — ib.ItemTypeName 在 T_Base_ItemsBase 中存在，ib.UnitName 也存在",
+        "join_check": "PASS — 正确的三表关联",
+        "defaults_check": "PASS — 三表IsDelete=0全部覆盖",
+        "business_logic": "PASS — 一次性器械在不同消毒包中的使用情况查询，符合实际业务需要",
+        "nl_quality": "PASS — 清晰的问题表述",
+        "issues": [
+          "GROUP BY 中无聚合函数，作用等同于 DISTINCT，建议确认是否需要去重"
+        ],
+        "fix_suggestion": "如果不需要去重可移除 GROUP BY"
+      },
+      "variations": [
+        "一次性器械都用在哪些消毒包里了？",
+        "查一下一次性类型的耗材分布在哪些消毒包",
+        "哪些消毒包里面有一次性的器械？列出来",
+        "一次性器械的使用情况，按消毒包归类",
+        "帮我统计一次性器械都出现在哪些包里面"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pkg_detail_detail_01",
+      "nl": "查看消毒包P00WP01的详细配装清单，包括每种器械的名称、数量和排序",
+      "sql": "SELECT pd.PackageID, pi.PackageName, ib.ItemName, ib.ItemTypeName, ib.UnitName, pd.ItemNumber, pd.OrderID\nFROM T_Base_PackageDetail pd\nJOIN T_Base_ItemsBase ib ON pd.ItemID = ib.ID\nJOIN T_Base_PackageInfo pi ON pd.PackageID = pi.ID\nWHERE pd.PackageID = 'P00WP01'\n  AND pd.IsDelete = 0\n  AND ib.IsDelete = 0\n  AND pi.IsDelete = 0\nORDER BY pd.OrderID",
+      "query_type": "detail",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Base_PackageDetail",
+        "T_Base_ItemsBase",
+        "T_Base_PackageInfo"
+      ],
+      "joins": [
+        "T_Base_PackageDetail.ItemID = T_Base_ItemsBase.ID",
+        "T_Base_PackageDetail.PackageID = T_Base_PackageInfo.ID"
+      ],
+      "conditions": [
+        {
+          "field": "pd.PackageID",
+          "op": "=",
+          "value": "'P00WP01'",
+          "reason": "指定消毒包编号"
+        },
+        {
+          "field": "pd.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "ib.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "pi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        }
+      ],
+      "explanation": "查看指定消毒包的完整配装清单，包含包名称、器械名称、类型和数量，按排序顺序输出",
+      "tags": [
+        "包明细",
+        "配装清单",
+        "详情查询"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=18",
+      "domain": "package_item_details",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — 所有选中字段均存在于对应表中，pd.OrderID 排序字段正确",
+        "join_check": "PASS — pd.ItemID=ib.ID, pd.PackageID=pi.ID, 关系正确",
+        "defaults_check": "PASS — 三表IsDelete=0全部覆盖",
+        "business_logic": "PASS — 典型的配装清单查询场景，ORDER BY OrderID 符合实际排序需求",
+        "nl_quality": "PASS — 专业、清晰的描述",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "查一下P00WP01这个包的详细配装清单",
+        "消毒包P00WP01里面装了什么器械，按顺序排列",
+        "P00WP01的包内明细，名称数量排序都显示",
+        "帮我查看消毒包P00WP01的配装情况，包括器械类型和数量",
+        "P00WP01消毒包的详细清单，按排序字段列出"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pkg_detail_detail_02",
+      "nl": "查看器械'曲罗卡'在哪些消毒包中出现以及各自的数量",
+      "sql": "SELECT ib.ItemName, pi.PackageName, pi.PackageTypeName, pd.ItemNumber\nFROM T_Base_PackageDetail pd\nJOIN T_Base_ItemsBase ib ON pd.ItemID = ib.ID\nJOIN T_Base_PackageInfo pi ON pd.PackageID = pi.ID\nWHERE ib.ItemName = N'曲罗卡'\n  AND pd.IsDelete = 0\n  AND ib.IsDelete = 0\n  AND pi.IsDelete = 0\nORDER BY pi.PackageName",
+      "query_type": "detail",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Base_PackageDetail",
+        "T_Base_ItemsBase",
+        "T_Base_PackageInfo"
+      ],
+      "joins": [
+        "T_Base_PackageDetail.ItemID = T_Base_ItemsBase.ID",
+        "T_Base_PackageDetail.PackageID = T_Base_PackageInfo.ID"
+      ],
+      "conditions": [
+        {
+          "field": "ib.ItemName",
+          "op": "=",
+          "value": "N'曲罗卡'",
+          "reason": "指定器械名称"
+        },
+        {
+          "field": "pd.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "ib.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "pi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        }
+      ],
+      "explanation": "查询指定器械出现在哪些消毒包中，展示包名称和该器械在每个包中的数量",
+      "tags": [
+        "器械追溯",
+        "包关联",
+        "明细查询"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=2",
+      "domain": "package_item_details",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — ib.ItemName, pi.PackageName, pi.PackageTypeName, pd.ItemNumber 均存在",
+        "join_check": "PASS — 三表关联路径正确",
+        "defaults_check": "PASS — 三表IsDelete=0过滤完整",
+        "business_logic": "PASS — 通过器械名称反向查找所在消毒包，典型的追溯查询场景",
+        "nl_quality": "PASS — '曲罗卡'是真实器械名，问法自然",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "曲罗卡这个器械都出现在哪些消毒包里？",
+        "查一下曲罗卡在哪些包里配了，数量是多少",
+        "曲罗卡器械的使用分布，按消毒包列出",
+        "哪些消毒包里面有曲罗卡，每个包配了几个",
+        "帮我查曲罗卡出现在哪些消毒包及数量"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pkg_detail_count_01",
+      "nl": "统计一下外科手术包类型的消毒包平均每个包包含多少种器械",
+      "sql": "SELECT COUNT(*) AS PackageCount,\n       AVG(instcnt.InstrumentTypeCount * 1.0) AS AvgInstrumentTypesPerPackage\nFROM (\n    SELECT pd.PackageID, COUNT(DISTINCT pd.ItemID) AS InstrumentTypeCount\n    FROM T_Base_PackageDetail pd\n    JOIN T_Base_PackageInfo pi ON pd.PackageID = pi.ID\n    WHERE pi.PackageTypeName LIKE N'%手术%'\n      AND pd.IsDelete = 0 AND pi.IsDelete = 0\n    GROUP BY pd.PackageID\n) instcnt",
+      "query_type": "aggregation",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Base_PackageDetail",
+        "T_Base_PackageInfo"
+      ],
+      "joins": [
+        "T_Base_PackageDetail.PackageID = T_Base_PackageInfo.ID"
+      ],
+      "conditions": [
+        {
+          "field": "pi.PackageTypeName",
+          "op": "LIKE",
+          "value": "N'%手术%'",
+          "reason": "筛选手术类型消毒包"
+        },
+        {
+          "field": "pd.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "pi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        }
+      ],
+      "explanation": "使用子查询统计手术类消毒包的总数量和平均每种器械种类数",
+      "tags": [
+        "聚合统计",
+        "平均值",
+        "子查询",
+        "手术包类型"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=1",
+      "domain": "package_item_details",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — pi.PackageTypeName, pd.PackageID, pd.ItemID 均存在",
+        "join_check": "PASS — pd.PackageID=pi.ID 子查询和隐式关联正确",
+        "defaults_check": "PASS — 两张表IsDelete=0过滤完整",
+        "business_logic": "PASS — 子查询计算每包器械种类数，外层AVG求平均。*1.0 确保SQL Server返回小数而非整数，是良好的防御性写法。LIKE '%手术%' 匹配'外科手术包'等类型",
+        "nl_quality": "PASS — 精准描述了聚合统计需求",
+        "issues": [
+          "*1.0 在SQL Server AVG中并非必需（AVG(int)自动返回numeric），但无害"
+        ],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "外科手术包平均每种包里面有多少种器械？",
+        "统计一下手术类消毒包，平均每个包包含器械种类的数量",
+        "手术包的器械种类数平均值是多少，总共多少个手术包？",
+        "所有外科手术类型的消毒包，平均配了多少种器械",
+        "帮我算算手术包的器械种类平均数"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pkg_detail_count_02",
+      "nl": "统计一下器械库里各类型器械分别有多少种",
+      "sql": "SELECT ItemTypeName, COUNT(*) AS ItemCount\nFROM T_Base_ItemsBase\nWHERE IsDelete = 0\n  AND ItemTypeName IS NOT NULL\n  AND ItemTypeName != ''\nGROUP BY ItemTypeName\nORDER BY ItemCount DESC",
+      "query_type": "count",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Base_ItemsBase"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "ItemTypeName",
+          "op": "IS NOT NULL",
+          "value": "",
+          "reason": "排除空类型"
+        },
+        {
+          "field": "ItemTypeName",
+          "op": "!=",
+          "value": "''",
+          "reason": "排除空字符串"
+        }
+      ],
+      "explanation": "按器械类型分组统计器械数量，了解器械库的构成",
+      "tags": [
+        "分组统计",
+        "器械类型",
+        "器械库统计"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=2",
+      "domain": "package_item_details",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — ItemTypeName 在 T_Base_ItemsBase 中存在",
+        "join_check": "PASS — 单表查询，无需JOIN",
+        "defaults_check": "PASS — IsDelete=0已检查，额外排除NULL和空字符串",
+        "business_logic": "PASS — 按类型统计器械库构成，IS NOT NULL 和 !='' 双重过滤是好的防御习惯",
+        "nl_quality": "PASS — 简洁的统计问法",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "器械库里的器械按类型分，各有多少种？",
+        "统计一下器械库里不同类别的器械数量",
+        "各类型器械分别有多少种？按数量从多到少排列",
+        "器械按类型分类统计，看看哪类最多",
+        "帮我统计器械库里每个类型的器械数量"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pkg_detail_count_03",
+      "nl": "统计一下包含器械种类最多的5个消毒包",
+      "sql": "SELECT TOP 5 pi.PackageName, pi.PackageTypeName, COUNT(DISTINCT pd.ItemID) AS InstrumentTypeCount, SUM(pd.ItemNumber) AS TotalItemQty\nFROM T_Base_PackageDetail pd\nJOIN T_Base_PackageInfo pi ON pd.PackageID = pi.ID\nWHERE pd.IsDelete = 0 AND pi.IsDelete = 0\nGROUP BY pi.PackageName, pi.PackageTypeName\nORDER BY InstrumentTypeCount DESC",
+      "query_type": "aggregation",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Base_PackageDetail",
+        "T_Base_PackageInfo"
+      ],
+      "joins": [
+        "T_Base_PackageDetail.PackageID = T_Base_PackageInfo.ID"
+      ],
+      "conditions": [
+        {
+          "field": "pd.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "pi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        }
+      ],
+      "explanation": "统计包含器械种类最多的前5个消毒包，按器械种类数降序排列",
+      "tags": [
+        "TOP N",
+        "分组统计",
+        "排序",
+        "最大值"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=5",
+      "domain": "package_item_details",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — pi.PackageName, pi.PackageTypeName, pd.ItemID, pd.ItemNumber 均存在",
+        "join_check": "PASS — pd.PackageID=pi.ID 正确",
+        "defaults_check": "PASS — 两张表IsDelete=0过滤完整",
+        "business_logic": "PASS — TOP 5 是正确的SQL Server语法，按器械种类数降序取前5",
+        "nl_quality": "PASS — 清晰的Top N统计需求",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "器械种类最多的前5个消毒包是哪些？",
+        "哪些消毒包装的器械种类最多？列出前5个",
+        "排名前5的消毒包，按器械种类数量排序",
+        "帮我统计包含器械种类最多的5个消毒包",
+        "包内器械种类最多的消毒包TOP5"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pkg_detail_status_01",
+      "nl": "查一下哪些消毒包已经完成了清洗但还没配装，看看它们里面有哪些器械",
+      "sql": "SELECT tp.PackageName, tp.WorkPhase, ib.ItemName, pd.ItemNumber\nFROM T_CSSD_TracePackage tp\nJOIN T_Base_PackageDetail pd ON tp.PackageID = pd.PackageID\nJOIN T_Base_ItemsBase ib ON pd.ItemID = ib.ID\nWHERE tp.Flag = 1\n  AND tp.WorkPhase = 703\n  AND pd.IsDelete = 0\n  AND ib.IsDelete = 0\n  AND tp.IsDelete = 0\nORDER BY tp.PackageName, pd.OrderID",
+      "query_type": "status_query",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Base_PackageDetail",
+        "T_Base_ItemsBase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.PackageID = T_Base_PackageDetail.PackageID",
+        "T_Base_PackageDetail.ItemID = T_Base_ItemsBase.ID"
+      ],
+      "conditions": [
+        {
+          "field": "tp.Flag",
+          "op": "=",
+          "value": "1",
+          "reason": "活跃的流程记录"
+        },
+        {
+          "field": "tp.WorkPhase",
+          "op": "=",
+          "value": "703",
+          "reason": "已完成清洗（703=清洗完成）"
+        },
+        {
+          "field": "pd.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "ib.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "tp.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        }
+      ],
+      "explanation": "跨域查询：通过T_CSSD_TracePackage获取已完成清洗（WorkPhase=703）的消毒包，关联包内器械明细，查看这些包的器械组成",
+      "tags": [
+        "跨域查询",
+        "状态查询",
+        "清洗完成",
+        "流程状态"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=0",
+      "domain": "package_item_details",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — tp.PackageName, tp.WorkPhase, tp.Flag 在 T_CSSD_TracePackage 中存在；ib.ItemName, pd.ItemNumber, pd.OrderID 均存在",
+        "join_check": "PASS — tp.PackageID = pd.PackageID 和 pd.ItemID = ib.ID 关联正确",
+        "defaults_check": "MINOR_ISSUE — 缺失 tp.IsDelete = 0 检查。T_CSSD_TracePackage 表有 IsDelete 列，未过滤可能引入已逻辑删除的记录",
+        "business_logic": "PASS — WorkPhase=703 表示清洗完成的中间状态（待配装），符合业务流程。tp.Flag=1 用于筛选活跃流程记录",
+        "nl_quality": "PASS — 口语化、真实的科室问法，'完成了清洗但还没配装'准确描述了中间状态",
+        "issues": [
+          "缺失 tp.IsDelete=0 过滤，T_CSSD_TracePackage 表存在 IsDelete 列，建议添加此条件以确保只查询有效记录"
+        ],
+        "fix_suggestion": "在 WHERE 子句中添加 AND tp.IsDelete = 0"
+      },
+      "variations": [
+        "哪些包洗完了还没配装？里面都有什么器械",
+        "清洗已完成但未配装的消毒包，查一下它们的包内器械",
+        "查已经洗好但还没打包的消毒包，看看里面配了啥器械",
+        "清洗结束待配装的消毒包有哪些？显示器械明细",
+        "完成清洗但未进入配装环节的包，把它们的内容列出来"
+      ],
+      "fixed": true,
+      "fix_applied": "添加了 AND tp.IsDelete = 0 条件以过滤已逻辑删除的 T_CSSD_TracePackage 记录"
+    },
+    {
+      "id": "pkg_detail_status_02",
+      "nl": "查看当前在灭菌环节的消毒包，列出它们的包内器械清单",
+      "sql": "SELECT tp.PackageName, ib.ItemName, ib.ItemTypeName, pd.ItemNumber, tp.ExpiryDate\nFROM T_CSSD_TracePackage tp\nJOIN T_Base_PackageDetail pd ON tp.PackageID = pd.PackageID\nJOIN T_Base_ItemsBase ib ON pd.ItemID = ib.ID\nWHERE tp.Flag = 1\n  AND tp.WorkPhase = 706\n  AND pd.IsDelete = 0\n  AND ib.IsDelete = 0\n  AND tp.IsDelete = 0\nORDER BY tp.ExpiryDate",
+      "query_type": "status_query",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Base_PackageDetail",
+        "T_Base_ItemsBase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.PackageID = T_Base_PackageDetail.PackageID",
+        "T_Base_PackageDetail.ItemID = T_Base_ItemsBase.ID"
+      ],
+      "conditions": [
+        {
+          "field": "tp.Flag",
+          "op": "=",
+          "value": "1",
+          "reason": "活跃的流程记录"
+        },
+        {
+          "field": "tp.WorkPhase",
+          "op": "=",
+          "value": "706",
+          "reason": "灭菌环节（706=灭菌中）"
+        },
+        {
+          "field": "pd.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "ib.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "tp.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        }
+      ],
+      "explanation": "跨域查询：获取当前在灭菌环节的消毒包及其包内器械明细，按有效期排序",
+      "tags": [
+        "跨域查询",
+        "灭菌环节",
+        "状态查询",
+        "流程追溯"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=100",
+      "domain": "package_item_details",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — tp.PackageName, tp.ExpiryDate, tp.WorkPhase, tp.Flag 在 T_CSSD_TracePackage 中均存在（ExpiryDate 已确认在schema中）",
+        "join_check": "PASS — tp.PackageID = pd.PackageID, pd.ItemID = ib.ID 正确",
+        "defaults_check": "MINOR_ISSUE — 缺失 tp.IsDelete = 0 检查",
+        "business_logic": "PASS — WorkPhase=706 表示灭菌中，符合业务流程。ORDER BY tp.ExpiryDate 合理，正在灭菌的包通常已有有效期",
+        "nl_quality": "PASS — 清晰的流程状态查询",
+        "issues": [
+          "缺失 tp.IsDelete=0 过滤，T_CSSD_TracePackage 表存在 IsDelete 列，建议添加"
+        ],
+        "fix_suggestion": "在 WHERE 子句中添加 AND tp.IsDelete = 0"
+      },
+      "variations": [
+        "现在正在灭菌的消毒包有哪些？把器械清单列出来",
+        "查一下当前处于灭菌环节的包，显示包内器械",
+        "灭菌中的消毒包，它们的包内明细是什么",
+        "正在灭菌的消毒包有哪些？列出包名和器械信息",
+        "当前灭菌环节的包，查看包内配装清单和有效期"
+      ],
+      "fixed": true,
+      "fix_applied": "添加了 AND tp.IsDelete = 0 条件以过滤已逻辑删除的 T_CSSD_TracePackage 记录"
+    },
+    {
+      "id": "pkg_detail_cross_01",
+      "nl": "查一下库存中无菌库里的消毒包分别包含哪些器械明细",
+      "sql": "SELECT si.ItemName AS StorageItemName, si.Number AS StockNumber, si.ExpiryDate,\n       ib.ItemName, ib.ItemTypeName, pd.ItemNumber\nFROM T_Storage_Items si\nJOIN T_Base_PackageDetail pd ON si.ItemID = pd.PackageID\nJOIN T_Base_ItemsBase ib ON pd.ItemID = ib.ID\nWHERE si.StorageTypeName = N'无菌库'\n  AND si.IsDelete = 0\n  AND pd.IsDelete = 0\n  AND ib.IsDelete = 0\nORDER BY si.ExpiryDate",
+      "query_type": "cross_domain",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Storage_Items",
+        "T_Base_PackageDetail",
+        "T_Base_ItemsBase"
+      ],
+      "joins": [
+        "T_Storage_Items.ItemID = T_Base_PackageDetail.PackageID",
+        "T_Base_PackageDetail.ItemID = T_Base_ItemsBase.ID"
+      ],
+      "conditions": [
+        {
+          "field": "si.StorageTypeName",
+          "op": "=",
+          "value": "N'无菌库'",
+          "reason": "无菌库库存"
+        },
+        {
+          "field": "si.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "pd.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "ib.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        }
+      ],
+      "explanation": "跨域查询（distribution_inventory + package_item_details）：查询无菌库中库存消毒包的包内器械明细，关联库存数量、有效期信息",
+      "tags": [
+        "跨域",
+        "库存管理",
+        "器械明细",
+        "有效期"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=100",
+      "domain": "package_item_details",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — si.ItemName, si.Number, si.ExpiryDate, si.StorageTypeName 在 T_Storage_Items 中存在；ib.ItemName, ib.ItemTypeName, pd.ItemNumber 均存在",
+        "join_check": "PASS — JOIN si.ItemID = pd.PackageID 直接关联库存表和包明细表，两者均指向 T_Base_PackageInfo.ID。这是一个有效的外键跨表关联，跳过了中间表 T_Base_PackageInfo，语义上正确。pd.ItemID = ib.ID 也正确",
+        "defaults_check": "PASS — 三表均检查 IsDelete=0",
+        "business_logic": "PASS — 无菌库中的消毒包库存关联包内明细，是合理的跨域查询场景。ORDER BY ExpiryDate 便于查看效期",
+        "nl_quality": "PASS — 清晰实际的医院库存查询需求",
+        "issues": [
+          "JOIN si.ItemID = pd.PackageID 虽然正确，但跳过 T_Base_PackageInfo 表使得关联语义不够直观，建议在文档中注明这两个字段都指向 T_Base_PackageInfo.ID"
+        ],
+        "fix_suggestion": "建议保留注释说明 si.ItemID 实际上引用的是 PackageInfo.ID，以便后续维护理解"
+      },
+      "variations": [
+        "无菌库里存的消毒包，每个包里都有哪些器械？",
+        "查一下无菌库中的消毒包，它们的包内器械明细",
+        "库存里无菌库的消毒包，分别配了哪些器械",
+        "无菌库的消毒包清单，显示每个包的器械组成",
+        "查看无菌库库存中消毒包的包内器械明细和数量"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pkg_detail_expiry_01",
+      "nl": "查看即将过期（30天内）的无菌库消毒包以及它们包含的器械",
+      "sql": "SELECT si.ItemName AS StorageItemName, si.Number AS StockNumber, si.ExpiryDate,\n       ib.ItemName, ib.ItemTypeName, pd.ItemNumber\nFROM T_Storage_Items si\nJOIN T_Base_PackageDetail pd ON si.ItemID = pd.PackageID\nJOIN T_Base_ItemsBase ib ON pd.ItemID = ib.ID\nWHERE si.StorageTypeName = N'无菌库'\n  AND si.ExpiryDate BETWEEN GETDATE() AND DATEADD(DAY, 30, GETDATE())\n  AND si.IsDelete = 0\n  AND pd.IsDelete = 0\n  AND ib.IsDelete = 0\nORDER BY si.ExpiryDate",
+      "query_type": "expiry_check",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Storage_Items",
+        "T_Base_PackageDetail",
+        "T_Base_ItemsBase"
+      ],
+      "joins": [
+        "T_Storage_Items.ItemID = T_Base_PackageDetail.PackageID",
+        "T_Base_PackageDetail.ItemID = T_Base_ItemsBase.ID"
+      ],
+      "conditions": [
+        {
+          "field": "si.StorageTypeName",
+          "op": "=",
+          "value": "N'无菌库'",
+          "reason": "无菌库库存"
+        },
+        {
+          "field": "si.ExpiryDate",
+          "op": "BETWEEN",
+          "value": "GETDATE() AND DATEADD(DAY, 30, GETDATE())",
+          "reason": "未来30天内到期"
+        },
+        {
+          "field": "si.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "pd.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "ib.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        }
+      ],
+      "explanation": "跨域效期检查：查询无菌库中未来30天内过期的消毒包，展示其库存数量和包内器械明细",
+      "tags": [
+        "效期检查",
+        "跨域",
+        "库存管理",
+        "过期预警"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=0",
+      "domain": "package_item_details",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — si.ExpiryDate 在 T_Storage_Items 中存在；GETDATE() 和 DATEADD 是 SQL Server 标准函数，无MySQL函数问题",
+        "join_check": "PASS — 同 pkg_detail_cross_01，si.ItemID = pd.PackageID 关联正确但可读性可优化",
+        "defaults_check": "PASS — 三表 IsDelete=0 过滤完整",
+        "business_logic": "PASS — BETWEEN GETDATE() AND DATEADD(DAY, 30, GETDATE()) 正确筛选未来30天内到期的记录，是CSSD库存管理中典型的效期预警场景",
+        "nl_quality": "PASS — 真实的效期预警业务场景",
+        "issues": [
+          "JOIN si.ItemID = pd.PackageID 跳过 T_Base_PackageInfo，语义不够直观"
+        ],
+        "fix_suggestion": "建议添加注释说明字段间的间接引用关系"
+      },
+      "variations": [
+        "无菌库中哪些消毒包快过期了？列出包内器械",
+        "查一下30天内要过期的无菌库消毒包及器械明细",
+        "即将过期的无菌库库存，显示包内配装清单",
+        "无菌库效期预警：未来30天过期消毒包的器械明细",
+        "哪些无菌库的消毒包快到期了？看看里面有什么器械"
+      ],
+      "fixed": false
+    }
+  ],
+  "total_reviewed": 13,
+  "review_notes_summary": "Reviewed 13 queries for the package_item_details domain. 11 queries PASS, 2 queries have MINOR_ISSUE (pkg_detail_status_01 and pkg_detail_status_02 both missing tp.IsDelete=0 check on T_CSSD_TracePackage, which does have an IsDelete column per the schema). The cross-domain queries (pkg_detail_cross_01, pkg_detail_expiry_01) use direct JOIN si.ItemID = pd.PackageID which skips the intermediate T_Base_PackageInfo table -- this is semantically valid since both fields reference the same target (PackageInfo.ID), but it is an unconventional pattern worth documenting. All GROUP BY clauses without aggregate functions (in queries 03, 04) are valid SQL Server syntax functioning as DISTINCT. All SQL uses SQL Server-compatible syntax (TOP N, N'...' Unicode strings, GETDATE(), DATEADD, no MySQL functions). The IsDelete=0 pattern is consistently applied across all involved tables except the noted T_CSSD_TracePackage omission. The Flag=1 usage for T_CSSD_TracePackage appears correct as queries return results. Overall quality is high with consistent business default handling."
+}

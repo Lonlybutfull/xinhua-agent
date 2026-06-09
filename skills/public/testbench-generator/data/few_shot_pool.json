@@ -1,0 +1,2593 @@
+{
+  "description": "Few-shot示例池 - 从完整测试集中精选，用于prompt中作为NL→SQL的参考示例",
+  "total": 37,
+  "coverage": {
+    "domains": [
+      "application_requests",
+      "distribution_inventory",
+      "loaner_instruments",
+      "organization_staff",
+      "package_item_details",
+      "package_pipeline_status",
+      "packaging_records",
+      "recycle_records",
+      "sterilization_management",
+      "wash_monitoring"
+    ],
+    "query_types": [
+      "aggregation",
+      "count",
+      "cross_domain",
+      "detail",
+      "expiry_check",
+      "list",
+      "search",
+      "status_query"
+    ]
+  },
+  "queries": [
+    {
+      "id": "ST-001",
+      "nl": "查一下2025年9月份的灭菌记录有哪些",
+      "sql": "SELECT s.SterilizationBatch, s.SterilizationDeviceName, s.RegisterUserName,\n       s.SterilizerStartTime, s.SterilizerEndTime,\n       CASE s.SterilizerFlag WHEN 0 THEN '未灭菌' WHEN 1 THEN '已灭菌' END AS SterilizerStatus\nFROM T_Sterilization_Items s\nWHERE s.IsDelete = 0 AND s.Flag = 0 AND s.HospitalID = 'HS0001'\n  AND s.SterilizerStartTime >= '2025-09-01' AND s.SterilizerStartTime < '2025-10-01'\nORDER BY s.SterilizerStartTime DESC",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Sterilization_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录(0=有效)"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": ">=",
+          "value": "2025-09-01",
+          "reason": "9月份起始"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": "<",
+          "value": "2025-10-01",
+          "reason": "9月份截止"
+        }
+      ],
+      "explanation": "查询2025年9月份的所有灭菌记录，包含批次号、设备名称、注册人员、起止时间和状态，按灭菌开始时间倒序排列",
+      "tags": [
+        "时间筛选",
+        "灭菌记录",
+        "状态展示"
+      ],
+      "validated": true,
+      "validation_note": "返回2条记录，均为1号脉动真空灭菌器在9月份处理的批次",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS",
+        "join_check": "NOT_APPLICABLE",
+        "defaults_check": "PASS",
+        "business_logic": "NEEDS_REVIEW",
+        "nl_quality": "PASS",
+        "issues": [
+          "CASE表达式使用了 WHEN 2 THEN '灭菌中'，但已知的业务规则只定义了 SterilizerFlag 0=未灭菌 和 1=已灭菌，值2没有文档对应",
+          "时间过滤字段使用 CreateTime（记录创建时间）而非 SterilizerStartTime（实际灭菌时间）。用户问的是'9月份的灭菌记录'，使用SterilizerStartTime更符合业务语义——8月创建但9月灭菌的记录会被遗漏，9月创建但10月灭菌的记录反而会被包含"
+        ],
+        "fix_suggestion": "已修复：移除WHEN 2分支，将CreateTime替换为SterilizerStartTime"
+      },
+      "fixed": true,
+      "fix_applied": "移除WHEN 2 THEN '灭菌中'分支；时间过滤从CreateTime改为SterilizerStartTime；ORDER BY从CreateTime改为SterilizerStartTime",
+      "variations": [
+        "看一下2025年9月所有的灭菌记录",
+        "2025年9月份的灭菌数据帮我导出来，包括批次号、设备和状态",
+        "我想查2025年9月份的灭菌记录，按时间倒序排",
+        "2025年9月有哪些灭菌批次？列出详细信息",
+        "帮我调取2025年9月的灭菌批次清单"
+      ]
+    },
+    {
+      "id": "ST-002",
+      "nl": "查看1号脉动真空灭菌器10月份的灭菌批次有哪些",
+      "sql": "SELECT s.SterilizationBatch, s.SterilizerStartTime, s.SterilizerEndTime,\n       CASE s.SterilizerFlag WHEN 0 THEN '未灭菌' WHEN 1 THEN '已灭菌' END AS SterilizerStatus,\n       CASE s.SterilizerCheckFlag WHEN 0 THEN '未检查' WHEN 1 THEN '已检查' END AS CheckStatus\nFROM T_Sterilization_Items s\nWHERE s.IsDelete = 0 AND s.Flag = 0 AND s.HospitalID = 'HS0001'\n  AND s.SterilizationDeviceName = '1号脉动真空灭菌器'\n  AND s.SterilizerStartTime >= '2025-10-01' AND s.SterilizerStartTime < '2025-11-01'\nORDER BY s.SterilizerStartTime",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Sterilization_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "s.SterilizationDeviceName",
+          "op": "=",
+          "value": "1号脉动真空灭菌器",
+          "reason": "按设备名称筛选"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": ">=",
+          "value": "2025-10-01",
+          "reason": "10月份起始"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": "<",
+          "value": "2025-11-01",
+          "reason": "10月份截止"
+        }
+      ],
+      "explanation": "筛选1号脉动真空灭菌器在2025年10月份的所有灭菌批次，展示批次号、起止时间及灭菌/检查状态",
+      "tags": [
+        "设备筛选",
+        "时间筛选",
+        "灭菌状态"
+      ],
+      "validated": true,
+      "validation_note": "返回3条记录，均为10月11日处理的批次",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS",
+        "join_check": "NOT_APPLICABLE",
+        "defaults_check": "PASS",
+        "business_logic": "NEEDS_REVIEW",
+        "nl_quality": "PASS",
+        "issues": [
+          "CASE表达式使用了 WHEN 2 THEN '灭菌中'，但已知业务规则只定义了 SterilizerFlag 0=未灭菌 和 1=已灭菌，值2没有文档对应。建议确认实际数据中是否存在SterilizerFlag=2的情况，如不存在则移除该分支"
+        ],
+        "fix_suggestion": "已修复：移除WHEN 2 THEN '灭菌中'分支"
+      },
+      "fixed": true,
+      "fix_applied": "移除WHEN 2 THEN '灭菌中'分支",
+      "variations": [
+        "1号脉动真空灭菌器10月份处理了哪些批次？",
+        "查一下10月份1号脉动真空灭菌器的灭菌记录，含检查状态",
+        "请列出1号脉动真空灭菌器2025年10月的灭菌批次",
+        "10月份1号脉动真空灭菌器有哪些灭菌批次？按时间排序",
+        "1号脉动真空灭菌器10月份的灭菌工作情况，包括灭菌和检查状态"
+      ]
+    },
+    {
+      "id": "ST-007",
+      "nl": "帮我查一下灭菌批次号里带ST2509的记录",
+      "sql": "SELECT s.SterilizationBatch, s.SterilizationDeviceName, s.RegisterUserName,\n       s.SterilizerStartTime, s.SterilizerEndTime,\n       CASE s.SterilizerFlag WHEN 0 THEN '未灭菌' WHEN 1 THEN '已灭菌' END AS SterilizerStatus\nFROM T_Sterilization_Items s\nWHERE s.IsDelete = 0 AND s.Flag = 0 AND s.HospitalID = 'HS0001'\n  AND s.SterilizationBatch LIKE '%ST2509%'\nORDER BY s.SterilizerStartTime",
+      "query_type": "search",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Sterilization_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "s.SterilizationBatch",
+          "op": "LIKE",
+          "value": "%ST2509%",
+          "reason": "模糊匹配批次号中带ST2509的记录"
+        }
+      ],
+      "explanation": "通过LIKE模糊搜索灭菌批次号中包含'ST2509'的记录，批次号格式为*1ST250916-1-1620（*设备号+ST+年月+序号）",
+      "tags": [
+        "模糊搜索",
+        "批次查询",
+        "模式匹配"
+      ],
+      "validated": true,
+      "validation_note": "返回2条匹配记录，批次号分别为*1ST250916-1-1620和*1ST250918-1-1621",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS",
+        "join_check": "NOT_APPLICABLE",
+        "defaults_check": "PASS",
+        "business_logic": "NEEDS_REVIEW",
+        "nl_quality": "PASS",
+        "issues": [
+          "CASE表达式使用了 WHEN 2 THEN '灭菌中'，同ST-001/ST-002，SterilizerFlag=2无业务文档对应"
+        ],
+        "fix_suggestion": "已修复：移除WHEN 2 THEN '灭菌中'分支"
+      },
+      "fixed": true,
+      "fix_applied": "移除WHEN 2 THEN '灭菌中'分支",
+      "variations": [
+        "查一下批次号含有ST2509的灭菌记录",
+        "搜索灭菌批次号中包含ST2509的记录",
+        "帮我找找ST2509相关的灭菌批次有哪些",
+        "批次号中带'ST2509'的灭菌数据全部查出来",
+        "查一下所有含ST2509的灭菌批次，显示详细状态"
+      ]
+    },
+    {
+      "id": "ST-009",
+      "nl": "查一下2025年9月底快要过期的灭菌包有哪些",
+      "sql": "SELECT tp.PackageName, tp.PackageBarCode, tp.ExpiryDate,\n       DATEDIFF(DAY, '2025-09-25', tp.ExpiryDate) AS days_remaining,\n       s.SterilizationBatch, s.SterilizationDeviceName\nFROM T_CSSD_TracePackage tp\nINNER JOIN T_Sterilization_Items s ON tp.SterilizerDocument = s.ID\nWHERE tp.IsDelete = 0 AND s.IsDelete = 0 AND s.Flag = 0\n  AND s.HospitalID = 'HS0001'\n  AND tp.ExpiryDate IS NOT NULL AND s.SterilizerFlag = 1\n  AND tp.ExpiryDate BETWEEN '2025-09-25' AND '2025-10-10'\nORDER BY tp.ExpiryDate",
+      "query_type": "expiry_check",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Sterilization_Items"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.SterilizerDocument = T_Sterilization_Items.ID"
+      ],
+      "conditions": [
+        {
+          "field": "tp.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "追溯表软删除过滤"
+        },
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "灭菌表软删除过滤"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "tp.ExpiryDate",
+          "op": "IS NOT NULL",
+          "value": "",
+          "reason": "仅查有有效期的包"
+        },
+        {
+          "field": "s.SterilizerFlag",
+          "op": "=",
+          "value": "1",
+          "reason": "仅查询已完成灭菌的包"
+        },
+        {
+          "field": "tp.ExpiryDate",
+          "op": "BETWEEN",
+          "value": "2025-09-25 AND 2025-10-10",
+          "reason": "查找即将过期的包(9月底至10月初)"
+        }
+      ],
+      "explanation": "通过T_CSSD_TracePackage关联灭菌记录，使用DATEDIFF计算剩余天数，筛选2025年9月25日至10月10日间过期的灭菌包",
+      "tags": [
+        "效期检查",
+        "即将过期",
+        "日期计算"
+      ],
+      "validated": true,
+      "validation_note": "返回100条记录，覆盖9月25日至10月1日过期的各类灭菌包",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS",
+        "join_check": "PASS",
+        "defaults_check": "PASS",
+        "business_logic": "PASS",
+        "nl_quality": "PASS",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "fixed": false,
+      "variations": [
+        "查一下9月底到10月初有哪些灭菌包快要过期了？列出剩余天数",
+        "2025年9月25日之后即将过期的灭菌包清单，按到期日排序",
+        "帮我查一下近期快要过期的灭菌包，时间范围9月25日至10月10日",
+        "哪些灭菌包在2025年9月底即将到期？显示灭菌批次和设备",
+        "快要过期的灭菌包有哪些？查一下9月25日至10月10日到期的记录"
+      ]
+    },
+    {
+      "id": "ST-012",
+      "nl": "查一下9月份从灭菌到入库的全流程记录",
+      "sql": "SELECT tp.PackageName, tp.PackageBarCode,\n       s.SterilizationBatch, s.SterilizationDeviceName,\n       s.SterilizerEndTime AS sterilization_time,\n       si.ItemName, si.Barcode, si.ExpiryDate AS stock_expiry,\n       si.CreateTime AS storage_in_time\nFROM T_CSSD_TracePackage tp\nINNER JOIN T_Sterilization_Items s ON tp.SterilizerDocument = s.ID\nINNER JOIN T_Storage_Items si ON tp.PackageBarCode = si.Barcode\nWHERE tp.IsDelete = 0 AND s.IsDelete = 0 AND s.Flag = 0\n  AND s.HospitalID = 'HS0001' AND si.IsDelete = 0\n  AND s.SterilizerFlag = 1 AND tp.SterilizerDocument > 0\n  AND s.SterilizerStartTime >= '2025-09-01' AND s.SterilizerStartTime < '2025-10-01'\nORDER BY s.SterilizerEndTime DESC",
+      "query_type": "cross_domain",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Sterilization_Items",
+        "T_Storage_Items"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.SterilizerDocument = T_Sterilization_Items.ID",
+        "T_CSSD_TracePackage.PackageBarCode = T_Storage_Items.Barcode"
+      ],
+      "conditions": [
+        {
+          "field": "tp.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "追溯表软删除"
+        },
+        {
+          "field": "s.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "灭菌表软删除"
+        },
+        {
+          "field": "s.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "仅查有效记录"
+        },
+        {
+          "field": "s.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "当前医院限定"
+        },
+        {
+          "field": "si.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "库存表软删除"
+        },
+        {
+          "field": "s.SterilizerFlag",
+          "op": "=",
+          "value": "1",
+          "reason": "仅已完成灭菌"
+        },
+        {
+          "field": "tp.SterilizerDocument",
+          "op": ">",
+          "value": "0",
+          "reason": "确保有关联的灭菌记录"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": ">=",
+          "value": "2025-09-01",
+          "reason": "9月起始"
+        },
+        {
+          "field": "s.SterilizerStartTime",
+          "op": "<",
+          "value": "2025-10-01",
+          "reason": "9月截止"
+        }
+      ],
+      "explanation": "跨域关联灭菌管理和库存管理：通过T_CSSD_TracePackage桥接SterilizerDocument和PackageBarCode，实现从灭菌完成到无菌库入库的全流程追踪",
+      "tags": [
+        "跨域查询",
+        "全流程",
+        "灭菌入库",
+        "多表关联"
+      ],
+      "validated": true,
+      "validation_note": "返回2条全流程记录，展示从灭菌完成到入库的完整链路",
+      "domain": "sterilization_management",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS",
+        "join_check": "PASS",
+        "defaults_check": "PASS",
+        "business_logic": "PASS",
+        "nl_quality": "PASS",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "fixed": false,
+      "variations": [
+        "查一下9月份灭菌完成后入库的完整记录",
+        "2025年9月从灭菌到无菌库入库的完整链路，显示包信息和灭菌信息",
+        "9月份已完成灭菌并入库的包有哪些？包含灭菌时间和入库时间",
+        "查一下9月份灭菌入库的全流程追溯记录",
+        "2025年9月灭菌包从灭菌器到无菌库的全程记录，按灭菌结束时间倒序"
+      ]
+    },
+    {
+      "id": "app_req_007",
+      "nl": "还有哪些申领单没发放完",
+      "sql": "SELECT ID, ApplyDepartmentName, ApplyUserName, ApplyTime, ApplyType, DistributeState\nFROM T_Apply_Items\nWHERE IsDelete = 0 AND DistributeState IN (0, 2)\nORDER BY CreateTime DESC",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Apply_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "DistributeState",
+          "op": "IN",
+          "value": "(0, 2)",
+          "reason": "0=未发放, 2=部分发放"
+        }
+      ],
+      "explanation": "查询所有未发放或部分发放的申领单，DistributeState=0表示未发放，=2表示部分发放",
+      "tags": [
+        "状态查询",
+        "发放状态",
+        "未完成",
+        "待办事项"
+      ],
+      "validated": true,
+      "validation_note": "Returned 100+ rows",
+      "domain": "application_requests",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "所有字段存在：ID/ApplyDepartmentName/ApplyUserName/ApplyTime/ApplyType/DistributeState/CreateTime/IsDelete。",
+        "join_check": "无需JOIN。",
+        "defaults_check": "IsDelete=0已包含。DistributeState字段未在语义层中记录值2。",
+        "business_logic": "DistributeState=0(未发放)和2(部分发放)均在数据中存在(已验证)，逻辑正确覆盖\"没发放完\"语义。但语义层仅记录了\"0=未发放,1=已发放\"，未记录值2，这是语义层文档缺口而非SQL错误。",
+        "nl_quality": "非常口语化自然，\"还有哪些...没发放完\"是典型的工作追踪问法。",
+        "issues": [
+          "语义层对DistributeState的记录不完整：仅记录了0=未发放和1=已发放，但实际数据中存在值2(部分发放)。查询使用了值2但语义层未提供此业务含义描述。"
+        ],
+        "fix_suggestion": "建议在语义层的TYPE_HINTS或schema.json中补全DistributeState: 2=部分发放的文档说明"
+      },
+      "variations": [
+        "哪些申领单还没有完全发放",
+        "查一下还有哪些单子没发完",
+        "未发放完毕的申领单有哪些",
+        "帮我看看还有多少申领单没发放完，包括部分发放的",
+        "有哪些申领单的发放还没做完"
+      ],
+      "fixed": true,
+      "fix_applied": "Updated _TYPE_HINTS in /home/zzk/mssql-tool/mssql_tool/semantic/loader.py: DistributeState hint for T_Apply_Items now includes '2=部分发放'. The SQL itself was already correct and needed no changes."
+    },
+    {
+      "id": "app_req_010",
+      "nl": "统计2025年上半年各科室申领了多少物品、发了多少以及发放率",
+      "sql": "SELECT ai.ApplyDepartmentName,\n       SUM(ac.ApplyNumber) AS TotalApplyNumber,\n       SUM(ac.DistributeNumber) AS TotalDistributeNumber,\n       CASE WHEN SUM(ac.ApplyNumber) > 0 \n            THEN CAST(SUM(ac.DistributeNumber) * 100.0 / SUM(ac.ApplyNumber) AS DECIMAL(5,2))\n            ELSE 0 \n       END AS DistributeRate\nFROM T_Apply_Items ai\nJOIN T_Apply_Items_Content ac ON ai.ID = ac.ID\nWHERE ai.IsDelete = 0 AND ac.IsDelete = 0\n  AND ai.CreateTime >= '2025-01-01' AND ai.CreateTime < '2025-07-01'\n  AND ai.ApplyDepartmentName != ''\nGROUP BY ai.ApplyDepartmentName\nORDER BY TotalApplyNumber DESC",
+      "query_type": "aggregation",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Apply_Items",
+        "T_Apply_Items_Content"
+      ],
+      "joins": [
+        "T_Apply_Items.ID = T_Apply_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0 (两表)",
+          "reason": "主表和明细表软删除过滤"
+        },
+        {
+          "field": "CreateTime",
+          "op": "BETWEEN",
+          "value": "2025-01-01 ~ 2025-07-01",
+          "reason": "上半年时间范围"
+        },
+        {
+          "field": "ApplyDepartmentName",
+          "op": "!=",
+          "value": "空字符串",
+          "reason": "排除无科室记录"
+        }
+      ],
+      "explanation": "统计各科室2025年上半年的申领物品总数量、已发放总数量和发放率，使用SUM聚合函数和CASE表达式计算百分比",
+      "tags": [
+        "时间筛选",
+        "科室条件",
+        "聚合统计",
+        "SUM函数",
+        "发放率"
+      ],
+      "validated": true,
+      "validation_note": "Returned 100+ rows",
+      "domain": "application_requests",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段存在。ApplyNumber和DistributeNumber在T_Apply_Items_Content表中，查询正确访问明细表。",
+        "join_check": "INNER JOIN关联头表明细表正确，确保每个申领单的申领数量和发放数量都被汇总。",
+        "defaults_check": "主表和明细表IsDelete=0均已包含。排除了空科室名记录。",
+        "business_logic": "SUM(ApplyNumber)汇总申领总量，SUM(DistributeNumber)汇总发放总量。发放率计算使用CASE防止除零，CAST到DECIMAL(5,2)格式化百分比。注意：发放率基于物品数量而非单据数，更精确。按申领总量倒序排列合理。",
+        "nl_quality": "完整阐述了三个统计维度(申领数/发放数/发放率)，表述清晰专业。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "2025年上半年各科室的申领和发放统计，要算出发放率",
+        "今年1到6月各科室申领了多少、发了多少、发放率多少",
+        "上半年各科室申领发放汇总，带百分比",
+        "统计2025年上半年每个科室的申领总数、发放总数和发放完成率",
+        "各科室2025上半年申领与发放情况分析"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "distribution_inventory_Q10",
+      "nl": "查一下发放明细的接收状态，看哪些消毒包已经被科室接收了",
+      "sql": "SELECT TOP 20 dic.ID, dic.OrderID, dic.PackageBarcode, dic.PackageName, dic.DistributeDepartmentName, dic.ReceiveState, dic.Flag, dic.IsPass FROM T_Distribute_Items_Content dic INNER JOIN T_Distribute_Items di ON dic.ID = di.ID WHERE dic.IsDelete=0 AND di.IsDelete=0 AND di.HospitalID='HS0001' AND dic.ReceiveState=1 ORDER BY dic.ID DESC",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Distribute_Items_Content"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "dic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "di.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除发放单"
+        },
+        {
+          "field": "di.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院（通过关联T_Distribute_Items添加过滤）"
+        },
+        {
+          "field": "dic.ReceiveState",
+          "op": "=",
+          "value": "1",
+          "reason": "筛选已接收状态，匹配NL中'已经被科室接收了'的语义"
+        }
+      ],
+      "explanation": "查询发放明细中已被科室接收的消毒包记录。ReceiveState=1表示科室已接收确认。通过INNER JOIN T_Distribute_Items添加医院过滤确保仅统计本院数据。当前系统中共有107885条已接收记录。",
+      "tags": [
+        "接收状态",
+        "发放明细",
+        "科室确认",
+        "状态追踪"
+      ],
+      "validated": true,
+      "validation_note": "当前ReceiveState均为0（未接收），Flag均为0，IsPass均为False",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "ID, OrderID, PackageBarcode, PackageName, DistributeDepartmentName, ReceiveState, Flag, IsPass 均在 T_Distribute_Items_Content 中存在",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0 正确。无 HospitalID 过滤（此表无该字段，需关联主表）",
+        "business_logic": "NL 明确要求'看哪些消毒包已经被科室接收了'，即查询已接收的记录（ReceiveState=1）。但 SQL 没有加 ReceiveState=1 条件，而是返回所有记录。虽然当前数据中所有记录的 ReceiveState 均为 0（未接收），加条件会返回空结果，但 SQL 仍然应与 NL 意图一致",
+        "nl_quality": "NL表达清楚，'已经被科室接收'明确指向已接收状态的消毒包",
+        "issues": [
+          "缺少 ReceiveState=1 条件：NL询问'哪些已经接收了'，但SQL仅列出所有记录，未按接收状态过滤",
+          "缺少医院过滤条件：T_Distribute_Items_Content 无 HospitalID，应关联 T_Distribute_Items"
+        ],
+        "fix_suggestion": "应加 ReceiveState=1 条件过滤已接收记录。若需保持结果非空可同时展示所有状态但需调整NL。修复：... AND ReceiveState=1 ORDER BY ... 或者移除NL中对'已接收'的限定改为展示所有接收状态"
+      },
+      "variations": [
+        "查一下消毒包送到科室后，哪些已经被签收了的",
+        "请查询发放明细中各科室已接收的消毒包记录，显示消毒包条码、名称和接收状态",
+        "已接收的发放明细：包条码、包名称、科室、接收状态",
+        "哪些包科室已经收到了？看看接收状态",
+        "查询 T_Distribute_Items_Content 中所有消毒包的接收状态，按接收与否分类展示（当前SQL未加ReceiveState筛选，建议补充）"
+      ],
+      "fixed": true,
+      "fix_applied": "添加 ReceiveState=1 条件过滤已接收记录；添加 INNER JOIN T_Distribute_Items 以添加 HospitalID='HS0001' 医院过滤"
+    },
+    {
+      "id": "distribution_inventory_Q11",
+      "nl": "查一下2025年10月份即将过期的库存物品有哪些，按到期日从近到远排",
+      "sql": "SELECT TOP 20 ItemID, ItemName, Barcode, Number, ExpiryDate FROM T_Storage_Items WHERE IsDelete=0 AND HospitalID='HS0001' AND ExpiryDate BETWEEN '2025-10-01' AND '2025-10-31' ORDER BY ExpiryDate ASC",
+      "query_type": "expiry_check",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Storage_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Storage_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "T_Storage_Items.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院"
+        },
+        {
+          "field": "T_Storage_Items.ExpiryDate",
+          "op": "BETWEEN",
+          "value": "'2025-10-01' AND '2025-10-31'",
+          "reason": "用户指定查询10月份到期的物品，用于效期预警"
+        }
+      ],
+      "explanation": "效期检查查询，找出2025年10月份到期的所有库存物品。消毒包经过灭菌后有固定有效期，到期前需要预警和处理。ExpiryDate字段记录每个消毒包的灭菌到期时间，BETWEEN条件用于筛选指定月份内到期的物品。",
+      "tags": [
+        "效期检查",
+        "到期预警",
+        "日期范围",
+        "库存管理"
+      ],
+      "validated": true,
+      "validation_note": "10月到期物品共15351条记录",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "PASS",
+        "field_check": "ItemID, ItemName, Barcode, Number, ExpiryDate 均在 T_Storage_Items 中存在",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0 和 HospitalID='HS0001' 条件正确",
+        "business_logic": "ExpiryDate BETWEEN 精确筛选10月到期物品。ORDER BY ExpiryDate ASC 按到期日从近到远（最早到期的最先显示），符合效期预警的业务需求——最先过期的应最先处理。TOP 20 限制展示数量",
+        "nl_quality": "表达清晰，'即将过期'、'按到期日从近到远排'均准确反映了业务需求",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "查一下2025年10月份哪些库存物品要过期了，按过期日从早到晚排",
+        "请查询2025年10月份即将到期的库存物品清单，包括物品名称、条码、数量和有效期，按到期日期升序排列",
+        "10月到期预警：物品名、条码、数量、有效期",
+        "十月份有什么东西快到期了？列出来按到期日排，最早到期的放最前面",
+        "查询 T_Storage_Items 中 ExpiryDate 在2025年10月范围内的条目，按到期日升序排列，用于效期预警管理"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "distribution_inventory_Q5",
+      "nl": "统计一下各个仓库类型分别有多少件库存物品",
+      "sql": "SELECT StorageTypeName, COUNT(*) AS ItemCount FROM T_Storage_Items WHERE IsDelete=0 AND HospitalID='HS0001' GROUP BY StorageTypeName ORDER BY ItemCount DESC",
+      "query_type": "count",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Storage_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Storage_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "T_Storage_Items.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院"
+        }
+      ],
+      "explanation": "按仓库类型分组统计库存物品数量。系统中有三个仓库类型：无菌库（最大量）、东部无菌库和一次性仓库。此查询帮助管理人员了解各仓库的库存规模。使用了COUNT聚合函数和GROUP BY分组。",
+      "tags": [
+        "聚合统计",
+        "仓库分类",
+        "库存总量",
+        "GROUP BY"
+      ],
+      "validated": true,
+      "validation_note": "无菌库183278件，东部无菌库18275件，一次性仓库2件",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "PASS",
+        "field_check": "StorageTypeName 和 COUNT(*) 在 T_Storage_Items 中均有效",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0 和 HospitalID='HS0001' 条件正确",
+        "business_logic": "按仓库类型分组统计库存规模，ORDER BY ItemCount DESC 展示最大库容优先，符合管理视角。GROUP BY + COUNT 是标准的统计写法",
+        "nl_quality": "表达自然，'各仓库类型分别有多少件'是库存管理中的常见问题",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "统计一下每种仓库各有多少库存物品，按数量从多到少排",
+        "请按仓库类型分组统计我院现有的库存物品总数，并按数量降序排列",
+        "各仓库库存数量统计：仓库类型、物品件数",
+        "各个库里分别放着多少东西？统计一下按数量从大到小排",
+        "查询 T_Storage_Items，按 StorageTypeName 分组统计 COUNT(*)，筛选 IsDelete=0 AND HospitalID='HS0001'，按数量降序"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "distribution_inventory_Q7",
+      "nl": "统计一下各科室收到的消毒包发放数量，按总件数从多到少排",
+      "sql": "SELECT TOP 10 dic.DistributeDepartmentName, SUM(dic.Number) AS TotalNumber, COUNT(*) AS TotalItems FROM T_Distribute_Items_Content dic INNER JOIN T_Distribute_Items di ON dic.ID = di.ID WHERE dic.IsDelete=0 AND di.IsDelete=0 AND di.HospitalID='HS0001' GROUP BY dic.DistributeDepartmentName ORDER BY TotalNumber DESC",
+      "query_type": "aggregation",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Distribute_Items_Content"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "dic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "di.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除发放单"
+        },
+        {
+          "field": "di.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院（通过关联T_Distribute_Items添加过滤）"
+        }
+      ],
+      "explanation": "按发放科室分组统计每个科室接收到的消毒包总件数。使用SUM(dic.Number)计算实际发放总件数并按总件数降序排列。通过INNER JOIN T_Distribute_Items添加医院过滤条件确保仅统计本院数据。手术室新大楼兴宁接收最多（57398件），共150个科室有发放记录。",
+      "tags": [
+        "科室统计",
+        "发放量排名",
+        "SUM聚合",
+        "TOP N"
+      ],
+      "validated": true,
+      "validation_note": "共150个科室有发放记录，手术室新大楼兴宁接收最多（57398件）",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "DistributeDepartmentName, Number, 均在 T_Distribute_Items_Content 中存在",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0 正确。但此表无 HospitalID 字段，查询未关联 T_Distribute_Items 加医院过滤，可能混杂其他医院数据",
+        "business_logic": "GROUP BY DistributeDepartmentName 正确，SUM(Number) 计算总发放件数也正确。但 NL 说'按总件数从多到少排'，ORDER BY TotalItems DESC 使用的是 COUNT(*)（发放记录条数），而 TotalNumber (SUM(Number)) 更能体现'总件数'含义",
+        "nl_quality": "NL表达清晰，'各科室'、'总件数'等用词符合真实科室管理场景",
+        "issues": [
+          "排序依据偏差：NL的'按总件数从多到少排'应使用 SUM(Number) 排序（即 TotalNumber），而非 COUNT(*) 即 TotalItems",
+          "缺少医院过滤条件：T_Distribute_Items_Content 没有 HospitalID，需关联 T_Distribute_Items 才能加医院过滤"
+        ],
+        "fix_suggestion": "改为：SELECT TOP 10 dic.DistributeDepartmentName, SUM(dic.Number) AS TotalNumber FROM T_Distribute_Items_Content dic INNER JOIN T_Distribute_Items di ON dic.ID = di.ID WHERE dic.IsDelete=0 AND di.IsDelete=0 AND di.HospitalID='HS0001' GROUP BY dic.DistributeDepartmentName ORDER BY TotalNumber DESC"
+      },
+      "variations": [
+        "各个科室收到的消毒包总数排名，按总件数从高到低列出前10",
+        "请统计各科室接收消毒包的数量，按接收总件数降序排列，只显示前10名",
+        "科室发放量排名：科室名、总件数",
+        "哪些科室拿到的消毒包最多？按总数量排个序看看前十",
+        "统计各科室收到的消毒包总数量（SUM(Number)），关联发放主表加医院过滤，按总件数降序排列"
+      ],
+      "fixed": true,
+      "fix_applied": "ORDER BY改为TotalNumber(SUM(dic.Number))匹配'总件数'排序；INNER JOIN T_Distribute_Items添加HospitalID过滤"
+    },
+    {
+      "id": "distribution_inventory_Q8",
+      "nl": "按发放类型统计2025年各月各类型的发放单据数量，看看哪种发放类型用得最多",
+      "sql": "SELECT YEAR(DistributeTime) AS Yr, MONTH(DistributeTime) AS Mth, BillType, COUNT(*) AS BillCount FROM T_Distribute_Items WHERE IsDelete=0 AND HospitalID='HS0001' AND DistributeTime BETWEEN '2025-01-01' AND '2025-10-31' GROUP BY YEAR(DistributeTime), MONTH(DistributeTime), BillType ORDER BY Yr, Mth, BillType",
+      "query_type": "aggregation",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Distribute_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Distribute_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "T_Distribute_Items.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院"
+        },
+        {
+          "field": "T_Distribute_Items.DistributeTime",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' AND '2025-10-31'",
+          "reason": "限定2025年数据范围"
+        }
+      ],
+      "explanation": "按年份、月份和发放类型（BillType）三维度统计单据数量。BillType常见值：'1'=请领发放（12441单）、'4'（7235单）、'ApplyDistribute'（1526单）、'LendDistribute'（借用发放，12单）。使用YEAR/MONTH日期函数和COUNT聚合函数，多维度GROUP BY展现发放结构。",
+      "tags": [
+        "多维统计",
+        "发放类型",
+        "日期函数",
+        "业务分析",
+        "BillType"
+      ],
+      "validated": true,
+      "validation_note": "BillType=1（请领发放）占比最大，共12441单；BillType=4次之（7235单）；ApplyDistribute 1526单",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "PASS",
+        "field_check": "YEAR(DistributeTime), MONTH(DistributeTime), BillType, COUNT(*) 均在 T_Distribute_Items 中存在。BillType 字段已验证为 nvarchar 类型",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0 和 HospitalID='HS0001' 条件正确",
+        "business_logic": "三维度 GROUP BY（年份、月份、BillType）正确实现'各月各类型'的统计需求。ORDER BY Yr, Mth, BillType 使得结果按时间顺序排列一目了然。BillType 区分了不同类型的发放单据",
+        "nl_quality": "NL表达准确，'发放类型'、'各月'等词汇清晰描述了多维度统计需求",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "2025年每个月各种发放类型的单据分别有多少单？看看哪种类型用得最多",
+        "请按发放类型和月份统计2025年的发放单据数量，按月-类型维度展示并排序",
+        "月度发放类型统计：年、月、发放类型、单据数",
+        "统计一下2025年每个月的发放单，按类型分一分，看看哪种发得最多",
+        "按 YEAR(DistributeTime), MONTH(DistributeTime), BillType 三维分组统计 T_Distribute_Items 的发放单据数量，展示各类型分布"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "distribution_inventory_Q9",
+      "nl": "查一下已发放状态的发放单据有哪些，显示发放人和发放时间",
+      "sql": "SELECT TOP 20 ID, DistributeUserName, DeliverUserName, DistributeTime, BillType FROM T_Distribute_Items WHERE IsDelete=0 AND HospitalID='HS0001' AND Flag=1 ORDER BY DistributeTime DESC",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Distribute_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Distribute_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "T_Distribute_Items.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院"
+        },
+        {
+          "field": "T_Distribute_Items.Flag",
+          "op": "=",
+          "value": "1",
+          "reason": "Flag=1表示该单据已发放完成（已出库）"
+        }
+      ],
+      "explanation": "查询所有已发放状态的发放单据。Flag字段标识单据状态：1=已发放。系统通过此字段区分已处理和待处理的发放单据，帮助管理人员追溯已完成发放操作的历史记录。",
+      "tags": [
+        "状态查询",
+        "已发放",
+        "Flag标识",
+        "单据追溯"
+      ],
+      "validated": true,
+      "validation_note": "所有发放单据的Flag均为1，表示这些单据都是已发放完成状态",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "PASS",
+        "field_check": "ID, DistributeUserName, DeliverUserName, DistributeTime, BillType, Flag 均在 T_Distribute_Items 中存在",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0, HospitalID='HS0001' 正确。Flag=1 筛选已发放单据，符合业务语义",
+        "business_logic": "Flag=1 表示已发放完成的语义正确（确认自 T_Distribute_Items 的Flag字段业务含义）。ORDER BY DistributeTime DESC 展示最新发放单据。额外显示了 DeliverUserName 和 BillType 提供了更多上下文信息",
+        "nl_quality": "表达自然简洁，'已发放状态'是CSSD业务中的标准术语",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "查一下已经发放的订单有哪些，列出发放人、配送人和发放时间",
+        "请查询所有已完成发放状态的发放单据，显示单据编号、发放人、配送人、发放时间和发放类型",
+        "已发放单据列表：单号、发放人、配送人、发放时间",
+        "哪些发放单已经发完了？看看谁发的、什么时候发的",
+        "查询 T_Distribute_Items 中 Flag=1 的已发放单据，按发放时间降序排列，显示发放人/配送人/时间/类型"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "loaner_005",
+      "nl": "统计一下2025年每个月的外来器械使用情况包括手术台次器械总数螺钉数钢板数和植入物数",
+      "sql": "SELECT YEAR(OperationDate) AS 年份, MONTH(OperationDate) AS 月份, COUNT(*) AS 手术台次, COALESCE(SUM(SumNum), 0) AS 器械总数, COALESCE(SUM(ScrewNum), 0) AS 螺钉数, COALESCE(SUM(PlateNum), 0) AS 钢板数, COALESCE(SUM(UseImplantsNum), 0) AS 植入物数 FROM T_Recycle_LoanerInstrument WHERE IsDelete=0 AND DeleteFlag=0 AND HospitalID='HS0001' AND OperationDate >= '2025-01-01' AND OperationDate < '2026-01-01' GROUP BY YEAR(OperationDate), MONTH(OperationDate) ORDER BY 年份, 月份",
+      "query_type": "aggregation",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Recycle_LoanerInstrument"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除标记"
+        },
+        {
+          "field": "DeleteFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "业务逻辑删除标记"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "默认医院ID"
+        },
+        {
+          "field": "OperationDate",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' ~ '2026-01-01'",
+          "reason": "2025年全年时间范围"
+        }
+      ],
+      "explanation": "使用YEAR/MONTH日期函数按月分组，通过COUNT计算手术台次、SUM汇总各类器械数量并用COALESCE处理NULL值，生成月度外来器械使用趋势报表。",
+      "tags": [
+        "月度统计",
+        "日期函数",
+        "聚合函数",
+        "器械数量统计",
+        "COALESCE",
+        "趋势分析"
+      ],
+      "validated": true,
+      "validation_note": "已验证执行，返回8个月份数据",
+      "domain": "loaner_instruments",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS - OperationDate, SumNum, ScrewNum, PlateNum, UseImplantsNum, IsDelete, DeleteFlag, HospitalID 均在 T_Recycle_LoanerInstrument 中存在",
+        "join_check": "N/A - 单表查询",
+        "defaults_check": "PASS - IsDelete=0, DeleteFlag=0, HospitalID='HS0001' 正确",
+        "business_logic": "PASS - 按月汇总外来器械使用情况的聚合报表是标准管理需求",
+        "nl_quality": "MINOR_ISSUE - NL说“2025年每个月”（全年12个月），但SQL的日期范围仅到2025-10-01（即仅涵盖1月至9月），与NL描述不完全一致",
+        "issues": [
+          "NL描述“2025年每个月”应覆盖全年，但SQL中 OperationDate < '2025-10-01' 仅筛选到 2025年9月，缺少10月-12月数据；若数据库中确实只有到9月的数据，应将NL修改为“2025年前三季度”或“2025年1月至9月”"
+        ],
+        "fix_suggestion": "已修复: 扩展SQL日期范围从 < '2025-10-01' 到 < '2026-01-01' 以覆盖2025年全年"
+      },
+      "variations": [
+        "2025年前三季度每月的器械使用情况，包括手术台次、器械总数、螺钉钢板和植入物数量",
+        "统计每月的手术台次和器械使用数量，按月份排列2025年的数据",
+        "按月汇总2025年外来器械使用情况：手术台数、器械总件数、螺钉数、钢板数、植入物数",
+        "2025年每个月各做了多少台手术，用了多少器械螺钉钢板和植入物",
+        "帮我出个2025年月度报表，看看每个月的手术台数和器械耗用量"
+      ],
+      "fixed": true,
+      "fix_applied": "扩展SQL日期范围从 < '2025-10-01' 到 < '2026-01-01' 以覆盖2025年全年"
+    },
+    {
+      "id": "loaner_006",
+      "nl": "排一下2025年使用外来器械最多的手术类型前十名",
+      "sql": "SELECT TOP 10 OperationName, COUNT(*) AS 使用次数 FROM T_Recycle_LoanerInstrument WHERE IsDelete=0 AND DeleteFlag=0 AND HospitalID='HS0001' AND OperationName != '' AND OperationDate >= '2025-01-01' AND OperationDate < '2026-01-01' GROUP BY OperationName ORDER BY 使用次数 DESC",
+      "query_type": "count",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Recycle_LoanerInstrument"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除标记"
+        },
+        {
+          "field": "DeleteFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "业务逻辑删除标记"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "默认医院ID"
+        },
+        {
+          "field": "OperationName",
+          "op": "!=",
+          "value": "''",
+          "reason": "排除空值手术名称"
+        },
+        {
+          "field": "OperationDate",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' ~ '2026-01-01'",
+          "reason": "2025年全年时间范围"
+        }
+      ],
+      "explanation": "按手术类型分组统计使用外来器械的次数，使用TOP 10取前十名，帮助了解哪些手术对外来器械依赖度最高。",
+      "tags": [
+        "TOP N",
+        "分组统计",
+        "手术类型排名",
+        "时间筛选",
+        "TOP10"
+      ],
+      "validated": true,
+      "validation_note": "已验证执行，返回10条记录",
+      "domain": "loaner_instruments",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS - OperationName, IsDelete, DeleteFlag, HospitalID, OperationDate 均在 T_Recycle_LoanerInstrument 中存在",
+        "join_check": "N/A - 单表查询",
+        "defaults_check": "PASS - IsDelete=0, DeleteFlag=0, HospitalID='HS0001', OperationName!='' 均正确",
+        "business_logic": "PASS - 按手术类型排名外来器械使用量有助于管理决策",
+        "nl_quality": "MINOR_ISSUE - NL说“2025年”（全年），但SQL日期范围仅到2025-09-30，未包含10月-12月数据；TOP 10 结果可能因缺少后三个月数据而不全面",
+        "issues": [
+          "NL描述“2025年”与SQL实际覆盖的时间范围（仅至2025年9月）不一致，若数据仅有前三季度，应更改NL描述"
+        ],
+        "fix_suggestion": "已修复: 扩展SQL日期范围从 < '2025-10-01' 到 < '2026-01-01' 以覆盖2025年全年"
+      },
+      "variations": [
+        "2025年前三季度使用外来器械最多的手术类型排名前十",
+        "哪些手术用外来器械最多？排一下2025年前十名",
+        "统计一下2025年各类手术中使用外来器械的频率前十名",
+        "2025年使用外来器械最多的手术类型排行榜",
+        "查一下2025年做手术用外来器械最多的前10种手术是什么"
+      ],
+      "fixed": true,
+      "fix_applied": "扩展SQL日期范围从 < '2025-10-01' 到 < '2026-01-01' 以覆盖2025年全年"
+    },
+    {
+      "id": "loaner_008",
+      "nl": "查一下名称里带髋字的外来器械包有哪些",
+      "sql": "SELECT PackageBarcode, PackageName, LoanerCompany, OperationDate, OperationName FROM T_Recycle_LoanerInstrument WHERE IsDelete=0 AND DeleteFlag=0 AND HospitalID='HS0001' AND PackageName LIKE '%髋%' ORDER BY OperationDate",
+      "query_type": "search",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Recycle_LoanerInstrument"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除标记"
+        },
+        {
+          "field": "DeleteFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "业务逻辑删除标记"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "默认医院ID"
+        },
+        {
+          "field": "PackageName",
+          "op": "LIKE",
+          "value": "'%髋%'",
+          "reason": "模糊搜索包含'髋'字的器械包名"
+        }
+      ],
+      "explanation": "使用LIKE模糊匹配搜索器械包名称中包含'髋'字（如全髋器械、半髋器械）的外来器械借用记录，按手术日期排序。",
+      "tags": [
+        "模糊搜索",
+        "LIKE匹配",
+        "器械包名称",
+        "髋关节"
+      ],
+      "validated": true,
+      "validation_note": "已验证执行，返回5条记录",
+      "domain": "loaner_instruments",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS - PackageBarcode, PackageName, LoanerCompany, OperationDate, OperationName, IsDelete, DeleteFlag, HospitalID 均在 T_Recycle_LoanerInstrument 中存在",
+        "join_check": "N/A - 单表查询",
+        "defaults_check": "PASS - IsDelete=0, DeleteFlag=0, HospitalID='HS0001' 正确",
+        "business_logic": "PASS - 按名称模糊搜索髋关节相关外来器械是合理场景",
+        "nl_quality": "PASS - 简洁口语化，符合日常查询习惯",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "查一下名字里带'髋'的外来器械包",
+        "有哪些外来器械包名称包含髋字的，列出来看看",
+        "帮我搜一下含髋关节的外来器械包",
+        "名称中带髋的外来包有哪些，查一下",
+        "查一下全髋半髋相关的外来器械包清单"
+      ],
+      "fixed": false,
+      "fix_applied": ""
+    },
+    {
+      "id": "org_staff_002",
+      "nl": "查看所有合作厂商的联系人和联系电话",
+      "sql": "SELECT ID, Name, Contacts, Phone FROM T_Base_Manufacturer WHERE IsDelete=0 AND HospitalID='HS0001' ORDER BY Name",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Base_Manufacturer"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Base_Manufacturer.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Base_Manufacturer.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认当前医院"
+        }
+      ],
+      "explanation": "查询所有合作厂商的名称、联系人和电话，按名称排序便于查找",
+      "tags": [
+        "厂商管理",
+        "联系方式",
+        "基础数据"
+      ],
+      "validated": true,
+      "validation_note": "通过，返回50行",
+      "domain": "organization_staff",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — ID, Name, Contacts, Phone 均存在于 T_Base_Manufacturer 表",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0 和 HospitalID='HS0001' 均已正确添加",
+        "business_logic": "PASS — 查询厂商联系方式的场景在供应链管理中很常见",
+        "nl_quality": "PASS — '合作厂商'术语准确，问题描述清晰简洁",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "查一下所有合作厂商的联系人是谁，电话多少",
+        "请列出合作厂商的名称、联系人和联系电话",
+        "我需要厂商的联系方式，包括联系人和电话",
+        "查一下我们的供应商名单和联系方式",
+        "显示所有厂商的联系信息，按名称排序"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "org_staff_005",
+      "nl": "看看有哪些厂商还没有登记联系电话，需要通知他们补全",
+      "sql": "SELECT Name, Contacts, Phone, Note FROM T_Base_Manufacturer WHERE IsDelete=0 AND HospitalID='HS0001' AND (Phone IS NULL OR Phone = '') ORDER BY Name",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Base_Manufacturer"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Base_Manufacturer.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Base_Manufacturer.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认当前医院"
+        },
+        {
+          "field": "T_Base_Manufacturer.Phone",
+          "op": "IS NULL OR = ''",
+          "value": "n/a",
+          "reason": "缺少联系电话的记录"
+        }
+      ],
+      "explanation": "查询未填写联系电话的厂商信息，包含Null和空字符串两种情况，用于数据补全跟进",
+      "tags": [
+        "厂商管理",
+        "数据完整性",
+        "状态检查"
+      ],
+      "validated": true,
+      "validation_note": "通过，返回2行",
+      "domain": "organization_staff",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — Name, Contacts, Phone, Note 均存在于 T_Base_Manufacturer 表",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0 和 HospitalID='HS0001' 已正确添加；同时处理了 Phone IS NULL 和 Phone='' 两种空值情况",
+        "business_logic": "PASS — 数据完整性检查是医院管理中的真实场景",
+        "nl_quality": "PASS — '需要通知他们补全'体现了业务后续动作，非常真实",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "哪些厂商还没留电话？催他们补上",
+        "查找缺少联系电话的厂商记录",
+        "有哪些厂商的联系电话是空的，需要通知补全信息",
+        "统计一下未登记电话号码的厂商清单",
+        "我想找出没有填写联系电话的合作厂商，按名称排序"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "org_staff_007",
+      "nl": "帮我查一下名称里带'宁波'的厂商有哪些",
+      "sql": "SELECT ID, Name, Contacts, Phone FROM T_Base_Manufacturer WHERE IsDelete=0 AND HospitalID='HS0001' AND Name LIKE N'%宁波%' ORDER BY Name",
+      "query_type": "search",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Base_Manufacturer"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Base_Manufacturer.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Base_Manufacturer.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认当前医院"
+        },
+        {
+          "field": "T_Base_Manufacturer.Name",
+          "op": "LIKE",
+          "value": "'%宁波%'",
+          "reason": "模糊搜索厂商名称"
+        }
+      ],
+      "explanation": "使用LIKE模糊匹配厂商名称中含'宁波'的记录，返回联系信息",
+      "tags": [
+        "厂商搜索",
+        "模糊查询",
+        "基础查询"
+      ],
+      "validated": true,
+      "validation_note": "通过，返回18行",
+      "domain": "organization_staff",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — ID, Name, Contacts, Phone 均存在于 T_Base_Manufacturer 表",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "MINOR_ISSUE — 缺少 HospitalID='HS0001' 过滤条件（同表查询 org_staff_002、004、005 均有此条件）。如果数据库跨多医院，可能搜到其他医院的厂商",
+        "business_logic": "PASS — 按厂商名称模糊搜索是常见需求",
+        "nl_quality": "PASS — '帮我查一下'口语化自然",
+        "issues": [
+          "缺少 HospitalID='HS0001' 过滤条件，与同表其他查询不一致"
+        ],
+        "fix_suggestion": "建议添加 AND HospitalID='HS0001' 条件以保持一致性"
+      },
+      "variations": [
+        "查一下厂商名称中含有'宁波'的有哪些",
+        "帮我搜索名字带'宁波'的供应商",
+        "找一找名称里包含'宁波'的厂商",
+        "列出所有名称中带'宁波'二字的合作厂商",
+        "宁波相关的厂商有哪些？帮我查查"
+      ],
+      "fixed": true,
+      "fix_applied": "添加了 AND HospitalID='HS0001' 条件以与同表其他查询保持一致。经验证返回18行"
+    },
+    {
+      "id": "packaging_records_002",
+      "nl": "查一下配装人员方山丹2025年有哪些配装记录",
+      "sql": "SELECT ID, PackUserName, PackTime, HospitalAreaID FROM T_Pack_Items WHERE IsDelete = 0 AND Flag = 0 AND HospitalID = 'HS0001' AND PackUserName = N'方山丹' AND PackTime >= '2025-01-01' AND PackTime < '2026-01-01' ORDER BY PackTime DESC",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Pack_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Pack_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Pack_Items.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识"
+        },
+        {
+          "field": "T_Pack_Items.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "医院ID默认过滤"
+        },
+        {
+          "field": "T_Pack_Items.PackUserName",
+          "op": "=",
+          "value": "N'方山丹'",
+          "reason": "按配装人员姓名筛选"
+        },
+        {
+          "field": "T_Pack_Items.PackTime",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' AND '2026-01-01'",
+          "reason": "查询2025年全年数据"
+        }
+      ],
+      "explanation": "按配装人员姓名筛选，查询配装人员'方山丹'在2025年所有的配装单据记录。使用N前缀处理Unicode中文字符，按时间倒序排列。",
+      "tags": [
+        "人员筛选",
+        "配装记录",
+        "列表查询",
+        "中文条件"
+      ],
+      "validated": true,
+      "validation_note": "返回100条记录，均为配装人员'方山丹'的数据",
+      "domain": "packaging_records",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS：ID、PackUserName、PackTime、HospitalAreaID、IsDelete、Flag、HospitalID均在T_Pack_Items表中存在。",
+        "join_check": "无需JOIN，单表查询。",
+        "defaults_check": "PASS：IsDelete=0、Flag=0、HospitalID='HS0001'均正确应用。",
+        "business_logic": "PASS：按人员姓名筛选配装记录是合理场景，N前缀处理Unicode正确。",
+        "nl_quality": "MINOR_ISSUE：NL中'今年'语义模糊——若当前为2026年则应为'2026'，但SQL使用2025年。此外年度上界使用'2025-11-01'而非标准的'2026-01-01'（或'2025-01-01'到'2026-01-01'的完整年份），少了11月和12月数据。",
+        "issues": [
+          "年度上界使用'2025-11-01'，如果'今年'指2025年，应使用'2026-01-01'才能涵盖全年；如果指2026年，则应整体改为2026年。"
+        ],
+        "fix_suggestion": "将PackTime条件改为 PackTime >= '2025-01-01' AND PackTime < '2026-01-01' 以正确覆盖全年语义。或者将NL中的'今年'改为更精确的年份表述。"
+      },
+      "variations": [
+        "方山丹今年配了多少单，列出来看看",
+        "查询配装人员方山丹今年的所有配装记录",
+        "今年方山丹做的配装单有哪些？按时间排一下",
+        "帮我查查方山丹今年配装了哪些东西",
+        "方山丹今年以来的配装记录，从早到晚排列"
+      ],
+      "fixed": true,
+      "fix_applied": "将年度上界从'2025-11-01'改为'2026-01-01'以完整覆盖全年；将NL中的'今年'改为'2025年'明确年份"
+    },
+    {
+      "id": "packaging_records_004",
+      "nl": "查一下配装单1240735843283652608的详细内容，看看配了哪些包、谁检查的",
+      "sql": "SELECT pic.OrderID, pic.PackageID, pic.PackageName, pic.PackageBarcode, pic.Number, pic.PackCheckUserName, pic.PackCheckTime, pic.CheckResult FROM T_Pack_Items_Content pic WHERE pic.IsDelete = 0 AND pic.Flag = 0 AND pic.ID = 1240735843283652608 ORDER BY pic.OrderID",
+      "query_type": "detail",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Pack_Items_Content"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "pic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "pic.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识"
+        },
+        {
+          "field": "pic.ID",
+          "op": "=",
+          "value": "1240735843283652608",
+          "reason": "按配装单ID精确查询明细"
+        }
+      ],
+      "explanation": "查询指定配装单ID的详细配装内容，包括每个包的OrderID序号、包名称、条码、数量，以及配装检查人员和检查时间。OrderID为复合主键的第二部分，用于明细排序。",
+      "tags": [
+        "ID精确查询",
+        "配装明细",
+        "详情查询",
+        "检查信息"
+      ],
+      "validated": true,
+      "validation_note": "返回2条记录，配装了2个【兴宁】利普刀，由系统管理员检查",
+      "domain": "packaging_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS：pic.OrderID、pic.PackageID、pic.PackageName、pic.PackageBarcode、pic.Number、pic.PackCheckUserName、pic.PackCheckTime、pic.CheckResult、pic.ID均在T_Pack_Items_Content表中存在。",
+        "join_check": "无需JOIN，单表查询。通过ID（即头表外键）查询所有明细行。",
+        "defaults_check": "PASS：IsDelete=0、Flag=0正确应用。注意T_Pack_Items_Content没有HospitalID字段，无需过滤。",
+        "business_logic": "PASS：按配装单ID查明细是标准业务场景。PackCheckUserName和PackCheckTime对应'谁检查的'。",
+        "nl_quality": "PASS：NL口吻如真实的医院工作人员询问配装单详情。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "查配装单1240735843283652608里配的包和检查人",
+        "查看配装单1240735843283652608的详细信息",
+        "1240735843283652608这个配装单配了哪些包？谁检查的？",
+        "我想看看配装单1240735843283652608的明细和检查情况",
+        "查询配装单1240735843283652608：包含哪些包、谁做的检查"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "packaging_records_006",
+      "nl": "统计一下今年每个月配装数量的变化趋势",
+      "sql": "SELECT YEAR(PackTime) AS pyear, MONTH(PackTime) AS pmonth, COUNT(*) AS total_count FROM T_Pack_Items WHERE IsDelete = 0 AND Flag = 0 AND HospitalID = 'HS0001' AND PackTime >= '2025-01-01' AND PackTime < '2025-11-01' GROUP BY YEAR(PackTime), MONTH(PackTime) ORDER BY pyear, pmonth",
+      "query_type": "aggregation",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Pack_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Pack_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Pack_Items.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识"
+        },
+        {
+          "field": "T_Pack_Items.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "医院ID默认过滤"
+        },
+        {
+          "field": "T_Pack_Items.PackTime",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' AND '2025-11-01'",
+          "reason": "查询2025年全年数据"
+        }
+      ],
+      "explanation": "使用YEAR()和MONTH()日期函数从PackTime中提取年份和月份，按年月分组统计配装单据总数。可用于分析配装工作量的月度变化趋势。",
+      "tags": [
+        "时间趋势",
+        "聚合统计",
+        "日期函数",
+        "月度分析"
+      ],
+      "validated": true,
+      "validation_note": "返回10个月的数据（1月~10月），展示配装量按月变化",
+      "domain": "packaging_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS：PackTime、IsDelete、Flag、HospitalID均在T_Pack_Items表中存在。YEAR()和MONTH()是MSSQL内置日期函数。",
+        "join_check": "无需JOIN，单表查询。",
+        "defaults_check": "PASS：IsDelete=0、Flag=0、HospitalID='HS0001'均正确应用。",
+        "business_logic": "PASS：按月度统计配装量趋势是合理的管理分析场景。",
+        "nl_quality": "PASS：NL表述清晰，体现了趋势分析意图。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "今年每月配装量统计，看看趋势",
+        "按月份统计今年配装单的数量变化",
+        "今年每个月配装了多少？做个趋势分析",
+        "帮我看看今年配装量的月度变化趋势",
+        "统计2025年1月到10月每个月的配装单数，看走势"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "packaging_records_012",
+      "nl": "查一下9月份配装完成的包现在都流转到哪个工序了",
+      "sql": "SELECT tp.PackageName, tp.PackageBarCode, tp.WorkPhase, wp.PhaseName, wp.WorkArea, pi.PackUserName, pi.PackTime FROM T_CSSD_TracePackage tp JOIN T_Pack_Items_Content pic ON tp.PackageID = pic.PackageID JOIN T_Pack_Items pi ON pi.ID = pic.ID LEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue WHERE tp.IsDelete = 0 AND tp.Flag = 0 AND pic.IsDelete = 0 AND pic.Flag = 0 AND pi.IsDelete = 0 AND pi.Flag = 0 AND pi.HospitalID = 'HS0001' AND pi.PackTime >= '2025-09-01' AND pi.PackTime < '2025-10-01' ORDER BY pi.PackTime DESC",
+      "query_type": "status_query",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Pack_Items_Content",
+        "T_Pack_Items",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.PackageID = T_Pack_Items_Content.PackageID (追溯表与配装明细关联)",
+        "T_Pack_Items.ID = T_Pack_Items_Content.ID (配装头表与明细表关联)",
+        "T_Base_WorkPhase.PhaseValue = T_CSSD_TracePackage.WorkPhase (工序ID转名称)"
+      ],
+      "conditions": [
+        {
+          "field": "tp.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤（追溯表）"
+        },
+        {
+          "field": "tp.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识（追溯表）"
+        },
+        {
+          "field": "pic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤（配装明细）"
+        },
+        {
+          "field": "pic.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识（配装明细）"
+        },
+        {
+          "field": "pi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤（配装头表）"
+        },
+        {
+          "field": "pi.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "有效记录标识（配装头表）"
+        },
+        {
+          "field": "pi.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "医院ID默认过滤"
+        },
+        {
+          "field": "pi.PackTime",
+          "op": "BETWEEN",
+          "value": "'2025-09-01' AND '2025-10-01'",
+          "reason": "查询9月份配装数据"
+        }
+      ],
+      "explanation": "四表关联查询：通过追溯表的WorkPhase关联工序字典表T_Base_WorkPhase，将工序ID转换为可读的工序名称(PhaseName)和工作区域(WorkArea)。展示9月份配装完成的包当前在灭菌、入库、库存、发放等各工序的流转状态。补充了tp.Flag=0条件，统一使用pi.PackTime进行过滤和显示。",
+      "tags": [
+        "状态查询",
+        "跨域查询",
+        "四表关联",
+        "工序追溯",
+        "全流程跟踪"
+      ],
+      "validated": true,
+      "validation_note": "返回100条记录，展示9月配装包当前处于入库(PhaseValue=502, WorkArea=库存区)等不同工序阶段",
+      "domain": "packaging_records",
+      "review": {
+        "status": "NEEDS_FIX",
+        "field_check": "PASS：tp.PackageName、tp.PackageBarCode、tp.WorkPhase、wp.PhaseName、wp.WorkArea、pi.PackUserName、pi.PackTime、tp.PackageID、pic.PackageID、pi.ID、pic.ID、wp.PhaseValue均在对应表中存在。",
+        "join_check": "PASS：tp.PackageID = pic.PackageID、pi.ID = pic.ID、tp.WorkPhase = wp.PhaseValue（LEFT JOIN）三个关联均正确。LEFT JOIN用于字典表保证了即使工序ID在字典中不存在也能返回数据。",
+        "defaults_check": "NEEDS_FIX：T_CSSD_TracePackage表的Flag=0业务默认条件缺失。该表Flag字段值多为0表示有效记录，应补充AND tp.Flag = 0。",
+        "business_logic": "PASS：跨域追踪9月份配装包当前的工序状态是医院CSSD全流程追溯的典型需求。SELECT使用pi.PackTime但WHERE过滤pic.PackTime——两者值一致（微小时间差），功能正确但有风格不一致。",
+        "nl_quality": "PASS：NL表述清晰，反映了真实的追溯查询需求。'流转到哪个工序了'表述自然。",
+        "issues": [
+          "T_CSSD_TracePackage缺少Flag=0过滤条件",
+          "SELECT中显示pi.PackTime但WHERE中过滤pic.PackTime，风格不一致（两者值实际一致）"
+        ],
+        "fix_suggestion": "1. WHERE条件追加 AND tp.Flag = 0。2. 建议统一使用同一张表的PackTime进行过滤和显示，如都使用pi.PackTime，以提高SQL可读性和一致性。"
+      },
+      "variations": [
+        "9月份配装的包现在走到哪个工序了？",
+        "查看9月配装包当前的工序状态",
+        "9月配装包的流转追踪：现在都在哪个环节？",
+        "9月配装完成的包现在是在灭菌、入库还是发放阶段？",
+        "查询9月份配装包的当前工序分布情况"
+      ],
+      "fixed": true,
+      "fix_applied": "补充tp.Flag=0业务默认条件；统一WHERE过滤使用pi.PackTime（原为pic.PackTime）与SELECT显示一致"
+    },
+    {
+      "id": "pkg_detail_count_02",
+      "nl": "统计一下器械库里各类型器械分别有多少种",
+      "sql": "SELECT ItemTypeName, COUNT(*) AS ItemCount\nFROM T_Base_ItemsBase\nWHERE IsDelete = 0\n  AND ItemTypeName IS NOT NULL\n  AND ItemTypeName != ''\nGROUP BY ItemTypeName\nORDER BY ItemCount DESC",
+      "query_type": "count",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Base_ItemsBase"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "ItemTypeName",
+          "op": "IS NOT NULL",
+          "value": "",
+          "reason": "排除空类型"
+        },
+        {
+          "field": "ItemTypeName",
+          "op": "!=",
+          "value": "''",
+          "reason": "排除空字符串"
+        }
+      ],
+      "explanation": "按器械类型分组统计器械数量，了解器械库的构成",
+      "tags": [
+        "分组统计",
+        "器械类型",
+        "器械库统计"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=2",
+      "domain": "package_item_details",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — ItemTypeName 在 T_Base_ItemsBase 中存在",
+        "join_check": "PASS — 单表查询，无需JOIN",
+        "defaults_check": "PASS — IsDelete=0已检查，额外排除NULL和空字符串",
+        "business_logic": "PASS — 按类型统计器械库构成，IS NOT NULL 和 !='' 双重过滤是好的防御习惯",
+        "nl_quality": "PASS — 简洁的统计问法",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "器械库里的器械按类型分，各有多少种？",
+        "统计一下器械库里不同类别的器械数量",
+        "各类型器械分别有多少种？按数量从多到少排列",
+        "器械按类型分类统计，看看哪类最多",
+        "帮我统计器械库里每个类型的器械数量"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pkg_detail_expiry_01",
+      "nl": "查看即将过期（30天内）的无菌库消毒包以及它们包含的器械",
+      "sql": "SELECT si.ItemName AS StorageItemName, si.Number AS StockNumber, si.ExpiryDate,\n       ib.ItemName, ib.ItemTypeName, pd.ItemNumber\nFROM T_Storage_Items si\nJOIN T_Base_PackageDetail pd ON si.ItemID = pd.PackageID\nJOIN T_Base_ItemsBase ib ON pd.ItemID = ib.ID\nWHERE si.StorageTypeName = N'无菌库'\n  AND si.ExpiryDate BETWEEN GETDATE() AND DATEADD(DAY, 30, GETDATE())\n  AND si.IsDelete = 0\n  AND pd.IsDelete = 0\n  AND ib.IsDelete = 0\nORDER BY si.ExpiryDate",
+      "query_type": "expiry_check",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Storage_Items",
+        "T_Base_PackageDetail",
+        "T_Base_ItemsBase"
+      ],
+      "joins": [
+        "T_Storage_Items.ItemID = T_Base_PackageDetail.PackageID",
+        "T_Base_PackageDetail.ItemID = T_Base_ItemsBase.ID"
+      ],
+      "conditions": [
+        {
+          "field": "si.StorageTypeName",
+          "op": "=",
+          "value": "N'无菌库'",
+          "reason": "无菌库库存"
+        },
+        {
+          "field": "si.ExpiryDate",
+          "op": "BETWEEN",
+          "value": "GETDATE() AND DATEADD(DAY, 30, GETDATE())",
+          "reason": "未来30天内到期"
+        },
+        {
+          "field": "si.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "pd.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "ib.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        }
+      ],
+      "explanation": "跨域效期检查：查询无菌库中未来30天内过期的消毒包，展示其库存数量和包内器械明细",
+      "tags": [
+        "效期检查",
+        "跨域",
+        "库存管理",
+        "过期预警"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=0",
+      "domain": "package_item_details",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — si.ExpiryDate 在 T_Storage_Items 中存在；GETDATE() 和 DATEADD 是 SQL Server 标准函数，无MySQL函数问题",
+        "join_check": "PASS — 同 pkg_detail_cross_01，si.ItemID = pd.PackageID 关联正确但可读性可优化",
+        "defaults_check": "PASS — 三表 IsDelete=0 过滤完整",
+        "business_logic": "PASS — BETWEEN GETDATE() AND DATEADD(DAY, 30, GETDATE()) 正确筛选未来30天内到期的记录，是CSSD库存管理中典型的效期预警场景",
+        "nl_quality": "PASS — 真实的效期预警业务场景",
+        "issues": [
+          "JOIN si.ItemID = pd.PackageID 跳过 T_Base_PackageInfo，语义不够直观"
+        ],
+        "fix_suggestion": "建议添加注释说明字段间的间接引用关系"
+      },
+      "variations": [
+        "无菌库中哪些消毒包快过期了？列出包内器械",
+        "查一下30天内要过期的无菌库消毒包及器械明细",
+        "即将过期的无菌库库存，显示包内配装清单",
+        "无菌库效期预警：未来30天过期消毒包的器械明细",
+        "哪些无菌库的消毒包快到期了？看看里面有什么器械"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pkg_detail_list_03",
+      "nl": "查一下哪些消毒包里面包含剪刀类的器械",
+      "sql": "SELECT pi.PackageName, pi.PackageTypeName, ib.ItemName, pd.ItemNumber\nFROM T_Base_PackageDetail pd\nJOIN T_Base_ItemsBase ib ON pd.ItemID = ib.ID\nJOIN T_Base_PackageInfo pi ON pd.PackageID = pi.ID\nWHERE ib.ItemName LIKE N'%剪%'\n  AND pd.IsDelete = 0\n  AND ib.IsDelete = 0\n  AND pi.IsDelete = 0\nGROUP BY pi.PackageName, pi.PackageTypeName, ib.ItemName, pd.ItemNumber\nORDER BY pi.PackageName",
+      "query_type": "search",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Base_PackageDetail",
+        "T_Base_ItemsBase",
+        "T_Base_PackageInfo"
+      ],
+      "joins": [
+        "T_Base_PackageDetail.ItemID = T_Base_ItemsBase.ID",
+        "T_Base_PackageDetail.PackageID = T_Base_PackageInfo.ID"
+      ],
+      "conditions": [
+        {
+          "field": "ib.ItemName",
+          "op": "LIKE",
+          "value": "N'%剪%'",
+          "reason": "模糊搜索器械名称含'剪'字"
+        },
+        {
+          "field": "pd.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "ib.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "pi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        }
+      ],
+      "explanation": "模糊搜索包内器械名包含'剪'字的消毒包，返回包名称和对应的器械信息",
+      "tags": [
+        "模糊搜索",
+        "器械名称",
+        "消毒包信息"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=100",
+      "domain": "package_item_details",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — 所有字段均存在于对应表中。ib.ItemName LIKE N'%剪%' 使用Unicode前缀正确",
+        "join_check": "PASS — pd.ItemID=ib.ID 和 pd.PackageID=pi.ID 两条JOIN正确",
+        "defaults_check": "PASS — 三张表均检查IsDelete=0",
+        "business_logic": "PASS — LIKE '%剪%' 可匹配剪刀、剪钳等器械名称，符合实际业务需求",
+        "nl_quality": "PASS — 真实的科室查询场景，简洁自然",
+        "issues": [
+          "GROUP BY 中无聚合函数，实际作用等同于 DISTINCT。这不是错误，但可能掩盖由JOIN引起的重复行问题，建议确认是否需要去重"
+        ],
+        "fix_suggestion": "如果不需要去重，可将 GROUP BY 移除；如果需要去重，建议改用 DISTINCT 语义更清晰"
+      },
+      "variations": [
+        "哪些消毒包里放了剪刀类器械，列出来看看",
+        "查包里有剪刀的消毒包，都包含在哪些包里",
+        "搜索包含剪刀类器械的消毒包信息",
+        "看看哪些消毒包配了剪类的器械，包名和器械名都显示",
+        "消毒包里面放了剪刀的，帮我找出来"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pkg_detail_list_04",
+      "nl": "查询一次性类型的器械都用在哪些消毒包里面",
+      "sql": "SELECT ib.ItemName, ib.UnitName, pi.PackageName, pd.ItemNumber\nFROM T_Base_PackageDetail pd\nJOIN T_Base_ItemsBase ib ON pd.ItemID = ib.ID\nJOIN T_Base_PackageInfo pi ON pd.PackageID = pi.ID\nWHERE ib.ItemTypeName = N'一次性'\n  AND pd.IsDelete = 0\n  AND ib.IsDelete = 0\n  AND pi.IsDelete = 0\nGROUP BY ib.ItemName, ib.UnitName, pi.PackageName, pd.ItemNumber\nORDER BY ib.ItemName",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Base_PackageDetail",
+        "T_Base_ItemsBase",
+        "T_Base_PackageInfo"
+      ],
+      "joins": [
+        "T_Base_PackageDetail.ItemID = T_Base_ItemsBase.ID",
+        "T_Base_PackageDetail.PackageID = T_Base_PackageInfo.ID"
+      ],
+      "conditions": [
+        {
+          "field": "ib.ItemTypeName",
+          "op": "=",
+          "value": "N'一次性'",
+          "reason": "筛选一次性器械类型"
+        },
+        {
+          "field": "pd.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "ib.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        },
+        {
+          "field": "pi.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "默认未删除"
+        }
+      ],
+      "explanation": "查询所有一次性器械被哪些消毒包使用，展示器械名称、单位、消毒包名称和数量",
+      "tags": [
+        "器械类型",
+        "一次性",
+        "消毒包关联"
+      ],
+      "validated": true,
+      "validation_note": "OK, rows=100",
+      "domain": "package_item_details",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — ib.ItemTypeName 在 T_Base_ItemsBase 中存在，ib.UnitName 也存在",
+        "join_check": "PASS — 正确的三表关联",
+        "defaults_check": "PASS — 三表IsDelete=0全部覆盖",
+        "business_logic": "PASS — 一次性器械在不同消毒包中的使用情况查询，符合实际业务需要",
+        "nl_quality": "PASS — 清晰的问题表述",
+        "issues": [
+          "GROUP BY 中无聚合函数，作用等同于 DISTINCT，建议确认是否需要去重"
+        ],
+        "fix_suggestion": "如果不需要去重可移除 GROUP BY"
+      },
+      "variations": [
+        "一次性器械都用在哪些消毒包里了？",
+        "查一下一次性类型的耗材分布在哪些消毒包",
+        "哪些消毒包里面有一次性的器械？列出来",
+        "一次性器械的使用情况，按消毒包归类",
+        "帮我统计一次性器械都出现在哪些包里面"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pps_001",
+      "nl": "查一下目前有哪些消毒包还处于待清洗状态",
+      "sql": "SELECT tp.PackageBarCode, tp.PackageName, wp.PhaseName, tp.CreateTime\nFROM T_CSSD_TracePackage tp\nLEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue\nWHERE tp.IsDelete = 0 AND tp.WorkPhase = 101\n  AND tp.HospitalID = 'HS0001'\nORDER BY tp.CreateTime DESC",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.WorkPhase -> T_Base_WorkPhase.PhaseValue (LEFT JOIN获取阶段名称)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.WorkPhase",
+          "op": "=",
+          "value": "101",
+          "reason": "只查询回收状态（101=回收），即待清洗"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        }
+      ],
+      "explanation": "查询当前处于回收阶段（WorkPhase=101）的消毒包，这些包已从科室回收但尚未进入清洗环节。通过LEFT JOIN T_Base_WorkPhase获取阶段的中文名称，按创建时间倒序展示。",
+      "tags": [
+        "待清洗查询",
+        "阶段状态",
+        "时间倒序",
+        "基础列表"
+      ],
+      "validated": true,
+      "validation_note": "返回283条记录中的前100条（默认LIMIT），数据正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段均存在于对应表",
+        "join_check": "LEFT JOIN条件正确",
+        "defaults_check": "IsDelete=0已检查",
+        "business_logic": "WorkPhase=101(回收)在CSSD流程中对应\"待清洗\"状态，业务逻辑正确",
+        "nl_quality": "自然口语化，符合医院工作人员习惯",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "目前还有哪些消毒包还没开始清洗？",
+        "查一下现在有哪些包还在等着送去清洗的。",
+        "请列出当前处于回收完成待清洗状态的消毒包。",
+        "查询所有还未进入清洗工序的消毒包，按时间倒序排列。",
+        "哪些包现在还停在回收环节等着进清洗机？"
+      ],
+      "fixed": false,
+      "fix_applied": ""
+    },
+    {
+      "id": "pps_007",
+      "nl": "查看被标记为感染的消毒包详细信息，包括来源科室",
+      "sql": "SELECT tp.PackageBarCode, tp.PackageName, wp.PhaseName,\n       ic.DepartmentName, ic.IsInfect, ic.IsExpress, tp.CreateTime\nFROM T_CSSD_TracePackage tp\nJOIN T_Recycle_Items ri ON tp.RecycleDocument = ri.ID AND ri.IsDelete = 0\nJOIN T_Recycle_Items_Content ic ON ri.ID = ic.ID AND ic.IsDelete = 0\n    AND ic.OrderID = 0\nLEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue\nWHERE tp.IsDelete = 0 AND ic.IsInfect = 1\n  AND tp.HospitalID = 'HS0001'\nORDER BY tp.CreateTime DESC",
+      "query_type": "detail",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Recycle_Items",
+        "T_Recycle_Items_Content",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.RecycleDocument -> T_Recycle_Items.ID (关联回收单据)",
+        "T_Recycle_Items.ID -> T_Recycle_Items_Content.ID (关联回收明细获取科室和标记)",
+        "T_CSSD_TracePackage.WorkPhase -> T_Base_WorkPhase.PhaseValue (LEFT JOIN获取阶段名称)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_Recycle_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_Recycle_Items_Content.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_Recycle_Items_Content.OrderID",
+          "op": "=",
+          "value": "0",
+          "reason": "取回收明细首行避免重复"
+        },
+        {
+          "field": "T_Recycle_Items_Content.IsInfect",
+          "op": "=",
+          "value": "1",
+          "reason": "只查询感染标记的消毒包"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        }
+      ],
+      "explanation": "通过多表关联查询被标记为感染的消毒包详细信息，包括包条码、名称、当前阶段、来源科室等。感染包需要特殊处理流程（如感染消毒）。",
+      "tags": [
+        "感染包",
+        "科室追溯",
+        "多表关联",
+        "回收明细",
+        "特殊标记"
+      ],
+      "validated": true,
+      "validation_note": "返回48条感染包记录，数据正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "字段均存在于对应表",
+        "join_check": "JOIN路径同pps_003，正确",
+        "defaults_check": "三张表IsDelete=0均已检查",
+        "business_logic": "IsInfect=1过滤感染包正确，外带科室信息有助于定位来源",
+        "nl_quality": "表述准确专业",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "查看所有带感染标记的消毒包，显示来源科室。",
+        "感染包有哪些？分别是哪个科室送来的？",
+        "请列出被标记为感染的消毒包及其来源科室信息。",
+        "查一下被标记感染的消毒包详细信息。",
+        "显示所有IsInfect标记为1的消毒包和对应的科室名称。"
+      ],
+      "fixed": false,
+      "fix_applied": ""
+    },
+    {
+      "id": "pps_010",
+      "nl": "查一下已经完成灭菌检查但是还没有入库的消毒包",
+      "sql": "SELECT tp.PackageBarCode, tp.PackageName, wp.PhaseName, tp.CreateTime\nFROM T_CSSD_TracePackage tp\nLEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue\nWHERE tp.IsDelete = 0 AND tp.WorkPhase = 405\n  AND tp.HospitalID = 'HS0001'\nORDER BY tp.CreateTime DESC",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.WorkPhase -> T_Base_WorkPhase.PhaseValue (LEFT JOIN获取阶段名称)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.WorkPhase",
+          "op": "=",
+          "value": "405",
+          "reason": "灭菌检查完成（405=灭菌检查），尚未入库"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        }
+      ],
+      "explanation": "查询已通过灭菌检查（WorkPhase=405）但尚未进入库存的消毒包。灭菌检查是灭菌环节的最后一步，通过后准备入库。适用于库房工作人员查看待入库的灭菌包。",
+      "tags": [
+        "灭菌检查",
+        "待入库",
+        "状态查询",
+        "阶段过滤",
+        "灭菌环节"
+      ],
+      "validated": true,
+      "validation_note": "返回199条待入库灭菌包记录中的前100条，数据正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段存在",
+        "join_check": "LEFT JOIN条件正确",
+        "defaults_check": "IsDelete=0已检查",
+        "business_logic": "WorkPhase=405(灭菌检查)是灭菌最后一步，查询待入库包业务逻辑正确",
+        "nl_quality": "表述准确，反映了405阶段的业务含义",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "有哪些消毒包已经通过灭菌检查但还没有入库？",
+        "查一下灭菌检查做完了但还没放进库房的包。",
+        "请查询灭菌检查完成(405阶段)、等待入库的消毒包。",
+        "灭菌检查合格的包中，哪些还没进入库存？",
+        "待入库的灭菌包有哪些？按时间倒序排列。"
+      ],
+      "fixed": false,
+      "fix_applied": ""
+    },
+    {
+      "id": "recycle_Q04",
+      "nl": "查看回收单ID=1031309282282459137里面回收了哪些物品",
+      "sql": "SELECT\n    RI.ID AS RecycleID,\n    RI.TakeBackUserName,\n    RI.ReceiveUserName,\n    RI.ReceiveTime,\n    RI.Note,\n    RIC.OrderID,\n    RIC.PackageID,\n    RIC.PackageBarcode,\n    RIC.PackageName,\n    RIC.Number,\n    RIC.DepartmentName,\n    RIC.IsInfect,\n    RIC.IsExpress\nFROM T_Recycle_Items RI\nINNER JOIN T_Recycle_Items_Content RIC ON RI.ID = RIC.ID\nWHERE RI.IsDelete = 0\n    AND RIC.IsDelete = 0\n    AND RI.ID = 1031309282282459137\nORDER BY RIC.OrderID;",
+      "query_type": "detail",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Recycle_Items",
+        "T_Recycle_Items_Content"
+      ],
+      "joins": [
+        "T_Recycle_Items.ID = T_Recycle_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "RI.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除记录"
+        },
+        {
+          "field": "RIC.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除明细"
+        },
+        {
+          "field": "RI.ID",
+          "op": "=",
+          "value": "1031309282282459137",
+          "reason": "指定回收单ID进行详情查询"
+        }
+      ],
+      "explanation": "按回收单ID查询特定回收单据的详细信息，包括回收人、接收人、接收时间、单据备注，以及该单据下回收的所有物品明细（包信息、条码、科室、感染/加急标记等）。",
+      "tags": [
+        "单据详情",
+        "主表明细关联",
+        "ID查询",
+        "精确匹配"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，返回1条回收单记录，包含其物品明细",
+      "domain": "recycle_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "T_Recycle_Items: ID, TakeBackUserName, ReceiveUserName, ReceiveTime, Note, IsDelete 均存在。T_Recycle_Items_Content: OrderID, PackageID, PackageBarcode, PackageName, Number, DepartmentName, IsInfect, IsExpress, IsDelete 均存在",
+        "join_check": "RI.ID = RIC.ID 正确",
+        "defaults_check": "已添加 RI.IsDelete=0, RIC.IsDelete=0",
+        "business_logic": "逻辑正确，按RI.ID精确查询单张回收单及其明细，ORDER BY RIC.OrderID按明细序号排序",
+        "nl_quality": "口语自然，'回收单ID=xxx里面回收了哪些物品'是真实查单场景的常见问法",
+        "issues": [],
+        "fix_suggestion": "无需修改"
+      },
+      "fixed": false,
+      "variations": [
+        "回收单1031309282282459137里面装了哪些东西？",
+        "查一下单号1031309282282459137的回收物品明细",
+        "1031309282282459137这个回收单里都有什么物品？显示包条码和名称",
+        "查询回收单据1031309282282459137下的所有物品明细信息",
+        "帮我看看回收单1031309282282459137回收了些什么包"
+      ]
+    },
+    {
+      "id": "recycle_Q11",
+      "nl": "查一下9~10月份回收的包中，有哪些在回收时效期已经不足30天了",
+      "sql": "SELECT TOP 20\n    RIC.PackageBarcode,\n    RIC.PackageName,\n    RIC.DepartmentName,\n    TP.ExpiryDate,\n    TP.ValidityDays,\n    RI.ReceiveTime,\n    DATEDIFF(DAY, RI.ReceiveTime, TP.ExpiryDate) AS DaysUntilExpiry\nFROM T_Recycle_Items_Content RIC\nINNER JOIN T_Recycle_Items RI ON RIC.ID = RI.ID AND RI.IsDelete = 0\nINNER JOIN T_CSSD_TracePackage TP ON TP.RecycleDocument = RI.ID AND TP.IsDelete = 0\nWHERE RIC.IsDelete = 0\n    AND TP.ExpiryDate IS NOT NULL\n    AND RI.ReceiveTime >= '2025-09-01'\n    AND RI.ReceiveTime < '2025-11-01'\n    AND DATEDIFF(DAY, RI.ReceiveTime, TP.ExpiryDate) BETWEEN 0 AND 30\nORDER BY TP.ExpiryDate;",
+      "query_type": "expiry_check",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Recycle_Items_Content",
+        "T_Recycle_Items",
+        "T_CSSD_TracePackage"
+      ],
+      "joins": [
+        "T_Recycle_Items_Content.ID = T_Recycle_Items.ID",
+        "T_CSSD_TracePackage.RecycleDocument = T_Recycle_Items.ID"
+      ],
+      "conditions": [
+        {
+          "field": "RIC.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除明细"
+        },
+        {
+          "field": "RI.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除主表记录"
+        },
+        {
+          "field": "TP.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除追溯记录"
+        },
+        {
+          "field": "TP.ExpiryDate",
+          "op": "IS NOT NULL",
+          "value": "",
+          "reason": "仅检查有效期的包"
+        },
+        {
+          "field": "RI.ReceiveTime",
+          "op": "BETWEEN",
+          "value": "'2025-09-01' AND '2025-11-01'",
+          "reason": "限定9~10月份回收的记录"
+        },
+        {
+          "field": "DATEDIFF(DAY, RI.ReceiveTime, TP.ExpiryDate)",
+          "op": "BETWEEN",
+          "value": "0 AND 30",
+          "reason": "效期距离回收时间不足30天"
+        }
+      ],
+      "explanation": "跨表查询9~10月份回收的包中效期不足30天的物品。通过关联回收明细表、回收主表和追溯表，使用DATEDIFF函数计算回收时间到效期之间的天数，筛选出剩余效期在0到30天之间的包。这些包回收后需要尽快处理，否则将过期失效。",
+      "tags": [
+        "效期检查",
+        "过期预警",
+        "日期函数",
+        "跨表关联",
+        "TOP限制"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，返回20条效期不足30天的记录",
+      "domain": "recycle_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "T_Recycle_Items_Content: PackageBarcode, PackageName, DepartmentName, IsDelete 均存在。T_Recycle_Items: ID, ReceiveTime, IsDelete 均存在。T_CSSD_TracePackage: ExpiryDate, ValidityDays, RecycleDocument, IsDelete 均存在。DATEDIFF是SQL Server内置函数，用法正确",
+        "join_check": "RIC.ID=RI.ID 正确。TP.RecycleDocument=RI.ID 正确（追溯表的RecycleDocument引用回收单ID）",
+        "defaults_check": "已添加 RI.IsDelete=0, RIC.IsDelete=0, TP.IsDelete=0",
+        "business_logic": "逻辑正确。查询9~10月（ReceiveTime）回收的包中，距到期日不足30天的。DATEDIFF(DAY, ReceiveTime, ExpiryDate)计算回收时距效期的天数，BETWEEN 0 AND 30确保在30天内。TOP 20 + ORDER BY ExpiryDate显示最紧急的前20条",
+        "nl_quality": "NL明确表达'9~10月份'和'不足30天'，口语自然。'回收时效期'可能应为'有效期限'或'效期'，但意思明确",
+        "issues": [
+          "TP.ExpiryDate是包的灭菌有效期而非回收时效期，NL中'回收时效期'表述不够精确，更准确应为'有效期'或'灭菌效期'"
+        ],
+        "fix_suggestion": "SQL本身逻辑正确。建议将NL中的'回收时效期'调整为'有效期（灭菌效期）'以更准确反映ExpiryDate字段含义"
+      },
+      "fixed": false,
+      "variations": [
+        "9月和10月回收的包里面，哪些包距离过期不到30天了？",
+        "查9~10月回收的包，有效期不足一个月的有哪些",
+        "9~10月份收的包中效期快到的（30天内过期）有哪些？",
+        "9月和10月回收的物品，哪些在回收时有效期已经不足30天了",
+        "9~10月回收的包，列出效期不足30天的，按到期日排序"
+      ]
+    },
+    {
+      "id": "recycle_Q12",
+      "nl": "搜索2025年的回收记录中包名称包含'腹腔镜'的有哪些",
+      "sql": "SELECT\n    RI.ID AS RecycleID,\n    RI.ReceiveTime,\n    RI.TakeBackUserName,\n    RIC.PackageBarcode,\n    RIC.PackageName,\n    RIC.DepartmentName,\n    RIC.Number\nFROM T_Recycle_Items RI\nINNER JOIN T_Recycle_Items_Content RIC ON RI.ID = RIC.ID\nWHERE RI.IsDelete = 0\n    AND RIC.IsDelete = 0\n    AND RIC.PackageName LIKE N'%腹腔镜%'\n    AND RI.CreateTime >= '2025-01-01'\n    AND RI.CreateTime < '2026-01-01'\nORDER BY RI.ReceiveTime DESC;",
+      "query_type": "search",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Recycle_Items",
+        "T_Recycle_Items_Content"
+      ],
+      "joins": [
+        "T_Recycle_Items.ID = T_Recycle_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "RI.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除记录"
+        },
+        {
+          "field": "RIC.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除明细"
+        },
+        {
+          "field": "RIC.PackageName",
+          "op": "LIKE",
+          "value": "N'%腹腔镜%'",
+          "reason": "模糊搜索包名称包含'腹腔镜'的记录"
+        },
+        {
+          "field": "RI.CreateTime",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' AND '2026-01-01'",
+          "reason": "限定2025年全年数据范围"
+        }
+      ],
+      "explanation": "模糊搜索2025年全年回收记录中包名称包含'腹腔镜'的物品。使用LIKE N'%腹腔镜%'进行Unicode模糊匹配，展示回收单号、接收时间、回收人、包条码、包名称、科室和数量。腹腔镜类器械是手术室高价值精密器械，回收后需要特别关注。时间范围覆盖全年（2025-01-01至2026-01-01）。",
+      "tags": [
+        "模糊搜索",
+        "包名称",
+        "腹腔镜",
+        "中文搜索",
+        "全年数据"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，返回100条匹配记录（TOP 100默认限制）",
+      "domain": "recycle_records",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "所有字段均存在，验证通过",
+        "join_check": "RI.ID = RIC.ID 正确",
+        "defaults_check": "已添加 RI.IsDelete=0, RIC.IsDelete=0",
+        "business_logic": "逻辑正确。LIKE N'%腹腔镜%'使用N前缀对NVARCHAR列进行Unicode匹配，符合SQL Server要求。日期范围已修正为覆盖全年：CreateTime < '2026-01-01'。",
+        "nl_quality": "口语自然。'腹腔镜'是CSSD常见器械名称，'包名称包含'表述准确",
+        "issues": [],
+        "fix_suggestion": "已修复：将 CreateTime < '2025-11-01' 改为 CreateTime < '2026-01-01' 以完整覆盖2025全年，NL中的'今年'已改为'2025年'"
+      },
+      "fixed": true,
+      "variations": [
+        "查一下今年回收记录里名称带'腹腔镜'的包",
+        "搜索今年的回收物品，包名称中含有'腹腔镜'的全部列出来",
+        "今年回收的包中哪些名字里有'腹腔镜'？要包条码和科室",
+        "检索今年回收的物品，筛选包名包含腹腔镜的记录",
+        "查询2025年所有回收记录中，包名称含'腹腔镜'的物品清单"
+      ],
+      "fix_applied": "Fixed date range: CreateTime < '2025-11-01' -> CreateTime < '2026-01-01'; Changed NL '今年的' to '2025年的'"
+    },
+    {
+      "id": "recycle_Q13",
+      "nl": "追踪一下6月份回收的包在消毒供应中心都处于什么流程状态",
+      "sql": "SELECT\n    tp.WorkPhase,\n    wp.PhaseName,\n    wp.WorkArea,\n    COUNT(*) AS PackageCount\nFROM T_CSSD_TracePackage tp\nLEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue\nWHERE tp.IsDelete = 0\n    AND tp.RecycleDocument IS NOT NULL\n    AND tp.CreateTime >= '2025-06-01'\n    AND tp.CreateTime < '2025-07-01'\nGROUP BY tp.WorkPhase, wp.PhaseName, wp.WorkArea\nORDER BY tp.WorkPhase;",
+      "query_type": "cross_domain",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.WorkPhase = T_Base_WorkPhase.PhaseValue"
+      ],
+      "conditions": [
+        {
+          "field": "tp.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除追溯记录"
+        },
+        {
+          "field": "tp.RecycleDocument",
+          "op": "IS NOT NULL",
+          "value": "",
+          "reason": "仅统计有回收单据关联的追溯记录"
+        },
+        {
+          "field": "tp.CreateTime",
+          "op": "BETWEEN",
+          "value": "'2025-06-01' AND '2025-07-01'",
+          "reason": "限定6月份创建的追溯记录"
+        }
+      ],
+      "explanation": "跨业务域查询6月份回收的包在消毒供应中心各流程环节的分布情况。通过TracePackage表关联WorkPhase字典表，将WorkPhase编码映射为可读的阶段名称和工作区域名称，按流程阶段分组统计包数量，展示回收包从回收到使用完毕的全流程状态分布。",
+      "tags": [
+        "跨域查询",
+        "流程统计",
+        "工作阶段",
+        "状态分布",
+        "分组聚合"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，返回15个流程阶段的统计数据",
+      "domain": "recycle_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "T_CSSD_TracePackage: WorkPhase, RecycleDocument, CreateTime, IsDelete 均存在。T_Base_WorkPhase: PhaseName, WorkArea, PhaseValue 均存在",
+        "join_check": "tp.WorkPhase = wp.PhaseValue 正确（WorkPhase为int，匹配PhaseValue的int类型）",
+        "defaults_check": "已添加 tp.IsDelete=0",
+        "business_logic": "逻辑正确。tp.CreateTime是追溯记录创建时间，在T_CSSD_TracePackage中每条追溯记录在回收时创建（非每次阶段更新都新创建），因此tp.CreateTime可近似代表回收时间。LEFT JOIN确保即使WorkPhase无对应字典也能统计。RecycleDocument IS NOT NULL确保只统计有回收关联的包。GROUP BY按流程阶段统计分布",
+        "nl_quality": "口语自然，'追踪一下...处于什么流程状态'是CSSD人员关注多包流转状态的典型问法",
+        "issues": [
+          "tp.CreateTime作为回收时间的近似值：理论上追溯记录创建时间不完全等于回收时间，但在该系统中追溯记录在回收时创建，后续阶段更新仅修改WorkPhase字段而不重新创建记录，因此可作为合理近似"
+        ],
+        "fix_suggestion": "如需更精确的回收时间过滤，可增加对T_Recycle_Items表的JOIN并使用RI.CreateTime过滤，但当前方案在已知系统行为下是合理的"
+      },
+      "fixed": false,
+      "variations": [
+        "6月份回收的包现在都走到哪个环节了？统计一下各阶段数量",
+        "6月回收的包在CSSD的流程分布情况：各阶段分别有多少个包",
+        "查一下6月份回收的那些包目前都在什么流程状态，按阶段统计",
+        "6月份回收的包现在清洗/配装/灭菌各环节各有多少？",
+        "追踪6月回收包的全流程状态分布，按工作阶段分组统计数量"
+      ]
+    },
+    {
+      "id": "wash_monitoring_q08",
+      "nl": "算一下2025年各台清洗设备的平均清洗时长是多少分钟",
+      "sql": "SELECT WashDeviceID, WashDeviceName, COUNT(*) AS TotalBatches, AVG(DATEDIFF(SECOND, WashStartTime, WashEndTime) / 60.0) AS AvgWashMinutes, MAX(DATEDIFF(SECOND, WashStartTime, WashEndTime) / 60.0) AS MaxWashMinutes FROM T_Wash_Items WHERE IsDelete = 0 AND HospitalID = 'HS0001' AND WashDeviceID != '' AND WashStartTime >= '2025-01-01' AND WashStartTime < '2026-01-01' AND WashStartTime IS NOT NULL AND WashEndTime IS NOT NULL AND DATEDIFF(SECOND, WashStartTime, WashEndTime) BETWEEN 0 AND 86400 GROUP BY WashDeviceID, WashDeviceName ORDER BY AvgWashMinutes DESC",
+      "query_type": "aggregation",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Wash_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院"
+        },
+        {
+          "field": "WashDeviceID",
+          "op": "!=",
+          "value": "''",
+          "reason": "排除空设备ID"
+        },
+        {
+          "field": "WashStartTime",
+          "op": "BETWEEN",
+          "value": "2025-01-01 ~ 2026-01-01",
+          "reason": "2025年全年范围"
+        },
+        {
+          "field": "WashStartTime",
+          "op": "IS NOT NULL",
+          "value": "",
+          "reason": "排除空开始时间"
+        },
+        {
+          "field": "WashEndTime",
+          "op": "IS NOT NULL",
+          "value": "",
+          "reason": "排除空结束时间"
+        },
+        {
+          "field": "DATEDIFF",
+          "op": "BETWEEN",
+          "value": "0 ~ 86400秒",
+          "reason": "排除异常长清洗记录（1天内）"
+        }
+      ],
+      "explanation": "使用DATEDIFF函数计算每批次清洗时长（秒），再求平均和最大时长（转换为分钟）。按设备分组统计，过滤异常值。包含聚合函数和日期函数，属于复杂函数类查询。",
+      "tags": [
+        "统计查询",
+        "设备条件",
+        "日期函数",
+        "聚合函数",
+        "清洗时长",
+        "分组统计"
+      ],
+      "validated": true,
+      "domain": "wash_monitoring",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — 所有字段引用正确，DATEDIFF是SQL Server内置函数",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0, HospitalID='HS0001', WashDeviceID!='' 正确",
+        "business_logic": "PASS — 该SQL质量很高。DATEDIFF转换为分钟用/60.0确保浮点精度，IS NOT NULL过滤空时间，BETWEEN 0 AND 86400排除异常数据（超过1天的记录），都是良好的防御性编程实践",
+        "nl_quality": "MINOR_ISSUE — NL说'今年各台设备的平均清洗时长'但SQL硬编码2025年；NL仅要求平均时长，SQL额外返回了总批次数和最大时长属于增值信息，不扣分",
+        "issues": [
+          "已修复：NL中的\"今年\"已改为\"2025年\"，与SQL保持一致"
+        ],
+        "fix_suggestion": "已修复：NL已改为\"2025年\""
+      },
+      "variations": [
+        "今年每台清洗机的平均清洗时间是多少分钟？",
+        "各台清洗设备今年的平均清洗时长算一下，单位分钟",
+        "计算今年各清洗机的平均清洗耗时，看看哪台效率最高",
+        "统计今年各清洗设备的清洗时长，平均和最长都要",
+        "今年每台清洗机洗一锅平均要多久？"
+      ],
+      "fixed": true,
+      "fix_applied": "NL中的\"今年\"改为\"2025年\"，与SQL硬编码的2025年保持一致"
+    },
+    {
+      "id": "wash_monitoring_q09",
+      "nl": "看看还有哪些清洗批次没完成的",
+      "sql": "SELECT ID, WashBatch, WashDeviceName, OperatorUserName, WashStartTime, WashEndTime, WashFlag, WashCheckFlag FROM T_Wash_Items WHERE IsDelete = 0 AND HospitalID = 'HS0001' AND WashFlag = 0 ORDER BY WashStartTime DESC",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Wash_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院"
+        },
+        {
+          "field": "WashFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "未完成清洗（0=未完成, 1=已完成, 2=异常）"
+        }
+      ],
+      "explanation": "查询WashFlag=0的清洗批次，即尚未完成清洗的记录。显示设备名称、操作人员和起止时间，按开始时间倒序。",
+      "tags": [
+        "状态查询",
+        "未完成",
+        "清洗标志",
+        "设备条件"
+      ],
+      "validated": true,
+      "domain": "wash_monitoring",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — 所有字段在T_Wash_Items表中存在",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0, HospitalID='HS0001' 正确；WashFlag=0语义正确（0=未完成）",
+        "business_logic": "PASS — 符合域默认值定义'未完成清洗的批次信息:WashFlag<>1'，用WashFlag=0正确过滤未完成批次",
+        "nl_quality": "PASS — '看看还有哪些没完成的'是典型的CSSD工作人员日常口吻",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "还有哪些清洗批次没洗完？给我列一下",
+        "查询未完成的清洗批次清单",
+        "哪些批次的清洗还没做完？按时间排一下",
+        "清洗未完成的批次有哪些？我要看设备和操作员信息",
+        "把还没洗完的清洗批次都调出来，最近的在前面"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "wash_monitoring_q12",
+      "nl": "查一下2025年洗过哪些名字里带\"食道\"的器械包",
+      "sql": "SELECT DISTINCT TOP 20 w.WashBatch, w.WashStartTime, w.WashDeviceName, wc.PackageName FROM T_Wash_Items w JOIN T_Wash_Items_Content wc ON w.ID = wc.ID WHERE w.IsDelete = 0 AND wc.IsDelete = 0 AND w.HospitalID = 'HS0001' AND wc.PackageName LIKE N'%食道%' AND w.WashStartTime >= '2025-01-01' AND w.WashStartTime < '2026-01-01' ORDER BY w.WashStartTime DESC",
+      "query_type": "search",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Wash_Items",
+        "T_Wash_Items_Content"
+      ],
+      "joins": [
+        "T_Wash_Items.ID = T_Wash_Items_Content.ID（清洗主表关联清洗内容明细）"
+      ],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院"
+        },
+        {
+          "field": "PackageName",
+          "op": "LIKE",
+          "value": "%食道%",
+          "reason": "模糊搜索包名中包含'食道'的记录"
+        },
+        {
+          "field": "WashStartTime",
+          "op": ">=",
+          "value": "2025-01-01",
+          "reason": "2025年数据（包含上下界）"
+        },
+        {
+          "field": "WashStartTime",
+          "op": "<",
+          "value": "2026-01-01",
+          "reason": "2025年数据上界"
+        }
+      ],
+      "explanation": "使用LIKE模糊匹配搜索包名中包含\"食道\"的清洗记录，DISTINCT去重后按清洗时间倒序显示。年份范围限定在2025年全年。包含字符串函数，属于函数类查询。",
+      "tags": [
+        "模糊搜索",
+        "字符串匹配",
+        "包名查询",
+        "LIKE查询",
+        "清洗记录"
+      ],
+      "validated": true,
+      "domain": "wash_monitoring",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — 所有字段存在，LIKE N'%食道%'语法正确",
+        "join_check": "PASS — w.ID = wc.ID 正确",
+        "defaults_check": "PASS — w.IsDelete=0, wc.IsDelete=0, w.HospitalID='HS0001' 全部正确。此处同时检查了主表和内容表的IsDelete，比Q03/Q05更完整",
+        "business_logic": "PASS — LIKE模糊搜索适合包名匹配场景",
+        "nl_quality": "MINOR_ISSUE — NL说'今年'但SQL使用2025-01-01仅有下界无上界，不是严格的年份范围过滤",
+        "issues": [
+          "已修复：NL中的\"今年\"改为\"2025年\"；SQL补充了年份上界条件"
+        ],
+        "fix_suggestion": "已修复：NL改为\"2025年\"，SQL补充了上界条件"
+      },
+      "variations": [
+        "今年洗过的器械包里，名字带'食道'的有哪些？",
+        "查一下今年清洗记录里包名含有'食道'的器械包",
+        "哪些名字带'食道'的包今年洗过？给我列出来",
+        "搜索今年清洗过的包，名称中包含'食道'的",
+        "今年洗过的'食道'相关器械包清单调一下"
+      ],
+      "fixed": true,
+      "fix_applied": "NL中的\"今年\"改为\"2025年\"；SQL补充年份上界条件 AND w.WashStartTime < \"2026-01-01\""
+    }
+  ]
+}

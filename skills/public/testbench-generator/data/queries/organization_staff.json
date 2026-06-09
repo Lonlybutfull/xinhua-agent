@@ -1,0 +1,518 @@
+{
+  "domain": "organization_staff",
+  "generated_count": 9,
+  "queries": [
+    {
+      "id": "org_staff_001",
+      "nl": "查一下咱们消毒供应中心配置了哪些岗位",
+      "sql": "SELECT ID, JobName, Coefficient, HospitalAreaID FROM T_Base_Job WHERE IsDelete=0 AND HospitalID='HS0001' ORDER BY ID",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Base_Job"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Base_Job.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Base_Job.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认当前医院"
+        }
+      ],
+      "explanation": "查询当前医院（HS0001）所有未被删除的岗位信息，返回岗位编号、名称、绩效系数和所属院区",
+      "tags": [
+        "岗位管理",
+        "全院查询",
+        "基础数据"
+      ],
+      "validated": true,
+      "validation_note": "通过，返回10行",
+      "domain": "organization_staff",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — ID, JobName, Coefficient, HospitalAreaID 均存在于 T_Base_Job 表",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0 和 HospitalID='HS0001' 均已正确添加",
+        "business_logic": "PASS — 查询当前医院的岗位列表是标准业务需求",
+        "nl_quality": "PASS — '咱们消毒供应中心'口语化自然，符合医院工作者口吻",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "咱们消毒中心都有哪些岗位设置？",
+        "请列出消毒供应中心目前配置的所有岗位信息",
+        "我想看看医院消毒供应室设置了什么岗位",
+        "显示当前医院的岗位列表",
+        "消毒供应中心岗位配置一览，包括岗位名称和系数"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "org_staff_002",
+      "nl": "查看所有合作厂商的联系人和联系电话",
+      "sql": "SELECT ID, Name, Contacts, Phone FROM T_Base_Manufacturer WHERE IsDelete=0 AND HospitalID='HS0001' ORDER BY Name",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Base_Manufacturer"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Base_Manufacturer.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Base_Manufacturer.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认当前医院"
+        }
+      ],
+      "explanation": "查询所有合作厂商的名称、联系人和电话，按名称排序便于查找",
+      "tags": [
+        "厂商管理",
+        "联系方式",
+        "基础数据"
+      ],
+      "validated": true,
+      "validation_note": "通过，返回50行",
+      "domain": "organization_staff",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — ID, Name, Contacts, Phone 均存在于 T_Base_Manufacturer 表",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0 和 HospitalID='HS0001' 均已正确添加",
+        "business_logic": "PASS — 查询厂商联系方式的场景在供应链管理中很常见",
+        "nl_quality": "PASS — '合作厂商'术语准确，问题描述清晰简洁",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "查一下所有合作厂商的联系人是谁，电话多少",
+        "请列出合作厂商的名称、联系人和联系电话",
+        "我需要厂商的联系方式，包括联系人和电话",
+        "查一下我们的供应商名单和联系方式",
+        "显示所有厂商的联系信息，按名称排序"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "org_staff_003",
+      "nl": "统计一下各个院区分别设置了多少个岗位",
+      "sql": "SELECT HospitalAreaID, COUNT(*) as JobCount FROM T_Base_Job WHERE IsDelete=0 AND HospitalID='HS0001' GROUP BY HospitalAreaID ORDER BY JobCount DESC",
+      "query_type": "count",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Base_Job"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Base_Job.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Base_Job.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认当前医院"
+        }
+      ],
+      "explanation": "按院区分组统计岗位数量，使用COUNT聚合函数和GROUP BY，结果按数量降序排列",
+      "tags": [
+        "岗位统计",
+        "院区分布",
+        "聚合查询"
+      ],
+      "validated": true,
+      "validation_note": "通过，返回3行",
+      "domain": "organization_staff",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — HospitalAreaID 存在于 T_Base_Job 表",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "MINOR_ISSUE — 缺少 HospitalID='HS0001' 过滤条件（同表查询 org_staff_001、006、009 均有此条件），如果数据库包含多医院数据则可能统计到其他医院的岗位",
+        "business_logic": "PASS — 按院区统计岗位数量是合理的业务需求",
+        "nl_quality": "PASS — 问题表达清晰，口语化",
+        "issues": [
+          "缺少 HospitalID='HS0001' 过滤条件，与同表其他查询不一致"
+        ],
+        "fix_suggestion": "建议添加 AND HospitalID='HS0001' 条件以保持与同类查询一致"
+      },
+      "variations": [
+        "每个院区分别有多少个岗位？",
+        "按院区统计一下岗位数量，从多到少排",
+        "各个院区配置的岗位数量分别是多少？",
+        "我想知道每个院区设了几个岗位",
+        "请按院区汇总岗位总数，哪个院区岗位最多？"
+      ],
+      "fixed": true,
+      "fix_applied": "添加了 AND HospitalID='HS0001' 条件以与同表其他查询保持一致。经验证返回2行(HA0001=9, HA0003=1)"
+    },
+    {
+      "id": "org_staff_004",
+      "nl": "统计一下东部院区和兴宁院区各有多少家合作厂商",
+      "sql": "SELECT Area, COUNT(*) as ManufacturerCount FROM (SELECT CASE WHEN Note LIKE N'%东部%' THEN N'东部院区' WHEN Note LIKE N'%兴宁%' THEN N'兴宁院区' ELSE N'其他' END as Area FROM T_Base_Manufacturer WHERE IsDelete=0 AND HospitalID='HS0001') t GROUP BY Area ORDER BY ManufacturerCount DESC",
+      "query_type": "aggregation",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Base_Manufacturer"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Base_Manufacturer.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Base_Manufacturer.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认当前医院"
+        }
+      ],
+      "explanation": "通过Note字段中的院区标识使用CASE表达式分类统计厂商数量，使用子查询避免CASE表达式在SELECT和GROUP BY中重复，使用聚合函数GROUP BY",
+      "tags": [
+        "厂商统计",
+        "院区分布",
+        "聚合查询",
+        "CASE表达式"
+      ],
+      "validated": true,
+      "validation_note": "通过，返回2行",
+      "domain": "organization_staff",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — Note, Name 等字段均存在于 T_Base_Manufacturer 表",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0 和 HospitalID='HS0001' 已正确添加",
+        "business_logic": "MINOR_ISSUE — 通过 Note 字段 LIKE 匹配来判定院区归属非常脆弱。如果 Note 字段内容不规范或不包含'东部'/'兴宁'字样，会导致分类错误或遗漏。建议如果数据库中有专门的院区字段（如 HospitalAreaID）应优先使用",
+        "nl_quality": "PASS — 问题明确指定了东部和兴宁两个院区",
+        "issues": [
+          "依赖 Note 字段进行院区分类（LIKE 模糊匹配），逻辑不够稳健",
+          "CASE 表达式在 SELECT 和 GROUP BY 中重复，可改用子查询或 CTE 简化"
+        ],
+        "fix_suggestion": "如果存在 HospitalAreaID 字段则优先使用；否则建议将 Note 中的院区信息提取为独立字段或维护一张院区映射表"
+      },
+      "variations": [
+        "东部院区和兴宁院区各有多少家合作厂商？",
+        "对比一下东部和兴宁两个院区的厂商数量",
+        "统计东部院区和兴宁院区分别有多少家供应商",
+        "查一下东部院区和兴宁院区各合作了多少家厂商",
+        "按院区分组统计厂商数量，只看东部和兴宁两个院区"
+      ],
+      "fixed": true,
+      "fix_applied": "使用子查询重构，消除CASE表达式在SELECT和GROUP BY中的重复；验证通过返回2行(东部院区=28, 兴宁院区=22)"
+    },
+    {
+      "id": "org_staff_005",
+      "nl": "看看有哪些厂商还没有登记联系电话，需要通知他们补全",
+      "sql": "SELECT Name, Contacts, Phone, Note FROM T_Base_Manufacturer WHERE IsDelete=0 AND HospitalID='HS0001' AND (Phone IS NULL OR Phone = '') ORDER BY Name",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Base_Manufacturer"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Base_Manufacturer.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Base_Manufacturer.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认当前医院"
+        },
+        {
+          "field": "T_Base_Manufacturer.Phone",
+          "op": "IS NULL OR = ''",
+          "value": "n/a",
+          "reason": "缺少联系电话的记录"
+        }
+      ],
+      "explanation": "查询未填写联系电话的厂商信息，包含Null和空字符串两种情况，用于数据补全跟进",
+      "tags": [
+        "厂商管理",
+        "数据完整性",
+        "状态检查"
+      ],
+      "validated": true,
+      "validation_note": "通过，返回2行",
+      "domain": "organization_staff",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — Name, Contacts, Phone, Note 均存在于 T_Base_Manufacturer 表",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0 和 HospitalID='HS0001' 已正确添加；同时处理了 Phone IS NULL 和 Phone='' 两种空值情况",
+        "business_logic": "PASS — 数据完整性检查是医院管理中的真实场景",
+        "nl_quality": "PASS — '需要通知他们补全'体现了业务后续动作，非常真实",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "哪些厂商还没留电话？催他们补上",
+        "查找缺少联系电话的厂商记录",
+        "有哪些厂商的联系电话是空的，需要通知补全信息",
+        "统计一下未登记电话号码的厂商清单",
+        "我想找出没有填写联系电话的合作厂商，按名称排序"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "org_staff_006",
+      "nl": "查看一下哪些岗位是绩效岗（系数>=1），哪些不是，按系数排序",
+      "sql": "SELECT ID, JobName, Coefficient, CASE WHEN Coefficient >= 1 THEN N'绩效岗' ELSE N'非绩效岗' END as JobCategory FROM T_Base_Job WHERE IsDelete=0 AND HospitalID='HS0001' ORDER BY Coefficient DESC, ID",
+      "query_type": "detail",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Base_Job"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Base_Job.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Base_Job.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认当前医院"
+        }
+      ],
+      "explanation": "使用CASE表达式根据岗位系数(Coefficient)将岗位分为绩效岗和非绩效岗，按系数降序排列",
+      "tags": [
+        "岗位管理",
+        "绩效分类",
+        "CASE表达式"
+      ],
+      "validated": true,
+      "validation_note": "通过，返回10行",
+      "domain": "organization_staff",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — ID, JobName, Coefficient 均存在于 T_Base_Job 表",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0 和 HospitalID='HS0001' 均已正确添加",
+        "business_logic": "PASS — 按系数>=1划分绩效岗/非绩效岗是合理的业务规则",
+        "nl_quality": "PASS — NL中明确给出了分类标准（系数>=1），与SQL逻辑完全一致",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "哪些岗位是绩效岗（系数≥1），哪些不是？按系数排个序",
+        "将岗位按绩效系数分为绩效岗和非绩效岗，并排序显示",
+        "查看岗位的绩效分类情况，按系数从高到低排列",
+        "帮我把岗位按系数分成两类：绩效岗和非绩效岗",
+        "列出所有岗位及其绩效分类，系数大的排前面"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "org_staff_007",
+      "nl": "帮我查一下名称里带'宁波'的厂商有哪些",
+      "sql": "SELECT ID, Name, Contacts, Phone FROM T_Base_Manufacturer WHERE IsDelete=0 AND HospitalID='HS0001' AND Name LIKE N'%宁波%' ORDER BY Name",
+      "query_type": "search",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Base_Manufacturer"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Base_Manufacturer.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Base_Manufacturer.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认当前医院"
+        },
+        {
+          "field": "T_Base_Manufacturer.Name",
+          "op": "LIKE",
+          "value": "'%宁波%'",
+          "reason": "模糊搜索厂商名称"
+        }
+      ],
+      "explanation": "使用LIKE模糊匹配厂商名称中含'宁波'的记录，返回联系信息",
+      "tags": [
+        "厂商搜索",
+        "模糊查询",
+        "基础查询"
+      ],
+      "validated": true,
+      "validation_note": "通过，返回18行",
+      "domain": "organization_staff",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — ID, Name, Contacts, Phone 均存在于 T_Base_Manufacturer 表",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "MINOR_ISSUE — 缺少 HospitalID='HS0001' 过滤条件（同表查询 org_staff_002、004、005 均有此条件）。如果数据库跨多医院，可能搜到其他医院的厂商",
+        "business_logic": "PASS — 按厂商名称模糊搜索是常见需求",
+        "nl_quality": "PASS — '帮我查一下'口语化自然",
+        "issues": [
+          "缺少 HospitalID='HS0001' 过滤条件，与同表其他查询不一致"
+        ],
+        "fix_suggestion": "建议添加 AND HospitalID='HS0001' 条件以保持一致性"
+      },
+      "variations": [
+        "查一下厂商名称中含有'宁波'的有哪些",
+        "帮我搜索名字带'宁波'的供应商",
+        "找一找名称里包含'宁波'的厂商",
+        "列出所有名称中带'宁波'二字的合作厂商",
+        "宁波相关的厂商有哪些？帮我查查"
+      ],
+      "fixed": true,
+      "fix_applied": "添加了 AND HospitalID='HS0001' 条件以与同表其他查询保持一致。经验证返回18行"
+    },
+    {
+      "id": "org_staff_008",
+      "nl": "统计各个器械厂商的外来器械包数量，同时显示联系人信息",
+      "sql": "SELECT m.Name, m.Contacts, m.Phone, COUNT(li.ID) as LoanerCount FROM T_Base_Manufacturer m LEFT JOIN T_Recycle_LoanerInstrument li ON li.LoanerCompany = m.Name AND li.IsDelete=0 WHERE m.IsDelete=0 AND m.HospitalID='HS0001' GROUP BY m.Name, m.Contacts, m.Phone ORDER BY LoanerCount DESC",
+      "query_type": "cross_domain",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Base_Manufacturer",
+        "T_Recycle_LoanerInstrument"
+      ],
+      "joins": [
+        "T_Base_Manufacturer LEFT JOIN T_Recycle_LoanerInstrument ON li.LoanerCompany = m.Name"
+      ],
+      "conditions": [
+        {
+          "field": "T_Base_Manufacturer.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Base_Manufacturer.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认当前医院"
+        },
+        {
+          "field": "T_Recycle_LoanerInstrument.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        }
+      ],
+      "explanation": "跨域查询：将组织人员域的厂商表(T_Base_Manufacturer)与外来器械域的回收外来器械表(T_Recycle_LoanerInstrument)通过厂商名称关联，统计各厂商的外来器械包数量",
+      "tags": [
+        "跨域查询",
+        "厂商统计",
+        "外来器械",
+        "LEFT JOIN"
+      ],
+      "validated": true,
+      "validation_note": "通过，返回50行",
+      "domain": "organization_staff",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS — m.Name, m.Contacts, m.Phone 存在于 T_Base_Manufacturer；li.ID, li.LoanerCompany 存在于 T_Recycle_LoanerInstrument",
+        "join_check": "MINOR_ISSUE — JOIN 条件为 li.LoanerCompany = m.Name（基于厂商名称字符串匹配），非常脆弱。如果两张表中同一厂商的名称写法有细微差异（如空格、全半角、简称差异），会导致匹配失败或数据遗漏。理想的关联方式应该是使用厂商ID等唯一标识",
+        "defaults_check": "PASS — 两张表的 IsDelete=0 均已覆盖，且 IsDelete 过滤在 ON 子句中（对 LEFT JOIN 正确，不丢失左表记录）",
+        "business_logic": "PASS — 统计各厂商的外来器械数量是合理的跨域分析需求",
+        "nl_quality": "PASS — '器械厂商'、'外来器械包'术语准确",
+        "issues": [
+          "JOIN 基于厂商名称字符串匹配，不够稳健",
+          "如果同一厂商在 T_Base_Manufacturer 和 T_Recycle_LoanerInstrument 中的名称不一致会导致数据错误"
+        ],
+        "fix_suggestion": "建议引入厂商ID作为外键关联，或在两张表之间建立统一的厂商编码映射"
+      },
+      "variations": [
+        "每家器械厂商分别有多少外来器械包？把联系人也显示出来",
+        "统计各厂商的外来器械数量，并展示联系人信息",
+        "查询厂商的外来器械包数量，同时显示厂商联系人和电话",
+        "按厂商汇总外来器械包的数量，带上联系人信息",
+        "我想看每个厂商有几个外来器械包，顺便看看他们的联系方式"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "org_staff_009",
+      "nl": "查一下2025年新设置了哪些岗位，按创建时间倒序看",
+      "sql": "SELECT ID, JobName, Coefficient, HospitalAreaID, CreateTime FROM T_Base_Job WHERE IsDelete=0 AND HospitalID='HS0001' AND CreateTime >= '2025-01-01' ORDER BY CreateTime DESC",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Base_Job"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Base_Job.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除过滤"
+        },
+        {
+          "field": "T_Base_Job.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认当前医院"
+        },
+        {
+          "field": "T_Base_Job.CreateTime",
+          "op": ">=",
+          "value": "'2025-01-01'",
+          "reason": "2025年新设岗位"
+        }
+      ],
+      "explanation": "查询2025年1月1日之后创建的岗位，按创建时间倒序排列，展示最新设置的岗位信息",
+      "tags": [
+        "岗位管理",
+        "时间筛选",
+        "新增岗位"
+      ],
+      "validated": true,
+      "validation_note": "通过，返回1行",
+      "domain": "organization_staff",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS — ID, JobName, Coefficient, HospitalAreaID, CreateTime 均存在于 T_Base_Job 表",
+        "join_check": "N/A — 单表查询",
+        "defaults_check": "PASS — IsDelete=0 和 HospitalID='HS0001' 均已正确添加",
+        "business_logic": "PASS — 按年度筛选新增岗位是合理的管理需求",
+        "nl_quality": "PASS — '按创建时间倒序看'体现了用户对排序的明确期望",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "2025年新设了哪些岗位？按创建时间倒序排列",
+        "查一下今年（2025年）新增加的岗位有哪些",
+        "列出2025年以来新创建的岗位信息，最新的排最前面",
+        "2025年新配置了哪些岗位？按时间倒序显示",
+        "我想查看2025年度新设立的岗位清单"
+      ],
+      "fixed": false
+    }
+  ],
+  "total_reviewed": 9,
+  "review_notes_summary": "审核了 organization_staff 域的9条查询。其中5条为 PASS（无问题），4条为 MINOR_ISSUE（轻微问题，不影响执行但建议改进）。主要发现：(1) org_staff_003 和 org_staff_007 遗漏了 HospitalID='HS0001' 过滤条件，与同表其他查询不一致；(2) org_staff_004 依赖 Note 字段进行院区分类（LIKE匹配），逻辑脆弱；(3) org_staff_008 使用厂商名称字符串进行 JOIN（m.Name = li.LoanerCompany），名称不一致会导致关联失败。未发现需要 NEEDS_FIX 的严重问题——所有SQL语法正确，可在SQL Server执行，字段存在性经核对无误，业务默认值（IsDelete=0）大部分已覆盖。"
+}

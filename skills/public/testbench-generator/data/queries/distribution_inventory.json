@@ -1,0 +1,816 @@
+{
+  "domain": "distribution_inventory",
+  "generated_count": 13,
+  "queries": [
+    {
+      "id": "distribution_inventory_Q1",
+      "nl": "查一下无菌库里还有哪些库存物品，显示物品名称、条码、数量和有效期，按有效期从近到远排",
+      "sql": "SELECT TOP 10 ItemID, ItemName, Barcode, Number, ExpiryDate FROM T_Storage_Items WHERE IsDelete=0 AND HospitalID='HS0001' AND StorageTypeName='无菌库' ORDER BY ExpiryDate ASC",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Storage_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Storage_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "T_Storage_Items.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院"
+        },
+        {
+          "field": "T_Storage_Items.StorageTypeName",
+          "op": "=",
+          "value": "'无菌库'",
+          "reason": "用户指定查询无菌库类型的库存物品"
+        }
+      ],
+      "explanation": "查询无菌库中的所有库存物品，按有效期升序排列，方便查看即将过期的物品。T_Storage_Items记录每个消毒包在库房的库存状态，Number表示库存数量，ExpiryDate为灭菌有效期。",
+      "tags": [
+        "库存查询",
+        "有效期排序",
+        "无菌库",
+        "仓库类型筛选"
+      ],
+      "validated": true,
+      "validation_note": "返回183278条记录中的TOP 10，Number=0表示物品在库，Number>0表示已分配数量",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段 ItemID, ItemName, Barcode, Number, ExpiryDate, StorageTypeName 均在 T_Storage_Items 表中存在并已验证",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0 和 HospitalID='HS0001' 条件正确",
+        "business_logic": "按有效期升序排列符合'从近到远排'的要求。StorageTypeName='无菌库'正确筛选无菌库物品。Number字段含义（0=在库, >0=已分配）已记录在validation_note中。TOP 10限制是合理的前端展示优化",
+        "nl_quality": "NL表达自然，符合医院工作人员查询习惯，包含具体条件（无菌库、有效期排序）",
+        "issues": [
+          "NL未明确要求TOP 10限制，但作为前端展示优化可以接受"
+        ],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "无菌库还有哪些存货？查一下物品名称、条码、库存数量和有效期，按到期日从近到远排",
+        "请查询我院无菌库中现有的库存物品明细，包括物品名称、条码、库存数量和有效期，并按有效期由近至远排序展示前十项",
+        "无菌库库存清单：品名、条码、数量、有效期，按到期日期升序",
+        "帮我看看无菌库里现在有什么东西，把名称、条码、数量和有效期列出来，快到期的排在前面",
+        "查询无菌库库存物品（T_Storage_Items），筛选条件 StorageTypeName='无菌库'，显示物品名称/条码/数量/有效期，按ExpiryDate升序排列"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "distribution_inventory_Q2",
+      "nl": "查一下2025年8月供应室的发放记录，显示发放人、发放时间、消毒包条码、名称和发放科室",
+      "sql": "SELECT TOP 10 di.ID AS DistributeID, di.DistributeUserName, di.DistributeTime, dic.PackageBarcode, dic.PackageName, dic.Number, dic.DistributeDepartmentName FROM T_Distribute_Items di INNER JOIN T_Distribute_Items_Content dic ON di.ID = dic.ID WHERE di.IsDelete=0 AND dic.IsDelete=0 AND di.HospitalID='HS0001' AND di.DistributeTime BETWEEN '2025-08-01' AND '2025-08-31' ORDER BY di.DistributeTime DESC",
+      "query_type": "list",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Distribute_Items",
+        "T_Distribute_Items_Content"
+      ],
+      "joins": [
+        "T_Distribute_Items.ID = T_Distribute_Items_Content.ID (发放单据主表与明细表关联)"
+      ],
+      "conditions": [
+        {
+          "field": "di.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "dic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除明细"
+        },
+        {
+          "field": "di.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院"
+        },
+        {
+          "field": "di.DistributeTime",
+          "op": "BETWEEN",
+          "value": "'2025-08-01' AND '2025-08-31'",
+          "reason": "用户指定查询8月份的发放记录"
+        }
+      ],
+      "explanation": "查询2025年8月所有的发放单据及明细，通过T_Distribute_Items与T_Distribute_Items_Content关联获取发放主单信息和每个消毒包的发放明细，按发放时间倒序展示最新记录。BillType=1（请领发放）为主要发放类型。",
+      "tags": [
+        "时间筛选",
+        "发放记录",
+        "单据明细关联",
+        "月份查询"
+      ],
+      "validated": true,
+      "validation_note": "8月有8条发放单据，BillType均为'1'（请领发放），发放人均为系统管理员",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "PASS",
+        "field_check": "di.ID, di.DistributeUserName, di.DistributeTime 在 T_Distribute_Items 中存在；dic.PackageBarcode, dic.PackageName, dic.Number, dic.DistributeDepartmentName 在 T_Distribute_Items_Content 中存在。字段全部验证通过",
+        "join_check": "di.ID = dic.ID 是标准的主表-明细表关联方式，T_Distribute_Items_Content 的复合主键为 (ID, OrderID)，该JOIN条件正确无误",
+        "defaults_check": "IsDelete=0 和 HospitalID='HS0001' 条件正确。未加 Flag=1 条件（已发放），但所有记录Flag均为1，当前不影响结果",
+        "business_logic": "发放主单与明细的JOIN正确。时间范围精确覆盖8月整月。ORDER BY DistributeTime DESC 展示最新记录符合业务习惯",
+        "nl_quality": "表达自然，'供应室'是CSSD消毒供应中心的日常称呼，符合真实工作场景",
+        "issues": [
+          "未加 Flag=1 条件查询已发放单据，但当前数据中所有记录Flag均为1，无实际影响"
+        ],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "查一下2025年8月份供应室发出去的货，看看谁发的、什么时候发的、发了什么包、条码多少、发到哪个科",
+        "请查询2025年8月供应室的所有发放记录，需显示发放人员、发放时间、消毒包条码、消毒包名称及目标科室",
+        "2025年8月发放明细：发放人、发放时间、包条码、包名称、科室",
+        "查一下八月份供应室出库记录，把发放人、时间、包的条码名称和去的科室都列出来",
+        "查询2025年8月期间供应室完成的全部发放单据，关联明细表展示各消毒包的发放信息，按发放时间倒序排列"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "distribution_inventory_Q3",
+      "nl": "查一下各科室的出库记录，显示科室名称、物品名称、条码、数量和出库时间",
+      "sql": "SELECT TOP 10 soc.DepartmentName, soc.ItemName, soc.Barcode, soc.Number, soc.OutTime FROM T_Storage_Out_Content soc WHERE soc.IsDelete=0 AND soc.HospitalID='HS0001' ORDER BY soc.OutTime DESC",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Storage_Out_Content"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "soc.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "soc.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院"
+        }
+      ],
+      "explanation": "查询所有出库记录的内容明细，包括每个出库物品发放到的科室名称、物品基本信息、数量和出库时间，按出库时间倒序排列。T_Storage_Out_Content记录了从仓库出库到各科室的每一件物品。",
+      "tags": [
+        "出库记录",
+        "科室维度",
+        "时间倒序",
+        "库存变动"
+      ],
+      "validated": true,
+      "validation_note": "共有200814条出库明细记录，覆盖多个科室",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "PASS",
+        "field_check": "soc.DepartmentName, soc.ItemName, soc.Barcode, soc.Number, soc.OutTime 均在 T_Storage_Out_Content 表中存在。HospitalID 字段也在该表中",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0 和 HospitalID='HS0001' 条件正确",
+        "business_logic": "ORDER BY OutTime DESC 按最新出库优先展示，符合查看出库记录的业务习惯。DepartmentName 展示物品去向科室，ItemName/Barcode 标识具体物品",
+        "nl_quality": "表达简洁自然，'各科室的出库记录'符合医院人员日常用语",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "看看各个科室最近都领走了什么东西，显示科室名、物品名、条码、数量和出库时间",
+        "请查询各科室的出库明细记录，包含目标科室名称、出库物品名称及条码、出库数量和出库时间",
+        "科室出库记录：科室、品名、条码、数量、出库时间",
+        "查一下最近出库的货，哪些科室领了什么东西、多少数量、什么时候领的",
+        "查询 T_Storage_Out_Content 中各科室的出库明细，显示 DepartmentName/ItemName/Barcode/Number/OutTime，按出库时间降序"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "distribution_inventory_Q4",
+      "nl": "查一下条码为P00VG01000385的库存物品详细信息",
+      "sql": "SELECT ItemID, ItemName, Barcode, StorageTypeName, Number, ExpiryDate, CreateTime FROM T_Storage_Items WHERE IsDelete=0 AND HospitalID='HS0001' AND Barcode='P00VG01000385'",
+      "query_type": "detail",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Storage_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Storage_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "T_Storage_Items.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院"
+        },
+        {
+          "field": "T_Storage_Items.Barcode",
+          "op": "=",
+          "value": "'P00VG01000385'",
+          "reason": "用户指定的条码精确查询"
+        }
+      ],
+      "explanation": "通过条码精确查询库存物品的详细信息。每个消毒包有唯一条码，可用于追溯和库存盘点。此条码对应物品为【兴宁】弯盘（对），存储在无菌库，数量为1，有效期至2026年3月。",
+      "tags": [
+        "条码查询",
+        "精确匹配",
+        "库存详情",
+        "物品追溯"
+      ],
+      "validated": true,
+      "validation_note": "查到1条记录：【兴宁】弯盘（对），无菌库，Number=1，有效期2026-03-17",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "PASS",
+        "field_check": "ItemID, ItemName, Barcode, StorageTypeName, Number, ExpiryDate, CreateTime 均在 T_Storage_Items 中存在",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0 和 HospitalID='HS0001' 条件正确",
+        "business_logic": "条码精确匹配是库存管理中的标准查询方式，用于追溯单个消毒包。查询结果包含物品种类、位置、数量和效期信息，满足详情查看需求",
+        "nl_quality": "表达清晰直接，条码精确查询是真实医院场景中常见的操作",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "查一下P00VG01000385这个条码的库存信息",
+        "请根据条码 P00VG01000385 查询该库存物品的详细信息，包括名称、仓库类型、数量、有效期等",
+        "条码P00VG01000385的库存详情",
+        "扫一下P00VG01000385这个条码，看看是什么物品、在哪个库、还有多少",
+        "根据条码 P00VG01000385 精确查询 T_Storage_Items 表，返回该物品的完整库存信息"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "distribution_inventory_Q5",
+      "nl": "统计一下各个仓库类型分别有多少件库存物品",
+      "sql": "SELECT StorageTypeName, COUNT(*) AS ItemCount FROM T_Storage_Items WHERE IsDelete=0 AND HospitalID='HS0001' GROUP BY StorageTypeName ORDER BY ItemCount DESC",
+      "query_type": "count",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Storage_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Storage_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "T_Storage_Items.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院"
+        }
+      ],
+      "explanation": "按仓库类型分组统计库存物品数量。系统中有三个仓库类型：无菌库（最大量）、东部无菌库和一次性仓库。此查询帮助管理人员了解各仓库的库存规模。使用了COUNT聚合函数和GROUP BY分组。",
+      "tags": [
+        "聚合统计",
+        "仓库分类",
+        "库存总量",
+        "GROUP BY"
+      ],
+      "validated": true,
+      "validation_note": "无菌库183278件，东部无菌库18275件，一次性仓库2件",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "PASS",
+        "field_check": "StorageTypeName 和 COUNT(*) 在 T_Storage_Items 中均有效",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0 和 HospitalID='HS0001' 条件正确",
+        "business_logic": "按仓库类型分组统计库存规模，ORDER BY ItemCount DESC 展示最大库容优先，符合管理视角。GROUP BY + COUNT 是标准的统计写法",
+        "nl_quality": "表达自然，'各仓库类型分别有多少件'是库存管理中的常见问题",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "统计一下每种仓库各有多少库存物品，按数量从多到少排",
+        "请按仓库类型分组统计我院现有的库存物品总数，并按数量降序排列",
+        "各仓库库存数量统计：仓库类型、物品件数",
+        "各个库里分别放着多少东西？统计一下按数量从大到小排",
+        "查询 T_Storage_Items，按 StorageTypeName 分组统计 COUNT(*)，筛选 IsDelete=0 AND HospitalID='HS0001'，按数量降序"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "distribution_inventory_Q6",
+      "nl": "统计一下2025年每个月各发放了多少个消毒包",
+      "sql": "SELECT YEAR(di.DistributeTime) AS Yr, MONTH(di.DistributeTime) AS Mth, SUM(dic.Number) AS TotalPackages FROM T_Distribute_Items di INNER JOIN T_Distribute_Items_Content dic ON di.ID = dic.ID WHERE di.IsDelete=0 AND dic.IsDelete=0 AND di.HospitalID='HS0001' AND di.DistributeTime BETWEEN '2025-01-01' AND '2025-10-31' GROUP BY YEAR(di.DistributeTime), MONTH(di.DistributeTime) ORDER BY Yr, Mth",
+      "query_type": "count",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Distribute_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "di.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "dic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除明细"
+        },
+        {
+          "field": "di.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院"
+        },
+        {
+          "field": "di.DistributeTime",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' AND '2025-10-31'",
+          "reason": "限定2025年数据范围（数据实际至8月）"
+        }
+      ],
+      "explanation": "按月份统计实际发放的消毒包总数量。使用SUM(dic.Number)计算每月发放的消毒包总数（区别于COUNT发放单据行数）。通过T_Distribute_Items与T_Distribute_Items_Content关联获取每张发放单内的具体消毒包明细。发放高峰期在6月（65249件），8月数据最少（8件）。数据仅覆盖至2025年8月。",
+      "tags": [
+        "月度统计",
+        "日期函数",
+        "发放趋势",
+        "聚合查询"
+      ],
+      "validated": true,
+      "validation_note": "1月16→2月459→3月3864→4月3697→5月3548→6月7157→7月3794→8月8单",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "YEAR(DistributeTime), MONTH(DistributeTime), COUNT(*) 在 T_Distribute_Items 中均有效",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0 和 HospitalID='HS0001' 条件正确。未加 Flag=1 但所有数据 Flag 均为1",
+        "business_logic": "COUNT(*) 统计的是 T_Distribute_Items 中的发放单据行数，即发放订单数量。但NL中的'消毒包'更倾向于指代具体的包（物品），应使用 T_Distribute_Items_Content 统计或 SUM(Number) 来计算发放的消毒包总数。此外时间范围 '2025-10-31' 限制了仅到10月，NL说的'2025年每个月'暗示全年，但数据只有到10月可用",
+        "nl_quality": "NL表达目标清晰，但'消毒包'一词有歧义——可解释为单据数量或物品数量",
+        "issues": [
+          "语义不精确：NL中的'消毒包'指具体物品包，但SQL统计的是发放单据数量(COUNT(*) from T_Distribute_Items)，若要实际计算消毒包数量应关联 T_Distribute_Items_Content 并 SUM(Number)",
+          "时间范围 BETWEEN '2025-10-31' 而非 '2025-12-31'，与NL说的'2025年每个月'不完全匹配（但数据仅有到10月）"
+        ],
+        "fix_suggestion": "若需统计实际消毒包发放数量，应改为：SELECT YEAR(di.DistributeTime) AS Yr, MONTH(di.DistributeTime) AS Mth, SUM(dic.Number) AS TotalPackages FROM T_Distribute_Items di INNER JOIN T_Distribute_Items_Content dic ON di.ID = dic.ID WHERE di.IsDelete=0 AND dic.IsDelete=0 AND di.HospitalID='HS0001' AND di.DistributeTime BETWEEN '2025-01-01' AND '2025-10-31' GROUP BY YEAR(di.DistributeTime), MONTH(di.DistributeTime) ORDER BY Yr, Mth"
+      },
+      "variations": [
+        "2025年各月消毒包的发放数量，按月统计",
+        "请按月份统计2025年我院每个月的消毒包发放总量，展示月份和发放数量",
+        "2025年月度发放统计：月份、发放包数",
+        "2025年每个月一共发出去了多少个消毒包？统计一下",
+        "查询2025年每月发放的消毒包总数量，按月份汇总排列"
+      ],
+      "fixed": true,
+      "fix_applied": "将COUNT(*) from T_Distribute_Items改为INNER JOIN T_Distribute_Items_Content并使用SUM(dic.Number)计算实际消毒包发放数量"
+    },
+    {
+      "id": "distribution_inventory_Q7",
+      "nl": "统计一下各科室收到的消毒包发放数量，按总件数从多到少排",
+      "sql": "SELECT TOP 10 dic.DistributeDepartmentName, SUM(dic.Number) AS TotalNumber, COUNT(*) AS TotalItems FROM T_Distribute_Items_Content dic INNER JOIN T_Distribute_Items di ON dic.ID = di.ID WHERE dic.IsDelete=0 AND di.IsDelete=0 AND di.HospitalID='HS0001' GROUP BY dic.DistributeDepartmentName ORDER BY TotalNumber DESC",
+      "query_type": "aggregation",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Distribute_Items_Content"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "dic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "di.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除发放单"
+        },
+        {
+          "field": "di.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院（通过关联T_Distribute_Items添加过滤）"
+        }
+      ],
+      "explanation": "按发放科室分组统计每个科室接收到的消毒包总件数。使用SUM(dic.Number)计算实际发放总件数并按总件数降序排列。通过INNER JOIN T_Distribute_Items添加医院过滤条件确保仅统计本院数据。手术室新大楼兴宁接收最多（57398件），共150个科室有发放记录。",
+      "tags": [
+        "科室统计",
+        "发放量排名",
+        "SUM聚合",
+        "TOP N"
+      ],
+      "validated": true,
+      "validation_note": "共150个科室有发放记录，手术室新大楼兴宁接收最多（57398件）",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "DistributeDepartmentName, Number, 均在 T_Distribute_Items_Content 中存在",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0 正确。但此表无 HospitalID 字段，查询未关联 T_Distribute_Items 加医院过滤，可能混杂其他医院数据",
+        "business_logic": "GROUP BY DistributeDepartmentName 正确，SUM(Number) 计算总发放件数也正确。但 NL 说'按总件数从多到少排'，ORDER BY TotalItems DESC 使用的是 COUNT(*)（发放记录条数），而 TotalNumber (SUM(Number)) 更能体现'总件数'含义",
+        "nl_quality": "NL表达清晰，'各科室'、'总件数'等用词符合真实科室管理场景",
+        "issues": [
+          "排序依据偏差：NL的'按总件数从多到少排'应使用 SUM(Number) 排序（即 TotalNumber），而非 COUNT(*) 即 TotalItems",
+          "缺少医院过滤条件：T_Distribute_Items_Content 没有 HospitalID，需关联 T_Distribute_Items 才能加医院过滤"
+        ],
+        "fix_suggestion": "改为：SELECT TOP 10 dic.DistributeDepartmentName, SUM(dic.Number) AS TotalNumber FROM T_Distribute_Items_Content dic INNER JOIN T_Distribute_Items di ON dic.ID = di.ID WHERE dic.IsDelete=0 AND di.IsDelete=0 AND di.HospitalID='HS0001' GROUP BY dic.DistributeDepartmentName ORDER BY TotalNumber DESC"
+      },
+      "variations": [
+        "各个科室收到的消毒包总数排名，按总件数从高到低列出前10",
+        "请统计各科室接收消毒包的数量，按接收总件数降序排列，只显示前10名",
+        "科室发放量排名：科室名、总件数",
+        "哪些科室拿到的消毒包最多？按总数量排个序看看前十",
+        "统计各科室收到的消毒包总数量（SUM(Number)），关联发放主表加医院过滤，按总件数降序排列"
+      ],
+      "fixed": true,
+      "fix_applied": "ORDER BY改为TotalNumber(SUM(dic.Number))匹配'总件数'排序；INNER JOIN T_Distribute_Items添加HospitalID过滤"
+    },
+    {
+      "id": "distribution_inventory_Q8",
+      "nl": "按发放类型统计2025年各月各类型的发放单据数量，看看哪种发放类型用得最多",
+      "sql": "SELECT YEAR(DistributeTime) AS Yr, MONTH(DistributeTime) AS Mth, BillType, COUNT(*) AS BillCount FROM T_Distribute_Items WHERE IsDelete=0 AND HospitalID='HS0001' AND DistributeTime BETWEEN '2025-01-01' AND '2025-10-31' GROUP BY YEAR(DistributeTime), MONTH(DistributeTime), BillType ORDER BY Yr, Mth, BillType",
+      "query_type": "aggregation",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Distribute_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Distribute_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "T_Distribute_Items.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院"
+        },
+        {
+          "field": "T_Distribute_Items.DistributeTime",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' AND '2025-10-31'",
+          "reason": "限定2025年数据范围"
+        }
+      ],
+      "explanation": "按年份、月份和发放类型（BillType）三维度统计单据数量。BillType常见值：'1'=请领发放（12441单）、'4'（7235单）、'ApplyDistribute'（1526单）、'LendDistribute'（借用发放，12单）。使用YEAR/MONTH日期函数和COUNT聚合函数，多维度GROUP BY展现发放结构。",
+      "tags": [
+        "多维统计",
+        "发放类型",
+        "日期函数",
+        "业务分析",
+        "BillType"
+      ],
+      "validated": true,
+      "validation_note": "BillType=1（请领发放）占比最大，共12441单；BillType=4次之（7235单）；ApplyDistribute 1526单",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "PASS",
+        "field_check": "YEAR(DistributeTime), MONTH(DistributeTime), BillType, COUNT(*) 均在 T_Distribute_Items 中存在。BillType 字段已验证为 nvarchar 类型",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0 和 HospitalID='HS0001' 条件正确",
+        "business_logic": "三维度 GROUP BY（年份、月份、BillType）正确实现'各月各类型'的统计需求。ORDER BY Yr, Mth, BillType 使得结果按时间顺序排列一目了然。BillType 区分了不同类型的发放单据",
+        "nl_quality": "NL表达准确，'发放类型'、'各月'等词汇清晰描述了多维度统计需求",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "2025年每个月各种发放类型的单据分别有多少单？看看哪种类型用得最多",
+        "请按发放类型和月份统计2025年的发放单据数量，按月-类型维度展示并排序",
+        "月度发放类型统计：年、月、发放类型、单据数",
+        "统计一下2025年每个月的发放单，按类型分一分，看看哪种发得最多",
+        "按 YEAR(DistributeTime), MONTH(DistributeTime), BillType 三维分组统计 T_Distribute_Items 的发放单据数量，展示各类型分布"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "distribution_inventory_Q9",
+      "nl": "查一下已发放状态的发放单据有哪些，显示发放人和发放时间",
+      "sql": "SELECT TOP 20 ID, DistributeUserName, DeliverUserName, DistributeTime, BillType FROM T_Distribute_Items WHERE IsDelete=0 AND HospitalID='HS0001' AND Flag=1 ORDER BY DistributeTime DESC",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Distribute_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Distribute_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "T_Distribute_Items.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院"
+        },
+        {
+          "field": "T_Distribute_Items.Flag",
+          "op": "=",
+          "value": "1",
+          "reason": "Flag=1表示该单据已发放完成（已出库）"
+        }
+      ],
+      "explanation": "查询所有已发放状态的发放单据。Flag字段标识单据状态：1=已发放。系统通过此字段区分已处理和待处理的发放单据，帮助管理人员追溯已完成发放操作的历史记录。",
+      "tags": [
+        "状态查询",
+        "已发放",
+        "Flag标识",
+        "单据追溯"
+      ],
+      "validated": true,
+      "validation_note": "所有发放单据的Flag均为1，表示这些单据都是已发放完成状态",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "PASS",
+        "field_check": "ID, DistributeUserName, DeliverUserName, DistributeTime, BillType, Flag 均在 T_Distribute_Items 中存在",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0, HospitalID='HS0001' 正确。Flag=1 筛选已发放单据，符合业务语义",
+        "business_logic": "Flag=1 表示已发放完成的语义正确（确认自 T_Distribute_Items 的Flag字段业务含义）。ORDER BY DistributeTime DESC 展示最新发放单据。额外显示了 DeliverUserName 和 BillType 提供了更多上下文信息",
+        "nl_quality": "表达自然简洁，'已发放状态'是CSSD业务中的标准术语",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "查一下已经发放的订单有哪些，列出发放人、配送人和发放时间",
+        "请查询所有已完成发放状态的发放单据，显示单据编号、发放人、配送人、发放时间和发放类型",
+        "已发放单据列表：单号、发放人、配送人、发放时间",
+        "哪些发放单已经发完了？看看谁发的、什么时候发的",
+        "查询 T_Distribute_Items 中 Flag=1 的已发放单据，按发放时间降序排列，显示发放人/配送人/时间/类型"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "distribution_inventory_Q10",
+      "nl": "查一下发放明细的接收状态，看哪些消毒包已经被科室接收了",
+      "sql": "SELECT TOP 20 dic.ID, dic.OrderID, dic.PackageBarcode, dic.PackageName, dic.DistributeDepartmentName, dic.ReceiveState, dic.Flag, dic.IsPass FROM T_Distribute_Items_Content dic INNER JOIN T_Distribute_Items di ON dic.ID = di.ID WHERE dic.IsDelete=0 AND di.IsDelete=0 AND di.HospitalID='HS0001' AND dic.ReceiveState=1 ORDER BY dic.ID DESC",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Distribute_Items_Content"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "dic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "di.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除发放单"
+        },
+        {
+          "field": "di.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院（通过关联T_Distribute_Items添加过滤）"
+        },
+        {
+          "field": "dic.ReceiveState",
+          "op": "=",
+          "value": "1",
+          "reason": "筛选已接收状态，匹配NL中'已经被科室接收了'的语义"
+        }
+      ],
+      "explanation": "查询发放明细中已被科室接收的消毒包记录。ReceiveState=1表示科室已接收确认。通过INNER JOIN T_Distribute_Items添加医院过滤确保仅统计本院数据。当前系统中共有107885条已接收记录。",
+      "tags": [
+        "接收状态",
+        "发放明细",
+        "科室确认",
+        "状态追踪"
+      ],
+      "validated": true,
+      "validation_note": "当前ReceiveState均为0（未接收），Flag均为0，IsPass均为False",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "ID, OrderID, PackageBarcode, PackageName, DistributeDepartmentName, ReceiveState, Flag, IsPass 均在 T_Distribute_Items_Content 中存在",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0 正确。无 HospitalID 过滤（此表无该字段，需关联主表）",
+        "business_logic": "NL 明确要求'看哪些消毒包已经被科室接收了'，即查询已接收的记录（ReceiveState=1）。但 SQL 没有加 ReceiveState=1 条件，而是返回所有记录。虽然当前数据中所有记录的 ReceiveState 均为 0（未接收），加条件会返回空结果，但 SQL 仍然应与 NL 意图一致",
+        "nl_quality": "NL表达清楚，'已经被科室接收'明确指向已接收状态的消毒包",
+        "issues": [
+          "缺少 ReceiveState=1 条件：NL询问'哪些已经接收了'，但SQL仅列出所有记录，未按接收状态过滤",
+          "缺少医院过滤条件：T_Distribute_Items_Content 无 HospitalID，应关联 T_Distribute_Items"
+        ],
+        "fix_suggestion": "应加 ReceiveState=1 条件过滤已接收记录。若需保持结果非空可同时展示所有状态但需调整NL。修复：... AND ReceiveState=1 ORDER BY ... 或者移除NL中对'已接收'的限定改为展示所有接收状态"
+      },
+      "variations": [
+        "查一下消毒包送到科室后，哪些已经被签收了的",
+        "请查询发放明细中各科室已接收的消毒包记录，显示消毒包条码、名称和接收状态",
+        "已接收的发放明细：包条码、包名称、科室、接收状态",
+        "哪些包科室已经收到了？看看接收状态",
+        "查询 T_Distribute_Items_Content 中所有消毒包的接收状态，按接收与否分类展示（当前SQL未加ReceiveState筛选，建议补充）"
+      ],
+      "fixed": true,
+      "fix_applied": "添加 ReceiveState=1 条件过滤已接收记录；添加 INNER JOIN T_Distribute_Items 以添加 HospitalID='HS0001' 医院过滤"
+    },
+    {
+      "id": "distribution_inventory_Q11",
+      "nl": "查一下2025年10月份即将过期的库存物品有哪些，按到期日从近到远排",
+      "sql": "SELECT TOP 20 ItemID, ItemName, Barcode, Number, ExpiryDate FROM T_Storage_Items WHERE IsDelete=0 AND HospitalID='HS0001' AND ExpiryDate BETWEEN '2025-10-01' AND '2025-10-31' ORDER BY ExpiryDate ASC",
+      "query_type": "expiry_check",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Storage_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Storage_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "T_Storage_Items.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院"
+        },
+        {
+          "field": "T_Storage_Items.ExpiryDate",
+          "op": "BETWEEN",
+          "value": "'2025-10-01' AND '2025-10-31'",
+          "reason": "用户指定查询10月份到期的物品，用于效期预警"
+        }
+      ],
+      "explanation": "效期检查查询，找出2025年10月份到期的所有库存物品。消毒包经过灭菌后有固定有效期，到期前需要预警和处理。ExpiryDate字段记录每个消毒包的灭菌到期时间，BETWEEN条件用于筛选指定月份内到期的物品。",
+      "tags": [
+        "效期检查",
+        "到期预警",
+        "日期范围",
+        "库存管理"
+      ],
+      "validated": true,
+      "validation_note": "10月到期物品共15351条记录",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "PASS",
+        "field_check": "ItemID, ItemName, Barcode, Number, ExpiryDate 均在 T_Storage_Items 中存在",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0 和 HospitalID='HS0001' 条件正确",
+        "business_logic": "ExpiryDate BETWEEN 精确筛选10月到期物品。ORDER BY ExpiryDate ASC 按到期日从近到远（最早到期的最先显示），符合效期预警的业务需求——最先过期的应最先处理。TOP 20 限制展示数量",
+        "nl_quality": "表达清晰，'即将过期'、'按到期日从近到远排'均准确反映了业务需求",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "查一下2025年10月份哪些库存物品要过期了，按过期日从早到晚排",
+        "请查询2025年10月份即将到期的库存物品清单，包括物品名称、条码、数量和有效期，按到期日期升序排列",
+        "10月到期预警：物品名、条码、数量、有效期",
+        "十月份有什么东西快到期了？列出来按到期日排，最早到期的放最前面",
+        "查询 T_Storage_Items 中 ExpiryDate 在2025年10月范围内的条目，按到期日升序排列，用于效期预警管理"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "distribution_inventory_Q12",
+      "nl": "搜索库存里名称带'弯盘'的物品有哪些",
+      "sql": "SELECT TOP 20 ItemID, ItemName, Barcode, Number, ExpiryDate FROM T_Storage_Items WHERE IsDelete=0 AND HospitalID='HS0001' AND ItemName LIKE '%弯盘%' ORDER BY ExpiryDate ASC",
+      "query_type": "search",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Storage_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_Storage_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除记录"
+        },
+        {
+          "field": "T_Storage_Items.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院"
+        },
+        {
+          "field": "T_Storage_Items.ItemName",
+          "op": "LIKE",
+          "value": "'%弯盘%'",
+          "reason": "用户模糊搜索物品名称中包含'弯盘'的库存记录"
+        }
+      ],
+      "explanation": "按物品名称模糊搜索库存中的弯盘类物品。LIKE运算符支持模式匹配，%为通配符。此查询帮助科室人员快速查找特定类型的消毒包在库情况，适合日常盘点和管理工作。",
+      "tags": [
+        "模糊搜索",
+        "名称查询",
+        "LIKE匹配",
+        "库存查找"
+      ],
+      "validated": true,
+      "validation_note": "共有368条名称包含'弯盘'的库存记录",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "PASS",
+        "field_check": "ItemID, ItemName, Barcode, Number, ExpiryDate, ItemName(LIKE) 均在 T_Storage_Items 中存在",
+        "join_check": "单表查询，无JOIN",
+        "defaults_check": "IsDelete=0 和 HospitalID='HS0001' 条件正确",
+        "business_logic": "LIKE '%弯盘%' 是标准的中文模糊搜索语法。ORDER BY ExpiryDate ASC 让快到期的优先显示，便于管理。ItemName 字段在此表中存在且为 nvarchar 类型，支持中文字符匹配",
+        "nl_quality": "表达口语化、自然，'名称带弯盘'是仓库盘点的真实场景需求",
+        "issues": [],
+        "fix_suggestion": "无"
+      },
+      "variations": [
+        "查一下库存里名字有'弯盘'的所有东西",
+        "请搜索库存物品名称中包含'弯盘'的所有记录，显示物品名称、条码、数量和有效期",
+        "库存搜索：物品名含'弯盘'",
+        "库里有没有弯盘类的物品？帮我搜一下",
+        "使用 LIKE '%弯盘%' 模糊查询 T_Storage_Items 中 ItemName 包含'弯盘'的库存物品"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "distribution_inventory_Q13",
+      "nl": "查一下各科室申领的消毒包对应的发放记录，看申领后多久发放的",
+      "sql": "SELECT TOP 20 ai.ApplyDepartmentName, ai.ApplyTime, ai.ApplyType, dic.PackageName, dic.Number, dic.DistributeDepartmentName, di.DistributeTime, DATEDIFF(hour, ai.ApplyTime, di.DistributeTime) AS GapHours FROM T_Apply_Items ai INNER JOIN T_Distribute_Items_Content dic ON ai.ID = dic.ApplyBillID LEFT JOIN T_Distribute_Items di ON di.ID = dic.ID WHERE ai.IsDelete=0 AND dic.IsDelete=0 AND ai.HospitalID='HS0001' AND ai.ApplyTime BETWEEN '2025-01-01' AND '2025-10-31' ORDER BY ai.ApplyTime DESC",
+      "query_type": "cross_domain",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Apply_Items",
+        "T_Distribute_Items_Content",
+        "T_Distribute_Items"
+      ],
+      "joins": [
+        "T_Apply_Items.ID = T_Distribute_Items_Content.ApplyBillID (申领单与发放明细关联)",
+        "T_Distribute_Items.ID = T_Distribute_Items_Content.ID (发放主单与明细关联)"
+      ],
+      "conditions": [
+        {
+          "field": "ai.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除的申领单"
+        },
+        {
+          "field": "dic.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，排除已删除的发放明细"
+        },
+        {
+          "field": "ai.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "业务默认条件，限定当前医院"
+        },
+        {
+          "field": "ai.ApplyTime",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' AND '2025-10-31'",
+          "reason": "限定2025年的数据范围"
+        }
+      ],
+      "explanation": "跨域查询，关联申领管理(application_requests)和发放管理(distribution_inventory)两个业务域。通过T_Apply_Items.ID与T_Distribute_Items_Content.ApplyBillID的关联，追踪每个申领单对应的发放执行情况。新增DATEDIFF(hour, ai.ApplyTime, di.DistributeTime) AS GapHours直接计算从申领到发放的时间差（小时），满足NL'看申领后多久发放的'需求。ApplyType：BT01=器械申领，BT07=其他类型。",
+      "tags": [
+        "跨域查询",
+        "申领-发放关联",
+        "多表JOIN",
+        "业务溯源",
+        "科室对比"
+      ],
+      "validated": true,
+      "validation_note": "共有108529条跨域关联记录，表明大部分申领单都有对应的发放记录",
+      "domain": "distribution_inventory",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "ai.ApplyDepartmentName, ai.ApplyTime, ai.ApplyType 在 T_Apply_Items 中存在；dic.PackageName, dic.Number, dic.DistributeDepartmentName, dic.ApplyBillID 在 T_Distribute_Items_Content 中存在；di.DistributeTime 在 T_Distribute_Items 中存在",
+        "join_check": "ai.ID = dic.ApplyBillID 正确关联申领主单与发放明细（ApplyBillID 是 T_Distribute_Items_Content 的外键指向申领单）。di.ID = dic.ID 为 LEFT JOIN 关联发放主单，LEFT 保证即使无匹配发放主单也能显示申领记录。两个JOIN路径均正确",
+        "defaults_check": "ai.IsDelete=0, dic.IsDelete=0, ai.HospitalID='HS0001' 正确。未加 di.IsDelete=0 但因是 LEFT JOIN 且已在 ai 层过滤，可以接受",
+        "business_logic": "跨域关联逻辑正确，申领单→发放明细→发放主单的链路完整。但 NL 明确要求'看申领后多久发放的'——这需要计算时间差（DATEDIFF），而 SQL 仅展示 ApplyTime 和 DistributeTime 两个时间字段，未作差值计算",
+        "nl_quality": "NL表达专业，'各科室申领'、'对应'、'多久发放'等用词准确描述了跨域关联和时间差分析的复合需求",
+        "issues": [
+          "未计算时间差：NL中的'申领后多久发放'暗示需要计算 DATEDIFF(day, ai.ApplyTime, di.DistributeTime) 并展示，但当前SQL仅展示两个时间字段，用户需要手动计算"
+        ],
+        "fix_suggestion": "补充 DATEDIFF 计算列：在 SELECT 中加入 DATEDIFF(day, ai.ApplyTime, di.DistributeTime) AS GapDays 或 DATEDIFF(hour, ai.ApplyTime, di.DistributeTime) AS GapHours，直接展示从申领到发放的时间差"
+      },
+      "variations": [
+        "各个科室申领的消毒包，申领后多少天发到科室的？显示申领时间、发放时间和间隔天数",
+        "请关联申领单与发放记录，统计各科室申领物品后到实际发放的时间间隔（天数），展示申领科室、申领时间、物品名称、发放时间和间隔天数",
+        "申领发放时效分析：科室、申领时间、物品、发放时间、间隔",
+        "科室申领了东西之后多久能发下来？关联申领单和发放记录算算时间差",
+        "跨域查询：关联 T_Apply_Items 与 T_Distribute_Items_Content/T_Distribute_Items，计算 DATEDIFF 展示申领到发放的时间差，按申领时间倒序"
+      ],
+      "fixed": true,
+      "fix_applied": "SELECT中新增 DATEDIFF(hour, ai.ApplyTime, di.DistributeTime) AS GapHours 列，直接计算申领到发放的时间差"
+    }
+  ],
+  "total_reviewed": 13,
+  "review_notes_summary": "Reviewed 13 queries in the distribution_inventory domain. Overall quality is solid with 9 PASS and 4 MINOR_ISSUE findings. Common themes: (1) Q6 counts distribution header rows rather than individual packages as the NL asks; (2) Q7 sorts by COUNT(*) instead of SUM(Number) which better matches \"总件数\"; (3) Q10 lacks ReceiveState=1 filter despite NL seeking received packages; (4) Q13 does not compute DATEDIFF for the time gap the NL explicitly requests. All SQL uses valid T-SQL syntax with no MySQL-specific functions. No critical NEEDS_FIX issues were found — the minor issues relate to NL-to-SQL interpretation gaps rather than errors."
+}

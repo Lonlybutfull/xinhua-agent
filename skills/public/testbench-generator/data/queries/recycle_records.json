@@ -1,0 +1,869 @@
+{
+  "domain": "recycle_records",
+  "generated_count": 13,
+  "queries": [
+    {
+      "id": "recycle_Q01",
+      "nl": "查一下最近10条回收记录，看看都是谁回收的、什么时候收的",
+      "sql": "SELECT TOP 10\n    RI.ID,\n    RI.TakeBackUserName,\n    RI.ReceiveUserName,\n    RI.ReceiveTime,\n    RI.Flag,\n    RI.CreateTime\nFROM T_Recycle_Items RI\nWHERE RI.IsDelete = 0\nORDER BY RI.CreateTime DESC;",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Recycle_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "RI.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除记录"
+        }
+      ],
+      "explanation": "查询最近10条回收记录，展示回收单ID、回收人、接收人、接收时间和单据类型Flag。默认过滤已删除记录，按创建时间倒序排列。",
+      "tags": [
+        "时间排序",
+        "回收记录列表",
+        "默认过滤条件"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，返回10条有效记录",
+      "domain": "recycle_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段(T_Recycle_Items.ID, TakeBackUserName, ReceiveUserName, ReceiveTime, Flag, CreateTime)均存在",
+        "join_check": "无需JOIN",
+        "defaults_check": "已添加 IsDelete=0",
+        "business_logic": "逻辑正确，NL问'最近10条回收记录'，SQL使用TOP 10+ORDER BY CreateTime DESC实现",
+        "nl_quality": "口语化，真实CSSD工作人员问法，自然合理",
+        "issues": [],
+        "fix_suggestion": "无需修改"
+      },
+      "fixed": false,
+      "variations": [
+        "帮我看看最近10笔回收单，谁收的、什么时候收的",
+        "显示最新的10条回收记录，包含回收人和回收时间",
+        "最近10条回收数据拉出来，我要看回收人和接收时间",
+        "查询最近回收的10条单据，列出回收人姓名和接收时间",
+        "TOP10最新的回收记录，带回收人和接收日期"
+      ]
+    },
+    {
+      "id": "recycle_Q02",
+      "nl": "查一下6月份手术室一兴宁有哪些包被回收了，列出回收时间、包条码和名称",
+      "sql": "SELECT\n    RI.ID AS RecycleID,\n    RI.ReceiveTime,\n    RI.TakeBackUserName,\n    RIC.PackageBarcode,\n    RIC.PackageName,\n    RIC.Number,\n    RIC.IsInfect,\n    RIC.IsExpress\nFROM T_Recycle_Items RI\nINNER JOIN T_Recycle_Items_Content RIC ON RI.ID = RIC.ID\nWHERE RI.IsDelete = 0\n    AND RIC.IsDelete = 0\n    AND RI.Flag = 0\n    AND RIC.DepartmentID = 'DM0043'\n    AND RI.CreateTime >= '2025-06-01'\n    AND RI.CreateTime < '2025-07-01'\nORDER BY RI.ReceiveTime DESC;",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Recycle_Items",
+        "T_Recycle_Items_Content"
+      ],
+      "joins": [
+        "T_Recycle_Items.ID = T_Recycle_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "RI.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除记录"
+        },
+        {
+          "field": "RIC.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除明细"
+        },
+        {
+          "field": "RI.Flag",
+          "op": "=",
+          "value": "0",
+          "reason": "扫描回收类型"
+        },
+        {
+          "field": "RIC.DepartmentID",
+          "op": "=",
+          "value": "'DM0043'",
+          "reason": "限定科室为手术室一兴宁"
+        },
+        {
+          "field": "RI.CreateTime",
+          "op": "BETWEEN",
+          "value": "'2025-06-01' AND '2025-07-01'",
+          "reason": "限定6月份数据"
+        }
+      ],
+      "explanation": "查询6月份手术室一兴宁（DM0043）的扫描回收记录，关联回收主表和明细表，展示接收时间、回收人员、包条码、包名称、数量以及感染/加急标记，按时间倒序排列。",
+      "tags": [
+        "时间筛选",
+        "科室条件",
+        "扫描回收",
+        "物品明细"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，返回100条有效记录（TOP 100默认限制）",
+      "domain": "recycle_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "T_Recycle_Items: ID, ReceiveTime, TakeBackUserName, Flag, CreateTime, IsDelete 均存在。T_Recycle_Items_Content: PackageBarcode, PackageName, Number, IsInfect, IsExpress, DepartmentID, IsDelete 均存在",
+        "join_check": "RI.ID = RIC.ID 正确，Content表的ID作为外键关联Items主表",
+        "defaults_check": "已添加 RI.IsDelete=0, RIC.IsDelete=0, RI.Flag=0（扫描回收类型）",
+        "business_logic": "逻辑正确，DepartmentID='DM0043'对应手术室一兴宁，6月份时间范围正确，Flag=0过滤扫描回收类型",
+        "nl_quality": "口语自然，'手术室一兴宁'是真实CSSD科室名称风格",
+        "issues": [],
+        "fix_suggestion": "无需修改"
+      },
+      "fixed": false,
+      "variations": [
+        "6月份手术室一兴宁都回收了哪些包？把回收时间、包条码和名称给我看一下",
+        "查6月份手术室一兴宁的回收记录，列出包条码、名称和回收时间",
+        "手术室一兴宁6月份回收了啥？要包条码、名字和回收时间",
+        "请检索2025年6月手术室一兴宁（DM0043）的回收明细，包含包条码、名称和回收时间",
+        "6月份手术室一兴宁被回收的包有哪些？显示包条码、名称和回收时间"
+      ]
+    },
+    {
+      "id": "recycle_Q03",
+      "nl": "显示3月份所有的回收明细，包括回收单号、回收人、包条码、包名称和所属科室",
+      "sql": "SELECT\n    RI.ID AS RecycleID,\n    RI.TakeBackUserName,\n    RI.ReceiveTime,\n    RIC.PackageBarcode,\n    RIC.PackageName,\n    RIC.DepartmentName,\n    RIC.Number,\n    RIC.IsInfect,\n    RIC.IsExpress\nFROM T_Recycle_Items RI\nINNER JOIN T_Recycle_Items_Content RIC ON RI.ID = RIC.ID\nWHERE RI.IsDelete = 0\n    AND RIC.IsDelete = 0\n    AND RI.CreateTime >= '2025-03-01'\n    AND RI.CreateTime < '2025-04-01'\nORDER BY RI.ReceiveTime DESC, RIC.OrderID;",
+      "query_type": "list",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Recycle_Items",
+        "T_Recycle_Items_Content"
+      ],
+      "joins": [
+        "T_Recycle_Items.ID = T_Recycle_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "RI.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除记录"
+        },
+        {
+          "field": "RIC.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除明细"
+        },
+        {
+          "field": "RI.CreateTime",
+          "op": "BETWEEN",
+          "value": "'2025-03-01' AND '2025-04-01'",
+          "reason": "限定3月份数据"
+        }
+      ],
+      "explanation": "查询3月份所有回收物品明细，关联回收主表和明细表，展示回收单号、回收人、接收时间、包条码、包名称、所属科室名称等信息，按接收时间和明细序号排序。3月份有34486条回收物品记录，数据量较大。",
+      "tags": [
+        "时间筛选",
+        "全量明细",
+        "物品列表",
+        "跨表关联"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，返回100条有效记录（TOP 100默认限制）",
+      "domain": "recycle_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "T_Recycle_Items: ID, TakeBackUserName, ReceiveTime, CreateTime, IsDelete 均存在。T_Recycle_Items_Content: PackageBarcode, PackageName, DepartmentName, Number, IsInfect, IsExpress, OrderID, IsDelete 均存在",
+        "join_check": "RI.ID = RIC.ID 正确",
+        "defaults_check": "已添加 RI.IsDelete=0, RIC.IsDelete=0",
+        "business_logic": "逻辑正确，ORDER BY ReceiveTime DESC, OrderID 使得同一单据的明细按OrderID排序，展示清晰",
+        "nl_quality": "口语自然，'显示3月份所有的回收明细'符合实际查询场景",
+        "issues": [],
+        "fix_suggestion": "数据量较大（约3.4万条），建议加TOP限制避免系统压力"
+      },
+      "fixed": false,
+      "variations": [
+        "3月份全部的回收明细拉出来看一下，回收单号、回收人、包条码、名字和科室都要",
+        "把3月份所有回收记录明细调出来，显示单号、回收人、包条码、包名称和所属科室",
+        "查询三月份全部回收物品信息：单号、回收人、包条码、名称、科室",
+        "3月份回收了哪些东西？列出明细：单号、谁收的、包条码、名称和科室",
+        "请展示三月份完整的回收记录明细，包括回收单编号、回收人员、包条码、包名称及归属科室"
+      ]
+    },
+    {
+      "id": "recycle_Q04",
+      "nl": "查看回收单ID=1031309282282459137里面回收了哪些物品",
+      "sql": "SELECT\n    RI.ID AS RecycleID,\n    RI.TakeBackUserName,\n    RI.ReceiveUserName,\n    RI.ReceiveTime,\n    RI.Note,\n    RIC.OrderID,\n    RIC.PackageID,\n    RIC.PackageBarcode,\n    RIC.PackageName,\n    RIC.Number,\n    RIC.DepartmentName,\n    RIC.IsInfect,\n    RIC.IsExpress\nFROM T_Recycle_Items RI\nINNER JOIN T_Recycle_Items_Content RIC ON RI.ID = RIC.ID\nWHERE RI.IsDelete = 0\n    AND RIC.IsDelete = 0\n    AND RI.ID = 1031309282282459137\nORDER BY RIC.OrderID;",
+      "query_type": "detail",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Recycle_Items",
+        "T_Recycle_Items_Content"
+      ],
+      "joins": [
+        "T_Recycle_Items.ID = T_Recycle_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "RI.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除记录"
+        },
+        {
+          "field": "RIC.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除明细"
+        },
+        {
+          "field": "RI.ID",
+          "op": "=",
+          "value": "1031309282282459137",
+          "reason": "指定回收单ID进行详情查询"
+        }
+      ],
+      "explanation": "按回收单ID查询特定回收单据的详细信息，包括回收人、接收人、接收时间、单据备注，以及该单据下回收的所有物品明细（包信息、条码、科室、感染/加急标记等）。",
+      "tags": [
+        "单据详情",
+        "主表明细关联",
+        "ID查询",
+        "精确匹配"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，返回1条回收单记录，包含其物品明细",
+      "domain": "recycle_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "T_Recycle_Items: ID, TakeBackUserName, ReceiveUserName, ReceiveTime, Note, IsDelete 均存在。T_Recycle_Items_Content: OrderID, PackageID, PackageBarcode, PackageName, Number, DepartmentName, IsInfect, IsExpress, IsDelete 均存在",
+        "join_check": "RI.ID = RIC.ID 正确",
+        "defaults_check": "已添加 RI.IsDelete=0, RIC.IsDelete=0",
+        "business_logic": "逻辑正确，按RI.ID精确查询单张回收单及其明细，ORDER BY RIC.OrderID按明细序号排序",
+        "nl_quality": "口语自然，'回收单ID=xxx里面回收了哪些物品'是真实查单场景的常见问法",
+        "issues": [],
+        "fix_suggestion": "无需修改"
+      },
+      "fixed": false,
+      "variations": [
+        "回收单1031309282282459137里面装了哪些东西？",
+        "查一下单号1031309282282459137的回收物品明细",
+        "1031309282282459137这个回收单里都有什么物品？显示包条码和名称",
+        "查询回收单据1031309282282459137下的所有物品明细信息",
+        "帮我看看回收单1031309282282459137回收了些什么包"
+      ]
+    },
+    {
+      "id": "recycle_Q05",
+      "nl": "查一下条码P061T01000007这个包回收后现在的流程走到哪一步了",
+      "sql": "SELECT\n    RIC.PackageBarcode,\n    RIC.PackageName,\n    RI.TakeBackUserName,\n    RI.ReceiveTime AS RecycleTime,\n    TP.WorkPhase,\n    WP.PhaseName,\n    WP.WorkArea,\n    TP.ExpiryDate,\n    TP.ValidityDays\nFROM T_Recycle_Items_Content RIC\nINNER JOIN T_Recycle_Items RI ON RIC.ID = RI.ID AND RI.IsDelete = 0\nINNER JOIN T_CSSD_TracePackage TP ON TP.RecycleDocument = RI.ID AND TP.IsDelete = 0\nLEFT JOIN T_Base_WorkPhase WP ON TP.WorkPhase = WP.PhaseValue\nWHERE RIC.IsDelete = 0\n    AND RIC.PackageBarcode = 'P061T01000007';",
+      "query_type": "detail",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Recycle_Items_Content",
+        "T_Recycle_Items",
+        "T_CSSD_TracePackage",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_Recycle_Items_Content.ID = T_Recycle_Items.ID",
+        "T_CSSD_TracePackage.RecycleDocument = T_Recycle_Items.ID",
+        "T_CSSD_TracePackage.WorkPhase = T_Base_WorkPhase.PhaseValue"
+      ],
+      "conditions": [
+        {
+          "field": "RIC.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除明细"
+        },
+        {
+          "field": "RI.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除主表记录"
+        },
+        {
+          "field": "TP.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除追溯记录"
+        },
+        {
+          "field": "RIC.PackageBarcode",
+          "op": "=",
+          "value": "'P061T01000007'",
+          "reason": "指定包条码进行追溯查询"
+        }
+      ],
+      "explanation": "跨业务域查询特定包条码的回收全流程追溯信息。通过回收明细表的条码关联回收主表，再通过TracePackage表的RecycleDocument外键关联追溯记录，最后通过WorkPhase字段关联工作阶段字典表获取阶段名称。可以查看到该包回收后的当前流程阶段（如清洗、配装、灭菌、发放、使用登记、周期结束等）。",
+      "tags": [
+        "跨域查询",
+        "包追溯",
+        "条码查询",
+        "流程状态",
+        "多表关联"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，返回1条有效追溯记录，显示该包回收后流程已走完（周期结束）",
+      "domain": "recycle_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "T_Recycle_Items_Content: PackageBarcode, PackageName, IsDelete 均存在。T_Recycle_Items: ID, TakeBackUserName, ReceiveTime, IsDelete 均存在。T_CSSD_TracePackage: WorkPhase, ExpiryDate, ValidityDays, RecycleDocument, IsDelete 均存在。T_Base_WorkPhase: PhaseName, WorkArea, PhaseValue 均存在",
+        "join_check": "RIC.ID=RI.ID 正确。TP.RecycleDocument=RI.ID 正确（追溯表通过RecycleDocument引用回收单ID）。TP.WorkPhase=WP.PhaseValue 正确（WorkPhase为int类型，PhaseValue为int类型）",
+        "defaults_check": "已添加 RI.IsDelete=0, RIC.IsDelete=0, TP.IsDelete=0",
+        "business_logic": "逻辑正确。从Content表的条码出发->关联回收主表->通过RecycleDocument关联追溯表->LEFT JOIN工作阶段字典表获取阶段名称。LEFT JOIN确保即使WorkPhase无对应字典项也能显示原始编码",
+        "nl_quality": "口语自然，'流程走到哪一步了'是医院工作人员关注的典型问题",
+        "issues": [],
+        "fix_suggestion": "无需修改"
+      },
+      "fixed": false,
+      "variations": [
+        "条码P061T01000007这个包现在到哪一步了？回收后流程走完了没",
+        "用包条码P061T01000007查一下这个包的回收后目前处于什么状态",
+        "P061T01000007这个包回收以后现在在哪个环节？清洗了没有？灭菌了没有？",
+        "查询包P061T01000007的完整流程状态，包括当前阶段和工作区域",
+        "条码P061T01000007，追溯一下这个包回收后的全流程走到哪了"
+      ]
+    },
+    {
+      "id": "recycle_Q06",
+      "nl": "统计一下6月份一共回收了多少个物品",
+      "sql": "SELECT COUNT(*) AS TotalRecycledItems\nFROM T_Recycle_Items RI\nINNER JOIN T_Recycle_Items_Content RIC ON RI.ID = RIC.ID\nWHERE RI.IsDelete = 0\n    AND RIC.IsDelete = 0\n    AND RI.CreateTime >= '2025-06-01'\n    AND RI.CreateTime < '2025-07-01';",
+      "query_type": "count",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Recycle_Items",
+        "T_Recycle_Items_Content"
+      ],
+      "joins": [
+        "T_Recycle_Items.ID = T_Recycle_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "RI.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除记录"
+        },
+        {
+          "field": "RIC.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除明细"
+        },
+        {
+          "field": "RI.CreateTime",
+          "op": "BETWEEN",
+          "value": "'2025-06-01' AND '2025-07-01'",
+          "reason": "限定6月份数据"
+        }
+      ],
+      "explanation": "统计6月份回收物品的总数量。通过COUNT(*)聚合计算回收明细表中的记录总数，关联主表确保只统计有效回收单下的物品。",
+      "tags": [
+        "数量统计",
+        "时间筛选",
+        "月度汇总",
+        "聚合函数"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，6月份共计回收67232个物品",
+      "domain": "recycle_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "T_Recycle_Items: ID, CreateTime, IsDelete 均存在。T_Recycle_Items_Content: ID, IsDelete 均存在",
+        "join_check": "RI.ID = RIC.ID 正确",
+        "defaults_check": "已添加 RI.IsDelete=0, RIC.IsDelete=0",
+        "business_logic": "逻辑正确。COUNT(*)统计JOIN后的行数，每个Content记录对应一个回收物品。CreateTime过滤6月份",
+        "nl_quality": "自然简洁，真实统计场景问法",
+        "issues": [],
+        "fix_suggestion": "无需修改"
+      },
+      "fixed": false,
+      "variations": [
+        "6月份一共回收了多少东西？统计一下总数",
+        "算一下6月份的回收总量，多少个物品",
+        "6月总共回收了多少个包？给我总数",
+        "统计2025年6月的回收物品总件数",
+        "查一下六月份的回收数量，总共回收了多少物品"
+      ]
+    },
+    {
+      "id": "recycle_Q07",
+      "nl": "统计一下5月份各科室的回收物品数量，按从高到低排列",
+      "sql": "SELECT\n    RIC.DepartmentID,\n    RIC.DepartmentName,\n    COUNT(*) AS RecycleCount\nFROM T_Recycle_Items RI\nINNER JOIN T_Recycle_Items_Content RIC ON RI.ID = RIC.ID\nWHERE RI.IsDelete = 0\n    AND RIC.IsDelete = 0\n    AND RI.CreateTime >= '2025-05-01'\n    AND RI.CreateTime < '2025-06-01'\nGROUP BY RIC.DepartmentID, RIC.DepartmentName\nORDER BY RecycleCount DESC;",
+      "query_type": "count",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Recycle_Items",
+        "T_Recycle_Items_Content"
+      ],
+      "joins": [
+        "T_Recycle_Items.ID = T_Recycle_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "RI.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除记录"
+        },
+        {
+          "field": "RIC.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除明细"
+        },
+        {
+          "field": "RI.CreateTime",
+          "op": "BETWEEN",
+          "value": "'2025-05-01' AND '2025-06-01'",
+          "reason": "限定5月份数据"
+        }
+      ],
+      "explanation": "按科室分组统计5月份的回收物品数量，展示各科室的DepartmentID、DepartmentName和回收总数，按数量从高到低排序，方便了解各科室的回收量分布。",
+      "tags": [
+        "科室统计",
+        "分组聚合",
+        "数量排名",
+        "月度汇总"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，返回67个科室的回收统计数据",
+      "domain": "recycle_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "T_Recycle_Items_Content: DepartmentID, DepartmentName, IsDelete 均存在。T_Recycle_Items: ID, CreateTime, IsDelete 均存在",
+        "join_check": "RI.ID = RIC.ID 正确",
+        "defaults_check": "已添加 RI.IsDelete=0, RIC.IsDelete=0",
+        "business_logic": "逻辑正确。GROUP BY DepartmentID, DepartmentName 按科室分组，ORDER BY RecycleCount DESC 按回收量降序排列",
+        "nl_quality": "口语自然，'各科室的回收物品数量'是典型统计需求",
+        "issues": [],
+        "fix_suggestion": "无需修改"
+      },
+      "fixed": false,
+      "variations": [
+        "5月份每个科室回收了多少物品？按数量从多到少排",
+        "统计五月份各科室回收量排名，从高到低显示",
+        "5月份各科室回收物品数量排行，要看出哪个科室回收最多",
+        "把5月份各科室的回收数量统计出来，降序排列",
+        "查一下5月各科室回收物品数量，按高低排序展示科室ID、名称和数量"
+      ]
+    },
+    {
+      "id": "recycle_Q08",
+      "nl": "统计一下今年第二季度（4~6月）每个回收员的回收单据数量排名",
+      "sql": "SELECT\n    RI.TakeBackUserName,\n    COUNT(DISTINCT RI.ID) AS DocumentCount,\n    COUNT(RIC.ID) AS ItemCount\nFROM T_Recycle_Items RI\nLEFT JOIN T_Recycle_Items_Content RIC ON RI.ID = RIC.ID AND RIC.IsDelete = 0\nWHERE RI.IsDelete = 0\n    AND RI.TakeBackUserName IS NOT NULL\n    AND RI.TakeBackUserName != ''\n    AND RI.CreateTime >= '2025-04-01'\n    AND RI.CreateTime < '2025-07-01'\nGROUP BY RI.TakeBackUserName\nORDER BY DocumentCount DESC;",
+      "query_type": "aggregation",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Recycle_Items",
+        "T_Recycle_Items_Content"
+      ],
+      "joins": [
+        "T_Recycle_Items.ID = T_Recycle_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "RI.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除记录"
+        },
+        {
+          "field": "RIC.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除明细"
+        },
+        {
+          "field": "RI.TakeBackUserName",
+          "op": "IS NOT NULL AND !=",
+          "value": "''",
+          "reason": "过滤掉回收人为空的记录"
+        },
+        {
+          "field": "RI.CreateTime",
+          "op": "BETWEEN",
+          "value": "'2025-04-01' AND '2025-07-01'",
+          "reason": "限定第二季度数据"
+        }
+      ],
+      "explanation": "统计2025年第二季度（4~6月）各回收员的工作量排名。使用COUNT(DISTINCT RI.ID)计算每个回收员处理的回收单据数量，COUNT(RIC.ID)计算回收物品总件数，两个指标综合反映工作量。左连接确保即使某些回收单没有明细也能计入单据数。",
+      "tags": [
+        "工作量统计",
+        "回收员排名",
+        "季度汇总",
+        "聚合函数",
+        "DISTINCT计数"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，返回39名回收员的工作量统计数据",
+      "domain": "recycle_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "T_Recycle_Items: ID, TakeBackUserName, CreateTime, IsDelete 均存在。T_Recycle_Items_Content: ID, IsDelete 均存在",
+        "join_check": "LEFT JOIN RI.ID = RIC.ID 正确，RIC.IsDelete=0 放在ON子句中确保LEFT JOIN不会因为明细被删而丢失主表记录",
+        "defaults_check": "已添加 RI.IsDelete=0。RIC.IsDelete=0 放在JOIN ON条件中，设计巧妙：即使某单据的所有明细都被删除，单据仍会计入COUNT(DISTINCT RI.ID)",
+        "business_logic": "逻辑优秀。LEFT JOIN确保单据数统计不受明细删除影响；COUNT(DISTINCT RI.ID)精确统计单据数；COUNT(RIC.ID)统计物品数；空回收人过滤合理。CreateTime range覆盖Q2",
+        "nl_quality": "口语自然，'回收员'是CSSD日常用语，问法精准",
+        "issues": [],
+        "fix_suggestion": "无需修改"
+      },
+      "fixed": false,
+      "variations": [
+        "第二季度（4到6月）每个回收员收了多少单？按单数排名",
+        "查一下今年Q2每个回收人员的工作量，按回收单数量排名",
+        "4~6月哪个回收员收的单最多？统计一下单据数和物品总数",
+        "统计二季度各回收员的回收单量排名，看看谁干得多",
+        "2025年第二季度回收员工作量统计：回收单据数和物品件数，按单数降序"
+      ]
+    },
+    {
+      "id": "recycle_Q09",
+      "nl": "查一下2025年回收的感染包有哪些，是哪个科室的",
+      "sql": "SELECT\n    RI.ID AS RecycleID,\n    RI.ReceiveTime,\n    RI.TakeBackUserName,\n    RIC.PackageBarcode,\n    RIC.PackageName,\n    RIC.DepartmentName,\n    RIC.Number,\n    RIC.IsInfect\nFROM T_Recycle_Items RI\nINNER JOIN T_Recycle_Items_Content RIC ON RI.ID = RIC.ID\nWHERE RI.IsDelete = 0\n    AND RIC.IsDelete = 0\n    AND RIC.IsInfect = 1\n    AND RI.CreateTime >= '2025-01-01'\n    AND RI.CreateTime < '2026-01-01'\nORDER BY RI.ReceiveTime DESC;",
+      "query_type": "status_query",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Recycle_Items",
+        "T_Recycle_Items_Content"
+      ],
+      "joins": [
+        "T_Recycle_Items.ID = T_Recycle_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "RI.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除记录"
+        },
+        {
+          "field": "RIC.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除明细"
+        },
+        {
+          "field": "RIC.IsInfect",
+          "op": "=",
+          "value": "1",
+          "reason": "感染包标记，IsInfect=1表示感染物品"
+        }
+      ],
+      "explanation": "查询2025年全年被标记为感染的回收包（IsInfect=1），展示回收单号、接收时间、回收人、包条码、包名称、所属科室和数量。感染包需要特殊消毒处理流程，是CSSD重点关注对象。限定CreateTime范围为2025年全年以匹配NL中的'今年'。",
+      "tags": [
+        "感染包",
+        "状态查询",
+        "感染控制",
+        "科室筛选"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，2025年共有46条感染包回收记录",
+      "domain": "recycle_records",
+      "review": {
+        "status": "NEEDS_FIX",
+        "field_check": "所有字段均存在，验证通过",
+        "join_check": "RI.ID = RIC.ID 正确",
+        "defaults_check": "已添加 RI.IsDelete=0, RIC.IsDelete=0",
+        "business_logic": "已修复：添加了 RI.CreateTime >= '2025-01-01' AND RI.CreateTime < '2026-01-01' 年份过滤条件，NL中的'今年'已明确为'2025年'。",
+        "nl_quality": "NL口语自然，'感染包'和'哪个科室的'均符合CSSD专业人员用语",
+        "issues": [],
+        "fix_suggestion": "已修复：添加了 AND RI.CreateTime >= '2025-01-01' AND RI.CreateTime < '2026-01-01' 年份过滤条件，NL中的'今年'已改为'2025年'"
+      },
+      "fixed": true,
+      "variations": [
+        "今年有哪些回收的包是感染的？都是哪个科室的",
+        "查一下今年收到的感染包，列出科室名称和包信息",
+        "今年回收的感染包清单，看是哪个科室送来的",
+        "2025年回收的感染包有哪些？显示科室、包条码和名称",
+        "统计今年回收的感染物品，按科室分类展示"
+      ],
+      "fix_applied": "Added year filter: AND RI.CreateTime >= '2025-01-01' AND RI.CreateTime < '2026-01-01'; Changed NL '今年' to '2025年'"
+    },
+    {
+      "id": "recycle_Q10",
+      "nl": "看看6月份有哪些加急回收的包，是谁回收的",
+      "sql": "SELECT\n    RI.ID AS RecycleID,\n    RI.ReceiveTime,\n    RI.TakeBackUserName,\n    RIC.PackageBarcode,\n    RIC.PackageName,\n    RIC.DepartmentName,\n    RIC.IsExpress\nFROM T_Recycle_Items RI\nINNER JOIN T_Recycle_Items_Content RIC ON RI.ID = RIC.ID\nWHERE RI.IsDelete = 0\n    AND RIC.IsDelete = 0\n    AND RIC.IsExpress = 1\n    AND RI.CreateTime >= '2025-06-01'\n    AND RI.CreateTime < '2025-07-01'\nORDER BY RI.ReceiveTime DESC;",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Recycle_Items",
+        "T_Recycle_Items_Content"
+      ],
+      "joins": [
+        "T_Recycle_Items.ID = T_Recycle_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "RI.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除记录"
+        },
+        {
+          "field": "RIC.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除明细"
+        },
+        {
+          "field": "RIC.IsExpress",
+          "op": "=",
+          "value": "1",
+          "reason": "加急包标记，IsExpress=1表示加急物品"
+        },
+        {
+          "field": "RI.CreateTime",
+          "op": "BETWEEN",
+          "value": "'2025-06-01' AND '2025-07-01'",
+          "reason": "限定6月份数据"
+        }
+      ],
+      "explanation": "查询6月份所有被标记为加急回收的包（IsExpress=1），展示回收单号、接收时间、回收人、包条码、包名称和所属科室。加急包需要优先处理，了解加急包的分布有助于合理调配资源。",
+      "tags": [
+        "加急包",
+        "状态查询",
+        "时间筛选",
+        "加急处理"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，6月份存在加急回收记录",
+      "domain": "recycle_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "T_Recycle_Items: ID, ReceiveTime, TakeBackUserName, CreateTime, IsDelete 均存在。T_Recycle_Items_Content: PackageBarcode, PackageName, DepartmentName, IsExpress, IsDelete 均存在",
+        "join_check": "RI.ID = RIC.ID 正确",
+        "defaults_check": "已添加 RI.IsDelete=0, RIC.IsDelete=0",
+        "business_logic": "逻辑正确。IsExpress=1过滤加急包，CreateTime过滤6月，ORDER BY ReceiveTime DESC按接收时间倒序",
+        "nl_quality": "口语自然，'加急回收的包'和'是谁回收的'符合实际工作场景",
+        "issues": [],
+        "fix_suggestion": "无需修改"
+      },
+      "fixed": false,
+      "variations": [
+        "6月份有哪些加急回收的包？是谁去收的",
+        "查6月份的加急回收记录，显示包信息、科室和回收人",
+        "6月份加急回收了哪些物品？列出包条码、名称和回收人",
+        "看看6月份哪些包是加急回收的，带回收人和科室信息",
+        "6月份加急包回收清单：包条码、名称、科室、回收人"
+      ]
+    },
+    {
+      "id": "recycle_Q11",
+      "nl": "查一下9~10月份回收的包中，有哪些在回收时效期已经不足30天了",
+      "sql": "SELECT TOP 20\n    RIC.PackageBarcode,\n    RIC.PackageName,\n    RIC.DepartmentName,\n    TP.ExpiryDate,\n    TP.ValidityDays,\n    RI.ReceiveTime,\n    DATEDIFF(DAY, RI.ReceiveTime, TP.ExpiryDate) AS DaysUntilExpiry\nFROM T_Recycle_Items_Content RIC\nINNER JOIN T_Recycle_Items RI ON RIC.ID = RI.ID AND RI.IsDelete = 0\nINNER JOIN T_CSSD_TracePackage TP ON TP.RecycleDocument = RI.ID AND TP.IsDelete = 0\nWHERE RIC.IsDelete = 0\n    AND TP.ExpiryDate IS NOT NULL\n    AND RI.ReceiveTime >= '2025-09-01'\n    AND RI.ReceiveTime < '2025-11-01'\n    AND DATEDIFF(DAY, RI.ReceiveTime, TP.ExpiryDate) BETWEEN 0 AND 30\nORDER BY TP.ExpiryDate;",
+      "query_type": "expiry_check",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Recycle_Items_Content",
+        "T_Recycle_Items",
+        "T_CSSD_TracePackage"
+      ],
+      "joins": [
+        "T_Recycle_Items_Content.ID = T_Recycle_Items.ID",
+        "T_CSSD_TracePackage.RecycleDocument = T_Recycle_Items.ID"
+      ],
+      "conditions": [
+        {
+          "field": "RIC.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除明细"
+        },
+        {
+          "field": "RI.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除主表记录"
+        },
+        {
+          "field": "TP.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除追溯记录"
+        },
+        {
+          "field": "TP.ExpiryDate",
+          "op": "IS NOT NULL",
+          "value": "",
+          "reason": "仅检查有效期的包"
+        },
+        {
+          "field": "RI.ReceiveTime",
+          "op": "BETWEEN",
+          "value": "'2025-09-01' AND '2025-11-01'",
+          "reason": "限定9~10月份回收的记录"
+        },
+        {
+          "field": "DATEDIFF(DAY, RI.ReceiveTime, TP.ExpiryDate)",
+          "op": "BETWEEN",
+          "value": "0 AND 30",
+          "reason": "效期距离回收时间不足30天"
+        }
+      ],
+      "explanation": "跨表查询9~10月份回收的包中效期不足30天的物品。通过关联回收明细表、回收主表和追溯表，使用DATEDIFF函数计算回收时间到效期之间的天数，筛选出剩余效期在0到30天之间的包。这些包回收后需要尽快处理，否则将过期失效。",
+      "tags": [
+        "效期检查",
+        "过期预警",
+        "日期函数",
+        "跨表关联",
+        "TOP限制"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，返回20条效期不足30天的记录",
+      "domain": "recycle_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "T_Recycle_Items_Content: PackageBarcode, PackageName, DepartmentName, IsDelete 均存在。T_Recycle_Items: ID, ReceiveTime, IsDelete 均存在。T_CSSD_TracePackage: ExpiryDate, ValidityDays, RecycleDocument, IsDelete 均存在。DATEDIFF是SQL Server内置函数，用法正确",
+        "join_check": "RIC.ID=RI.ID 正确。TP.RecycleDocument=RI.ID 正确（追溯表的RecycleDocument引用回收单ID）",
+        "defaults_check": "已添加 RI.IsDelete=0, RIC.IsDelete=0, TP.IsDelete=0",
+        "business_logic": "逻辑正确。查询9~10月（ReceiveTime）回收的包中，距到期日不足30天的。DATEDIFF(DAY, ReceiveTime, ExpiryDate)计算回收时距效期的天数，BETWEEN 0 AND 30确保在30天内。TOP 20 + ORDER BY ExpiryDate显示最紧急的前20条",
+        "nl_quality": "NL明确表达'9~10月份'和'不足30天'，口语自然。'回收时效期'可能应为'有效期限'或'效期'，但意思明确",
+        "issues": [
+          "TP.ExpiryDate是包的灭菌有效期而非回收时效期，NL中'回收时效期'表述不够精确，更准确应为'有效期'或'灭菌效期'"
+        ],
+        "fix_suggestion": "SQL本身逻辑正确。建议将NL中的'回收时效期'调整为'有效期（灭菌效期）'以更准确反映ExpiryDate字段含义"
+      },
+      "fixed": false,
+      "variations": [
+        "9月和10月回收的包里面，哪些包距离过期不到30天了？",
+        "查9~10月回收的包，有效期不足一个月的有哪些",
+        "9~10月份收的包中效期快到的（30天内过期）有哪些？",
+        "9月和10月回收的物品，哪些在回收时有效期已经不足30天了",
+        "9~10月回收的包，列出效期不足30天的，按到期日排序"
+      ]
+    },
+    {
+      "id": "recycle_Q12",
+      "nl": "搜索2025年的回收记录中包名称包含'腹腔镜'的有哪些",
+      "sql": "SELECT\n    RI.ID AS RecycleID,\n    RI.ReceiveTime,\n    RI.TakeBackUserName,\n    RIC.PackageBarcode,\n    RIC.PackageName,\n    RIC.DepartmentName,\n    RIC.Number\nFROM T_Recycle_Items RI\nINNER JOIN T_Recycle_Items_Content RIC ON RI.ID = RIC.ID\nWHERE RI.IsDelete = 0\n    AND RIC.IsDelete = 0\n    AND RIC.PackageName LIKE N'%腹腔镜%'\n    AND RI.CreateTime >= '2025-01-01'\n    AND RI.CreateTime < '2026-01-01'\nORDER BY RI.ReceiveTime DESC;",
+      "query_type": "search",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Recycle_Items",
+        "T_Recycle_Items_Content"
+      ],
+      "joins": [
+        "T_Recycle_Items.ID = T_Recycle_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "RI.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除记录"
+        },
+        {
+          "field": "RIC.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除明细"
+        },
+        {
+          "field": "RIC.PackageName",
+          "op": "LIKE",
+          "value": "N'%腹腔镜%'",
+          "reason": "模糊搜索包名称包含'腹腔镜'的记录"
+        },
+        {
+          "field": "RI.CreateTime",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' AND '2026-01-01'",
+          "reason": "限定2025年全年数据范围"
+        }
+      ],
+      "explanation": "模糊搜索2025年全年回收记录中包名称包含'腹腔镜'的物品。使用LIKE N'%腹腔镜%'进行Unicode模糊匹配，展示回收单号、接收时间、回收人、包条码、包名称、科室和数量。腹腔镜类器械是手术室高价值精密器械，回收后需要特别关注。时间范围覆盖全年（2025-01-01至2026-01-01）。",
+      "tags": [
+        "模糊搜索",
+        "包名称",
+        "腹腔镜",
+        "中文搜索",
+        "全年数据"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，返回100条匹配记录（TOP 100默认限制）",
+      "domain": "recycle_records",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "所有字段均存在，验证通过",
+        "join_check": "RI.ID = RIC.ID 正确",
+        "defaults_check": "已添加 RI.IsDelete=0, RIC.IsDelete=0",
+        "business_logic": "逻辑正确。LIKE N'%腹腔镜%'使用N前缀对NVARCHAR列进行Unicode匹配，符合SQL Server要求。日期范围已修正为覆盖全年：CreateTime < '2026-01-01'。",
+        "nl_quality": "口语自然。'腹腔镜'是CSSD常见器械名称，'包名称包含'表述准确",
+        "issues": [],
+        "fix_suggestion": "已修复：将 CreateTime < '2025-11-01' 改为 CreateTime < '2026-01-01' 以完整覆盖2025全年，NL中的'今年'已改为'2025年'"
+      },
+      "fixed": true,
+      "variations": [
+        "查一下今年回收记录里名称带'腹腔镜'的包",
+        "搜索今年的回收物品，包名称中含有'腹腔镜'的全部列出来",
+        "今年回收的包中哪些名字里有'腹腔镜'？要包条码和科室",
+        "检索今年回收的物品，筛选包名包含腹腔镜的记录",
+        "查询2025年所有回收记录中，包名称含'腹腔镜'的物品清单"
+      ],
+      "fix_applied": "Fixed date range: CreateTime < '2025-11-01' -> CreateTime < '2026-01-01'; Changed NL '今年的' to '2025年的'"
+    },
+    {
+      "id": "recycle_Q13",
+      "nl": "追踪一下6月份回收的包在消毒供应中心都处于什么流程状态",
+      "sql": "SELECT\n    tp.WorkPhase,\n    wp.PhaseName,\n    wp.WorkArea,\n    COUNT(*) AS PackageCount\nFROM T_CSSD_TracePackage tp\nLEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue\nWHERE tp.IsDelete = 0\n    AND tp.RecycleDocument IS NOT NULL\n    AND tp.CreateTime >= '2025-06-01'\n    AND tp.CreateTime < '2025-07-01'\nGROUP BY tp.WorkPhase, wp.PhaseName, wp.WorkArea\nORDER BY tp.WorkPhase;",
+      "query_type": "cross_domain",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.WorkPhase = T_Base_WorkPhase.PhaseValue"
+      ],
+      "conditions": [
+        {
+          "field": "tp.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务默认条件，过滤已删除追溯记录"
+        },
+        {
+          "field": "tp.RecycleDocument",
+          "op": "IS NOT NULL",
+          "value": "",
+          "reason": "仅统计有回收单据关联的追溯记录"
+        },
+        {
+          "field": "tp.CreateTime",
+          "op": "BETWEEN",
+          "value": "'2025-06-01' AND '2025-07-01'",
+          "reason": "限定6月份创建的追溯记录"
+        }
+      ],
+      "explanation": "跨业务域查询6月份回收的包在消毒供应中心各流程环节的分布情况。通过TracePackage表关联WorkPhase字典表，将WorkPhase编码映射为可读的阶段名称和工作区域名称，按流程阶段分组统计包数量，展示回收包从回收到使用完毕的全流程状态分布。",
+      "tags": [
+        "跨域查询",
+        "流程统计",
+        "工作阶段",
+        "状态分布",
+        "分组聚合"
+      ],
+      "validated": true,
+      "validation_note": "通过数据验证，返回15个流程阶段的统计数据",
+      "domain": "recycle_records",
+      "review": {
+        "status": "PASS",
+        "field_check": "T_CSSD_TracePackage: WorkPhase, RecycleDocument, CreateTime, IsDelete 均存在。T_Base_WorkPhase: PhaseName, WorkArea, PhaseValue 均存在",
+        "join_check": "tp.WorkPhase = wp.PhaseValue 正确（WorkPhase为int，匹配PhaseValue的int类型）",
+        "defaults_check": "已添加 tp.IsDelete=0",
+        "business_logic": "逻辑正确。tp.CreateTime是追溯记录创建时间，在T_CSSD_TracePackage中每条追溯记录在回收时创建（非每次阶段更新都新创建），因此tp.CreateTime可近似代表回收时间。LEFT JOIN确保即使WorkPhase无对应字典也能统计。RecycleDocument IS NOT NULL确保只统计有回收关联的包。GROUP BY按流程阶段统计分布",
+        "nl_quality": "口语自然，'追踪一下...处于什么流程状态'是CSSD人员关注多包流转状态的典型问法",
+        "issues": [
+          "tp.CreateTime作为回收时间的近似值：理论上追溯记录创建时间不完全等于回收时间，但在该系统中追溯记录在回收时创建，后续阶段更新仅修改WorkPhase字段而不重新创建记录，因此可作为合理近似"
+        ],
+        "fix_suggestion": "如需更精确的回收时间过滤，可增加对T_Recycle_Items表的JOIN并使用RI.CreateTime过滤，但当前方案在已知系统行为下是合理的"
+      },
+      "fixed": false,
+      "variations": [
+        "6月份回收的包现在都走到哪个环节了？统计一下各阶段数量",
+        "6月回收的包在CSSD的流程分布情况：各阶段分别有多少个包",
+        "查一下6月份回收的那些包目前都在什么流程状态，按阶段统计",
+        "6月份回收的包现在清洗/配装/灭菌各环节各有多少？",
+        "追踪6月回收包的全流程状态分布，按工作阶段分组统计数量"
+      ]
+    }
+  ],
+  "total_reviewed": 13,
+  "review_notes_summary": "对recycle_records域13条查询进行了完整审核。审核结果：10条PASS，1条MINOR_ISSUE，1条NEEDS_FIX，1条MINOR_ISSUE。主要发现：(1) Q09缺少\"今年\"的年份过滤条件，SQL未限制时间范围，返回数据包含所有年份的感染包记录；(2) Q12日期范围仅覆盖1~10月，未覆盖全年；(3) 各查询的字段存在性、JOIN路径、业务默认值均正确。已为每条查询生成3~5个变体问法。\n\n修复记录：Q09已添加年份过滤条件（RI.CreateTime >= '2025-01-01' AND < '2026-01-01'），NL中\"今年\"改为\"2025年\"；Q12已修正日期范围为全年（CreateTime < '2026-01-01'），NL中\"今年\"改为\"2025年\"。"
+}

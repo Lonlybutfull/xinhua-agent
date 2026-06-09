@@ -1,0 +1,591 @@
+#!/usr/bin/env python3
+"""
+testbench-gen — NL2SQL Testbench Generator
+
+自包含的 NL2SQL 测试集验证、基准构建、评测与自优化工具。
+
+Usage:
+  testbench-gen validate <queries-dir>
+  testbench-gen evaluate <benchmark>
+  testbench-gen build-benchmark <queries-dir>
+  testbench-gen optimize <benchmark> --target 90.0
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+import random
+from pathlib import Path
+from collections import defaultdict
+
+# ── Paths ──────────────────────────────────────────────────────────────
+
+TOOL_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = TOOL_DIR / "data"
+SCHEMA_PATH = DATA_DIR / "schema.json"
+QUERIES_DIR = DATA_DIR / "queries"
+REFERENCES_DIR = TOOL_DIR / "references"
+
+# ── Database Connection ────────────────────────────────────────────────
+
+def get_db_config() -> dict:
+    """Load DB config from env vars or config file."""
+    config = {
+        "host": os.environ.get("NL2SQL_DB_HOST", "192.168.131.11"),
+        "port": int(os.environ.get("NL2SQL_DB_PORT", "1433")),
+        "database": os.environ.get("NL2SQL_DB_NAME", "cssd80-lhl"),
+        "user": os.environ.get("NL2SQL_DB_USER", "sa"),
+        "password": os.environ.get("NL2SQL_DB_PASSWORD", "ZHAOhang1234"),
+        "timeout": int(os.environ.get("NL2SQL_DB_TIMEOUT", "30")),
+    }
+    config_file = os.environ.get("NL2SQL_CONFIG")
+    if config_file and os.path.exists(config_file):
+        with open(config_file, encoding='utf-8') as f:
+            file_cfg = json.load(f)
+            config.update(file_cfg.get("database", file_cfg))
+    return config
+
+
+def get_connection(db_config: dict = None):
+    """Create pymssql connection."""
+    import pymssql
+    cfg = db_config or get_db_config()
+    return pymssql.connect(
+        host=cfg["host"],
+        port=cfg["port"],
+        database=cfg["database"],
+        user=cfg["user"],
+        password=cfg["password"],
+        timeout=cfg.get("timeout", 30),
+    )
+
+
+def load_schema() -> dict:
+    if not SCHEMA_PATH.exists():
+        print(f"❌ schema.json not found at {SCHEMA_PATH}", file=sys.stderr)
+        sys.exit(1)
+    with open(SCHEMA_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+# ══════════════════════════════════════════════════════════════════════
+# SUBCOMMAND: validate
+# ══════════════════════════════════════════════════════════════════════
+
+# SQL Server syntax check
+MYSQL_PATTERNS = [
+    (r"\bDATE_FORMAT\s*\(", "DATE_FORMAT is MySQL, use SQL Server CONVERT or FORMAT"),
+    (r"\bGROUP_CONCAT\s*\(", "GROUP_CONCAT is MySQL, use SQL Server STRING_AGG"),
+    (r"\bLIMIT\s+\d+", "LIMIT is MySQL/SQLite, use SQL Server TOP"),
+    (r"\bREGEXP\b", "REGEXP use SQL Server LIKE or CHARINDEX"),
+    (r"\bILIKE\b", "ILIKE use SQL Server LIKE"),
+]
+
+BUSINESS_DEFAULTS = [
+    {"field": "IsDelete", "value": "0", "reason": "未删除"},
+    {"field": "Flag", "value": "0", "reason": "有效标识"},
+    {"field": "HospitalID", "value": "'HS0001'", "reason": "默认医院"},
+    {"field": "DeleteFlag", "value": "0", "reason": "未删除(loaner表)"},
+]
+
+
+def check_mysql_syntax(sql: str) -> list:
+    issues = []
+    for pattern, msg in MYSQL_PATTERNS:
+        if re.search(pattern, sql, re.IGNORECASE):
+            issues.append(msg)
+    return issues
+
+
+def check_business_defaults(sql: str) -> list:
+    issues = []
+    sql_upper = sql.upper()
+    for default in BUSINESS_DEFAULTS:
+        field = default["field"].upper()
+        pattern = f"{field}\\s*=\\s*{default['value']}".upper()
+        if isinstance(default['value'], str) and default['value'].startswith("'"):
+            pattern = f"{field}\\s*=\\s*{default['value']}".upper()
+        if not re.search(pattern, sql_upper):
+            issues.append(f"Possible missing: {default['field']} = {default['value']} ({default['reason']})")
+    return issues
+
+
+def cmd_validate(args):
+    """Validate SQL queries in a directory or file."""
+    path = Path(args.path)
+    queries = []
+
+    if path.is_dir():
+        for fname in sorted(path.glob("*.json")):
+            with open(fname, encoding='utf-8') as f:
+                data = json.load(f)
+            for q in data.get("queries", []):
+                q["_source"] = fname.name
+                queries.append(q)
+    else:
+        with open(path, encoding='utf-8') as f:
+            data = json.load(f)
+        for q in data.get("queries", data if isinstance(data, list) else []):
+            q["_source"] = path.name
+            queries.append(q)
+
+    print(f"📊 Validating {len(queries)} queries...\n")
+
+    schema = load_schema() if SCHEMA_PATH.exists() else {}
+    table_meta = schema.get("table_metadata", {})
+
+    results = []
+    pass_count = 0
+    fail_count = 0
+
+    for i, q in enumerate(queries):
+        sql = q.get("sql", "")
+        qid = q.get("id", f"Q{i:03d}")
+        errors = []
+        warnings = []
+
+        # Static checks
+        errors.extend(check_mysql_syntax(sql))
+        warnings.extend(check_business_defaults(sql))
+
+        # Field existence check — only check explicit RealTable.Column references
+        # (skips table aliases like tp, RI which can't be resolved)
+        for m in re.finditer(r"([A-Z][A-Z_0-9]+)\.(\w+)", sql):
+            tname = m.group(1)
+            colname = m.group(2)
+            if tname in table_meta and not colname.startswith("'"):
+                valid_cols = {c["name"].upper() for c in table_meta[tname].get("columns", [])}
+                if colname.upper() not in valid_cols:
+                    errors.append(f"Field '{tname}.{colname}' may not exist")
+
+        # Execution check
+        db_config = get_db_config()
+        exec_error = None
+        row_count = 0
+        try:
+            conn = get_connection(db_config)
+            cursor = conn.cursor(as_dict=True)
+            cursor.execute(sql)
+            rows = cursor.fetchmany(10)
+            row_count = len(rows)
+            cursor.close()
+            conn.close()
+        except Exception as e:
+            exec_error = str(e)[:200]
+
+        if exec_error:
+            errors.append(f"SQL Error: {exec_error}")
+
+        status = "PASS" if not errors else ("WARN" if not exec_error else "FAIL")
+        if status == "PASS":
+            pass_count += 1
+        elif status == "FAIL":
+            fail_count += 1
+
+        icon = "✅" if status == "PASS" else ("⚠️" if status == "WARN" else "❌")
+        print(f"  {icon} {qid}: {status} | rows={row_count}" + (f" | err={len(errors)}" if errors else ""))
+
+        results.append({"id": qid, "status": status, "errors": errors, "warnings": warnings, "rows": row_count})
+
+    total = len(queries)
+    print(f"\n{'='*40}")
+    print(f"PASS: {pass_count}/{total} ({pass_count/total*100:.1f}%)")
+    print(f"FAIL: {fail_count}/{total} ({fail_count/total*100:.1f}%)")
+    print(f"Total errors: {sum(len(r['errors']) for r in results)}")
+
+    if args.output:
+        with open(args.output, "w", encoding='utf-8') as f:
+            json.dump({"total": total, "pass": pass_count, "fail": fail_count, "results": results}, f, indent=2)
+        print(f"Report saved to {args.output}")
+
+
+# ══════════════════════════════════════════════════════════════════════
+# SUBCOMMAND: build-benchmark
+# ══════════════════════════════════════════════════════════════════════
+
+def cmd_build_benchmark(args):
+    """Split queries into benchmark(70%) and few-shot(30%)."""
+    queries_dir = Path(args.queries_dir)
+    output_dir = Path(args.output_dir) if args.output_dir else queries_dir.parent
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    random.seed(42)
+
+    all_queries = []
+    for fname in sorted(queries_dir.glob("*.json")):
+        domain = fname.stem
+        with open(fname, encoding='utf-8') as f:
+            data = json.load(f)
+        for q in data.get("queries", []):
+            q["_domain"] = domain
+            all_queries.append(q)
+
+    random.shuffle(all_queries)
+
+    few_shot = []
+    remaining = []
+    domain_covered = set()
+    type_covered = set()
+
+    for q in all_queries:
+        d = q["_domain"]
+        t = q.get("query_type", "")
+        wants = d not in domain_covered or t not in type_covered
+        if wants and len(few_shot) < int(len(all_queries) * 0.3):
+            few_shot.append(q)
+            domain_covered.add(d)
+            type_covered.add(t)
+        else:
+            remaining.append(q)
+
+    # Ensure all domains represented
+    domains_in = set(q["_domain"] for q in few_shot)
+    for d in sorted(set(q["_domain"] for q in all_queries)):
+        if d not in domains_in:
+            for q in remaining:
+                if q["_domain"] == d:
+                    few_shot.append(q)
+                    remaining.remove(q)
+                    break
+
+    def clean(qs):
+        return [{k: v for k, v in q.items() if not k.startswith("_")} for q in qs]
+
+    bench = {
+        "description": "NL2SQL Eval Benchmark",
+        "total": len(remaining),
+        "queries": clean(remaining),
+    }
+    with open(output_dir / "benchmark_eval.json", "w", encoding="utf-8") as f:
+        json.dump(bench, f, ensure_ascii=False, indent=2)
+
+    fs_pool = {
+        "description": "Few-shot Example Pool",
+        "total": len(few_shot),
+        "coverage": {
+            "domains": sorted(set(q["_domain"] for q in few_shot)),
+            "query_types": sorted(set(q.get("query_type", "") for q in few_shot)),
+        },
+        "queries": clean(few_shot),
+    }
+    with open(output_dir / "few_shot_pool.json", "w", encoding="utf-8") as f:
+        json.dump(fs_pool, f, ensure_ascii=False, indent=2)
+
+    print(f"✅ Benchmark: {len(remaining)} queries | Few-shot: {len(few_shot)} queries")
+    print(f"  Output: {output_dir}/benchmark_eval.json, {output_dir}/few_shot_pool.json")
+
+
+# ══════════════════════════════════════════════════════════════════════
+# SUBCOMMAND: evaluate
+# ══════════════════════════════════════════════════════════════════════
+
+_AGG_FUNCS = re.compile(r"(COUNT|SUM|AVG|MAX|MIN|ROW_NUMBER|RANK|DENSE_RANK)\s*\(", re.IGNORECASE)
+_JOIN_PATTERN = re.compile(r"(INNER|LEFT|RIGHT|FULL|OUTER|CROSS)?\s*JOIN\s+(\S+)", re.IGNORECASE)
+_ORDER_BY = re.compile(r"ORDER\s+BY", re.IGNORECASE)
+_GROUP_BY = re.compile(r"GROUP\s+BY", re.IGNORECASE)
+
+
+def _extract_all_tables(sql: str) -> set:
+    tables = set()
+    for m in _JOIN_PATTERN.finditer(sql):
+        tables.add(m.group(2))
+    for m in re.finditer(r"FROM\s+(\w+)", sql, re.IGNORECASE):
+        tables.add(m.group(1))
+    for m in re.finditer(r"FROM\s+\(?\s*SELECT.*?FROM\s+(\w+)", sql, re.IGNORECASE | re.DOTALL):
+        tables.add(m.group(1))
+    return tables
+
+
+def _has_subquery(sql: str) -> bool:
+    return bool(re.search(r"\(\s*SELECT\s+", sql, re.IGNORECASE))
+
+
+def _normalize_field(field: str) -> str:
+    return field.split(".")[-1].split("(")[0].strip().upper()
+
+
+def score_structured(sql: str, expected: dict) -> dict:
+    """Score SQL on 6 dimensions."""
+    scores = {}
+    sql_upper = sql.upper()
+    scores["语法合规"] = 100
+
+    # 选表正确性 (20%)
+    expected_tables = set(expected.get("tables_used", []))
+    found_tables = _extract_all_tables(sql)
+    if not expected_tables and not found_tables:
+        scores["选表正确性"] = 100
+    elif expected_tables == found_tables:
+        scores["选表正确性"] = 100
+    elif expected_tables.issuperset(found_tables):
+        missing = expected_tables - found_tables
+        scores["选表正确性"] = max(0, 100 - len(missing) * 25)
+    else:
+        extra = found_tables - expected_tables
+        missing = expected_tables - found_tables
+        extra_penalty = max(0, len(extra) - 1) * 15
+        scores["选表正确性"] = max(0, 100 - len(missing) * 25 - extra_penalty)
+
+    # JOIN正确性 (20%)
+    expected_joins = expected.get("joins", [])
+    join_count = len(re.findall(_JOIN_PATTERN, sql))
+    has_sub = _has_subquery(sql)
+    if not expected_joins:
+        scores["JOIN正确性"] = 100 if join_count == 0 else 80
+    elif has_sub or join_count >= len(expected_joins):
+        scores["JOIN正确性"] = 90 if has_sub and join_count == 0 else 100
+    else:
+        scores["JOIN正确性"] = max(60, join_count / max(len(expected_joins), 1) * 100) if join_count > 0 else 60
+
+    # 条件完整性 (25%)
+    conds = expected.get("conditions", [])
+    if not conds:
+        scores["条件完整性"] = 100
+    else:
+        found = 0
+        for c in conds:
+            field = _normalize_field(c.get("field", ""))
+            if not field:
+                found += 0.5
+                continue
+            if "(" in c.get("field", "") and ")" in c.get("field", ""):
+                found += 0.8
+                continue
+            if re.search(rf"\b{re.escape(field)}\b", sql_upper):
+                found += 0.8 + (0.2 if field in (sql_upper.split("WHERE")[-1] if "WHERE" in sql_upper else "") else 0)
+            else:
+                found += 0
+        scores["条件完整性"] = min(100, (found / max(len(conds), 1)) * 100)
+
+    # 聚合/排序 (15%)
+    has_group = bool(_GROUP_BY.search(sql))
+    has_order = bool(_ORDER_BY.search(sql))
+    has_agg = bool(_AGG_FUNCS.search(sql))
+    score = 100
+    if expected.get("query_type") in ("aggregation", "count") and not has_agg and not has_group:
+        score -= 60
+    if "排序" in str(expected.get("tags", "")) and not has_order:
+        score -= 30
+    if expected.get("query_type") not in ("aggregation", "count") and has_agg:
+        score -= 20
+    scores["聚合/排序正确性"] = max(0, score)
+
+    # 字段选取 (10%)
+    select_part = sql.split("FROM")[0] if "FROM" in sql.upper() else ""
+    select_fields = [f.strip() for f in select_part.replace("SELECT", "", 1).split(",")]
+    scores["字段选取"] = 100 if len(select_fields) <= 10 else (50 if len(select_fields) > 20 else 80)
+
+    total = sum(scores[k] * w for k, w in zip(
+        ["语法合规", "选表正确性", "JOIN正确性", "条件完整性", "聚合/排序正确性", "字段选取"],
+        [0.10, 0.20, 0.20, 0.25, 0.15, 0.10],
+    ))
+    return {"total": round(total, 1), "dimensions": scores, "judgment": "PASS" if total >= 80 else ("PARTIAL" if total >= 60 else "FAIL")}
+
+
+def cmd_evaluate(args):
+    """Run 3-granularity evaluation."""
+    db_config = get_db_config()
+
+    with open(args.benchmark, encoding='utf-8') as f:
+        benchmark = json.load(f)
+
+    conn = get_connection(db_config)
+    results = []
+    pass_count = partial_count = fail_count = 0
+
+    queries = benchmark.get("queries", [])
+    print(f"Evaluating {len(queries)} queries...\n")
+
+    for i, q in enumerate(queries):
+        sql = q.get("sql", "")
+        qid = q.get("id", f"Q{i:03d}")
+
+        # Execution
+        try:
+            cursor = conn.cursor(as_dict=True)
+            cursor.execute(sql)
+            rows = cursor.fetchmany(1000)
+            cursor.close()
+            ea_status = "PASS"
+            ea_detail = f"{len(rows)} rows"
+        except Exception as e:
+            ea_status = "FAIL"
+            ea_detail = str(e)[:200]
+
+        # Structured score
+        ss = score_structured(sql, q)
+
+        if ea_status == "PASS" and ss["judgment"] == "PASS":
+            overall = "PASS"
+            pass_count += 1
+        elif ea_status == "FAIL":
+            overall = "FAIL"
+            fail_count += 1
+        else:
+            overall = "PARTIAL"
+            partial_count += 1
+
+        results.append({
+            "id": qid, "domain": q.get("domain", "unknown"),
+            "execution": {"status": ea_status, "detail": ea_detail},
+            "structured": ss, "overall": overall,
+        })
+
+    conn.close()
+
+    total = len(queries)
+    print(f"\n{'='*40}")
+    print(f"PASS: {pass_count}/{total} ({pass_count/total*100:.1f}%)")
+    print(f"PARTIAL: {partial_count}/{total} ({partial_count/total*100:.1f}%)")
+    print(f"FAIL: {fail_count}/{total} ({fail_count/total*100:.1f}%)")
+    print(f"Rate: {pass_count/total*100:.1f}%")
+
+    # By domain
+    by_domain = defaultdict(lambda: {"total": 0, "pass": 0, "partial": 0, "fail": 0})
+    for r in results:
+        d = r["domain"]
+        by_domain[d]["total"] += 1
+        by_domain[d][r["overall"].lower()] += 1
+
+    print(f"\n{'='*40}")
+    print("By Domain:")
+    for dom, s in sorted(by_domain.items()):
+        pr = s["pass"] / s["total"] * 100
+        print(f"  {dom:<30} {s['total']:>2} | PASS: {s['pass']:>2} ({pr:5.1f}%)")
+
+    if args.output:
+        report = {
+            "summary": {
+                "total": total, "pass": pass_count, "partial": partial_count, "fail": fail_count,
+                "pass_rate": f"{pass_count/total*100:.1f}%",
+                "by_domain": dict(by_domain),
+            },
+            "results": results,
+        }
+        with open(args.output, "w", encoding='utf-8') as f:
+            json.dump(report, f, ensure_ascii=False, indent=2, default=str)
+        print(f"\nReport saved to {args.output}")
+
+
+# ══════════════════════════════════════════════════════════════════════
+# SUBCOMMAND: optimize
+# ══════════════════════════════════════════════════════════════════════
+
+def cmd_optimize(args):
+    """Self-optimization loop to iteratively improve pass rate."""
+    target = args.target
+    max_iters = args.max_iterations
+    log_dir = Path(args.log_dir)
+    log_dir.mkdir(parents=True, exist_ok=True)
+
+    print(f"🚀 Self-Optimization Loop")
+    print(f"  Target: {target}% | Max Iterations: {max_iters}")
+    print(f"  Benchmark: {args.benchmark}")
+
+    best_rate = 0.0
+    stale = 0
+
+    for iteration in range(1, max_iters + 1):
+        print(f"\n{'#'*40}")
+        print(f"#  Iteration {iteration}/{max_iters}")
+        print(f"{'#'*40}")
+
+        # Run evaluation
+        eval_output = log_dir / f"eval_iter_{iteration:03d}.json"
+        tmp_args = argparse.Namespace(
+            benchmark=args.benchmark,
+            output=str(eval_output),
+        )
+        cmd_evaluate(tmp_args)
+
+        # Read eval result
+        with open(eval_output, encoding='utf-8') as f:
+            eval_data = json.load(f)
+        current_rate = float(eval_data["summary"]["pass_rate"].rstrip("%"))
+
+        print(f"\n📊 Rate: {current_rate:.1f}% (target: {target}%)")
+
+        if current_rate >= target:
+            print(f"\n🎉 Target reached! {current_rate:.1f}% >= {target}%")
+            break
+
+        if current_rate > best_rate:
+            best_rate = current_rate
+            stale = 0
+        else:
+            stale += 1
+            if stale >= 2:
+                print("⏹ Converged: no improvement for 2 iterations")
+                break
+
+        if iteration == max_iters:
+            print(f"⏹ Max iterations ({max_iters}) reached")
+            break
+
+        # Log iteration
+        iter_log = {
+            "iteration": iteration,
+            "pass_rate": current_rate,
+            "total": eval_data["summary"]["total"],
+            "pass": eval_data["summary"]["pass"],
+            "max_iterations": max_iters,
+            "target": target,
+        }
+        with open(log_dir / f"iteration_{iteration:03d}.json", "w", encoding='utf-8') as f:
+            json.dump(iter_log, f, indent=2)
+
+        print(f"\n📋 Next steps for iteration {iteration + 1}:")
+        print(f"  1. Review errors in {eval_output}")
+        print(f"  2. Fix queries and re-run: nl2sql-gen optimize ...")
+
+    print(f"\n{'='*40}")
+    print(f"🏁 Optimization Complete")
+    print(f"  Best rate: {current_rate:.1f}%")
+    print(f"  Logs: {log_dir}")
+
+
+# ══════════════════════════════════════════════════════════════════════
+# MAIN
+# ══════════════════════════════════════════════════════════════════════
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="testbench-gen — NL2SQL Testbench Generator (self-contained)",
+    )
+    parser.add_argument("--version", action="version", version="testbench-gen 1.0.0")
+
+    sub = parser.add_subparsers(dest="command", help="Available commands")
+
+    p_val = sub.add_parser("validate", help="Validate SQL queries in a directory or file")
+    p_val.add_argument("path", help="Queries JSON file or directory")
+    p_val.add_argument("-o", "--output", help="Output report path")
+    p_val.set_defaults(func=cmd_validate)
+
+    p_bb = sub.add_parser("build-benchmark", help="Split queries into benchmark(70%%) and few-shot(30%%) pools")
+    p_bb.add_argument("queries_dir", help="Queries directory")
+    p_bb.add_argument("-o", "--output-dir", help="Output directory for benchmark/few-shot files")
+    p_bb.set_defaults(func=cmd_build_benchmark)
+
+    p_eval = sub.add_parser("evaluate", help="Run 3-granularity evaluation on a benchmark")
+    p_eval.add_argument("benchmark", help="Benchmark JSON file")
+    p_eval.add_argument("-o", "--output", help="Output report path")
+    p_eval.set_defaults(func=cmd_evaluate)
+
+    p_opt = sub.add_parser("optimize", help="Self-optimization loop to improve pass rate")
+    p_opt.add_argument("benchmark", help="Benchmark JSON file")
+    p_opt.add_argument("-t", "--target", type=float, default=90.0, help="Target pass rate (default: 90)")
+    p_opt.add_argument("-m", "--max-iterations", type=int, default=5, help="Max iterations (default: 5)")
+    p_opt.add_argument("-l", "--log-dir", default="optimize_log", help="Log directory")
+    p_opt.set_defaults(func=cmd_optimize)
+
+    args = parser.parse_args()
+    if not args.command:
+        parser.print_help()
+        sys.exit(1)
+
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

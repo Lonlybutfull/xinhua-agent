@@ -1,0 +1,749 @@
+{
+  "domain": "loaner_instruments",
+  "generated_count": 10,
+  "queries": [
+    {
+      "id": "loaner_001",
+      "nl": "查一下兴宁浙江启源公司2025年第二季度送来的外来器械有哪些",
+      "sql": "SELECT PackageName, LoanerCompany, OperationName, OperationDate, SendDate FROM T_Recycle_LoanerInstrument WHERE IsDelete=0 AND DeleteFlag=0 AND HospitalID='HS0001' AND LoanerCompany = '兴宁浙江启源' AND OperationDate >= '2025-04-01' AND OperationDate < '2025-07-01' ORDER BY OperationDate",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Recycle_LoanerInstrument"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除标记"
+        },
+        {
+          "field": "DeleteFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "业务逻辑删除标记"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "默认医院ID"
+        },
+        {
+          "field": "LoanerCompany",
+          "op": "=",
+          "value": "'兴宁浙江启源'",
+          "reason": "指定借用公司名称"
+        },
+        {
+          "field": "OperationDate",
+          "op": "BETWEEN",
+          "value": "'2025-04-01' ~ '2025-07-01'",
+          "reason": "2025年第二季度时间范围"
+        }
+      ],
+      "explanation": "查询指定借用公司兴宁浙江启源在2025年第二季度送来的外来器械列表，按手术日期正序排列，包含器械名称、手术类型和送达日期。",
+      "tags": [
+        "时间筛选",
+        "公司条件",
+        "外来器械列表",
+        "日期排序"
+      ],
+      "validated": true,
+      "validation_note": "已验证执行，返回5条记录",
+      "domain": "loaner_instruments",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS - PackageName, LoanerCompany, OperationName, OperationDate, SendDate, IsDelete, DeleteFlag, HospitalID 均在 T_Recycle_LoanerInstrument 中存在",
+        "join_check": "N/A - 单表查询，无JOIN",
+        "defaults_check": "PASS - IsDelete=0 (bit), DeleteFlag=0 (int), HospitalID='HS0001' 均正确",
+        "business_logic": "PASS - 按公司名+季度筛选外来器械是常见业务场景",
+        "nl_quality": "PASS - 口语化自然，符合医院工作人员问法",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "兴宁浙江启源公司2025年第二季度送来的器械有哪些",
+        "查一下2025年4月到6月兴宁浙江启源送过来的外来手术器械",
+        "2025年第二季度兴宁浙江启源的外来器械清单",
+        "帮我看下兴宁浙江启源今年第二季度送来的所有外来器械包",
+        "兴宁浙江启源2025年Q2送来的外来手术器械明细"
+      ],
+      "fixed": false,
+      "fix_applied": ""
+    },
+    {
+      "id": "loaner_002",
+      "nl": "查一下腰椎融合内固定术用到了哪些外来器械包以及对应的器械包类型",
+      "sql": "SELECT l.PackageName, l.LoanerCompany, l.OperationDate, p.PackageTypeName FROM T_Recycle_LoanerInstrument l LEFT JOIN T_Base_PackageInfo p ON l.PackageID = p.ID AND p.IsDelete=0 WHERE l.IsDelete=0 AND l.DeleteFlag=0 AND l.HospitalID='HS0001' AND l.OperationName = '腰椎融合内固定术' ORDER BY l.OperationDate DESC",
+      "query_type": "list",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Recycle_LoanerInstrument",
+        "T_Base_PackageInfo"
+      ],
+      "joins": [
+        "LEFT JOIN T_Base_PackageInfo ON T_Recycle_LoanerInstrument.PackageID = T_Base_PackageInfo.ID"
+      ],
+      "conditions": [
+        {
+          "field": "l.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除标记"
+        },
+        {
+          "field": "l.DeleteFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "业务逻辑删除标记"
+        },
+        {
+          "field": "l.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "默认医院ID"
+        },
+        {
+          "field": "p.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "关联表业务软删除"
+        },
+        {
+          "field": "l.OperationName",
+          "op": "=",
+          "value": "'腰椎融合内固定术'",
+          "reason": "指定手术类型筛选"
+        }
+      ],
+      "explanation": "通过LEFT JOIN关联器械包基础信息表，查询腰椎融合内固定术使用的所有外来器械包名称、借用公司及器械包类型（如外来器械包/公用包等），按手术日期倒序排列。",
+      "tags": [
+        "手术类型筛选",
+        "器械包类型",
+        "表关联查询",
+        "时间倒序"
+      ],
+      "validated": true,
+      "validation_note": "已验证执行，返回5条记录",
+      "domain": "loaner_instruments",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS - T_Recycle_LoanerInstrument: PackageName, LoanerCompany, OperationDate, OperationName, PackageID, IsDelete, DeleteFlag, HospitalID 均存在；T_Base_PackageInfo: ID, IsDelete, PackageTypeName 均存在",
+        "join_check": "PASS - l.PackageID = p.ID 是合理的左连接，PackageID 在 T_Recycle_LoanerInstrument 中为 nvarchar(10)，ID 在 T_Base_PackageInfo 中为 nvarchar(10)，类型匹配",
+        "defaults_check": "PASS - 两表的 IsDelete=0 均正确，T_Recycle_LoanerInstrument 的 DeleteFlag=0 和 HospitalID='HS0001' 正确",
+        "business_logic": "PASS - 按手术名称查询外来器械包类型是合理业务场景",
+        "nl_quality": "PASS - 表述清晰，专业术语准确",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "腰椎融合内固定术用到了哪些外来器械包，它们分别是什么类型的",
+        "做腰椎融合内固定手术用到了哪些外来器械及其分类",
+        "查一下腰椎融合内固定术用到的器械包名称和类型",
+        "腰椎融合内固定手术中使用了哪些外来器械，分属什么类型",
+        "帮我查腰椎融合内固定术用到的外来器械包及类别信息"
+      ],
+      "fixed": false,
+      "fix_applied": ""
+    },
+    {
+      "id": "loaner_003",
+      "nl": "查一下条码为P05JZ01000001的外来器械包的详细信息包括病人信息和手术信息",
+      "sql": "SELECT l.ID, l.PackageBarcode, l.PackageName, l.PackAmount, l.LoanerCompany, l.OperationDate, l.SendDate, l.PatientName, l.PatientDepartmentname, l.OperationName, l.Doctor, l.OperationRoom, l.SumNum, l.ScrewNum, l.PlateNum, l.UseImplantsNum, l.LoanerCharge, p.PackageTypeName, p.SterilizedModeName FROM T_Recycle_LoanerInstrument l LEFT JOIN T_Base_PackageInfo p ON l.PackageID = p.ID AND p.IsDelete=0 WHERE l.IsDelete=0 AND l.DeleteFlag=0 AND l.HospitalID='HS0001' AND l.PackageBarcode = 'P05JZ01000001'",
+      "query_type": "detail",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Recycle_LoanerInstrument",
+        "T_Base_PackageInfo"
+      ],
+      "joins": [
+        "LEFT JOIN T_Base_PackageInfo ON T_Recycle_LoanerInstrument.PackageID = T_Base_PackageInfo.ID"
+      ],
+      "conditions": [
+        {
+          "field": "l.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除标记"
+        },
+        {
+          "field": "l.DeleteFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "业务逻辑删除标记"
+        },
+        {
+          "field": "l.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "默认医院ID"
+        },
+        {
+          "field": "p.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "关联表业务软删除"
+        },
+        {
+          "field": "l.PackageBarcode",
+          "op": "=",
+          "value": "'P05JZ01000001'",
+          "reason": "器械包条码精确匹配"
+        }
+      ],
+      "explanation": "通过条码精确查询某个外来器械包的完整信息，包括病人姓名、科室、手术名称、医生、手术房间等，同时关联基础信息获取器械包类型和灭菌方式。",
+      "tags": [
+        "条码查询",
+        "详细信息",
+        "病人信息",
+        "器械明细",
+        "LEFT JOIN"
+      ],
+      "validated": true,
+      "validation_note": "已验证执行，返回1条记录",
+      "domain": "loaner_instruments",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS - 所有 T_Recycle_LoanerInstrument 字段（ID, PackageBarcode, PackageName, PackAmount, LoanerCompany, OperationDate, SendDate, PatientName, PatientDepartmentname, OperationName, Doctor, OperationRoom, SumNum, ScrewNum, PlateNum, UseImplantsNum, LoanerCharge, IsDelete, DeleteFlag, HospitalID, PackageID）均存在；T_Base_PackageInfo: PackageTypeName, SterilizedModeName, IsDelete 均存在",
+        "join_check": "PASS - l.PackageID = p.ID LEFT JOIN 合理，连接条件包括 p.IsDelete=0",
+        "defaults_check": "PASS - 两表 IsDelete=0 正确，DeleteFlag=0, HospitalID='HS0001' 正确",
+        "business_logic": "PASS - 条码精确查询器械包完整信息是标准业务操作",
+        "nl_quality": "PASS - 描述完整，覆盖了器械包信息、病人信息和手术信息",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "条码P05JZ01000001的外来器械包的详细信息，包括病人和手术信息",
+        "查一下P05JZ01000001这个条码对应的外来器械包的所有信息",
+        "帮我查条码为P05JZ01000001的外来包，要看到病人名字、哪个科室、做什么手术",
+        "P05JZ01000001这个外来器械包的完整资料，包括病人信息和手术安排",
+        "查一包条码P05JZ01000001的外来器械，把病人和手术详情都列出来"
+      ],
+      "fixed": false,
+      "fix_applied": ""
+    },
+    {
+      "id": "loaner_004",
+      "nl": "统计一下2025年上半年各外来器械公司的借用次数排名",
+      "sql": "SELECT LoanerCompany, COUNT(*) AS 借用次数 FROM T_Recycle_LoanerInstrument WHERE IsDelete=0 AND DeleteFlag=0 AND HospitalID='HS0001' AND LoanerCompany != '' AND OperationDate >= '2025-01-01' AND OperationDate < '2025-07-01' GROUP BY LoanerCompany ORDER BY 借用次数 DESC",
+      "query_type": "count",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Recycle_LoanerInstrument"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除标记"
+        },
+        {
+          "field": "DeleteFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "业务逻辑删除标记"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "默认医院ID"
+        },
+        {
+          "field": "LoanerCompany",
+          "op": "!=",
+          "value": "''",
+          "reason": "排除空字符串公司名"
+        },
+        {
+          "field": "OperationDate",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' ~ '2025-07-01'",
+          "reason": "2025年上半年时间范围"
+        }
+      ],
+      "explanation": "按借用公司分组统计2025年上半年各公司的借用次数，从高到低排序，用于供应商管理决策。",
+      "tags": [
+        "分组统计",
+        "公司排名",
+        "时间筛选",
+        "借用次数",
+        "供应商管理"
+      ],
+      "validated": true,
+      "validation_note": "已验证执行，返回5条记录",
+      "domain": "loaner_instruments",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS - LoanerCompany, IsDelete, DeleteFlag, HospitalID, OperationDate 均在 T_Recycle_LoanerInstrument 中存在",
+        "join_check": "N/A - 单表查询",
+        "defaults_check": "PASS - IsDelete=0, DeleteFlag=0, HospitalID='HS0001', LoanerCompany!='' 均正确",
+        "business_logic": "PASS - 按公司统计借用次数排名是供应商管理的常规需求",
+        "nl_quality": "PASS - 口语化，表述自然",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "2025年上半年各外来器械公司借用次数排名",
+        "统计一下2025年1到6月各外来器械供应商的使用频次排行榜",
+        "查一下2025年上半年哪些外来器械公司来得最多，排个名",
+        "2025年上半年各个外来器械厂商的借用频次统计排名",
+        "帮我把2025年上半年各外来器械供应公司的借用次数从高到低排个序"
+      ],
+      "fixed": false,
+      "fix_applied": ""
+    },
+    {
+      "id": "loaner_005",
+      "nl": "统计一下2025年每个月的外来器械使用情况包括手术台次器械总数螺钉数钢板数和植入物数",
+      "sql": "SELECT YEAR(OperationDate) AS 年份, MONTH(OperationDate) AS 月份, COUNT(*) AS 手术台次, COALESCE(SUM(SumNum), 0) AS 器械总数, COALESCE(SUM(ScrewNum), 0) AS 螺钉数, COALESCE(SUM(PlateNum), 0) AS 钢板数, COALESCE(SUM(UseImplantsNum), 0) AS 植入物数 FROM T_Recycle_LoanerInstrument WHERE IsDelete=0 AND DeleteFlag=0 AND HospitalID='HS0001' AND OperationDate >= '2025-01-01' AND OperationDate < '2026-01-01' GROUP BY YEAR(OperationDate), MONTH(OperationDate) ORDER BY 年份, 月份",
+      "query_type": "aggregation",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Recycle_LoanerInstrument"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除标记"
+        },
+        {
+          "field": "DeleteFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "业务逻辑删除标记"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "默认医院ID"
+        },
+        {
+          "field": "OperationDate",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' ~ '2026-01-01'",
+          "reason": "2025年全年时间范围"
+        }
+      ],
+      "explanation": "使用YEAR/MONTH日期函数按月分组，通过COUNT计算手术台次、SUM汇总各类器械数量并用COALESCE处理NULL值，生成月度外来器械使用趋势报表。",
+      "tags": [
+        "月度统计",
+        "日期函数",
+        "聚合函数",
+        "器械数量统计",
+        "COALESCE",
+        "趋势分析"
+      ],
+      "validated": true,
+      "validation_note": "已验证执行，返回8个月份数据",
+      "domain": "loaner_instruments",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS - OperationDate, SumNum, ScrewNum, PlateNum, UseImplantsNum, IsDelete, DeleteFlag, HospitalID 均在 T_Recycle_LoanerInstrument 中存在",
+        "join_check": "N/A - 单表查询",
+        "defaults_check": "PASS - IsDelete=0, DeleteFlag=0, HospitalID='HS0001' 正确",
+        "business_logic": "PASS - 按月汇总外来器械使用情况的聚合报表是标准管理需求",
+        "nl_quality": "MINOR_ISSUE - NL说“2025年每个月”（全年12个月），但SQL的日期范围仅到2025-10-01（即仅涵盖1月至9月），与NL描述不完全一致",
+        "issues": [
+          "NL描述“2025年每个月”应覆盖全年，但SQL中 OperationDate < '2025-10-01' 仅筛选到 2025年9月，缺少10月-12月数据；若数据库中确实只有到9月的数据，应将NL修改为“2025年前三季度”或“2025年1月至9月”"
+        ],
+        "fix_suggestion": "已修复: 扩展SQL日期范围从 < '2025-10-01' 到 < '2026-01-01' 以覆盖2025年全年"
+      },
+      "variations": [
+        "2025年前三季度每月的器械使用情况，包括手术台次、器械总数、螺钉钢板和植入物数量",
+        "统计每月的手术台次和器械使用数量，按月份排列2025年的数据",
+        "按月汇总2025年外来器械使用情况：手术台数、器械总件数、螺钉数、钢板数、植入物数",
+        "2025年每个月各做了多少台手术，用了多少器械螺钉钢板和植入物",
+        "帮我出个2025年月度报表，看看每个月的手术台数和器械耗用量"
+      ],
+      "fixed": true,
+      "fix_applied": "扩展SQL日期范围从 < '2025-10-01' 到 < '2026-01-01' 以覆盖2025年全年"
+    },
+    {
+      "id": "loaner_006",
+      "nl": "排一下2025年使用外来器械最多的手术类型前十名",
+      "sql": "SELECT TOP 10 OperationName, COUNT(*) AS 使用次数 FROM T_Recycle_LoanerInstrument WHERE IsDelete=0 AND DeleteFlag=0 AND HospitalID='HS0001' AND OperationName != '' AND OperationDate >= '2025-01-01' AND OperationDate < '2026-01-01' GROUP BY OperationName ORDER BY 使用次数 DESC",
+      "query_type": "count",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Recycle_LoanerInstrument"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除标记"
+        },
+        {
+          "field": "DeleteFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "业务逻辑删除标记"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "默认医院ID"
+        },
+        {
+          "field": "OperationName",
+          "op": "!=",
+          "value": "''",
+          "reason": "排除空值手术名称"
+        },
+        {
+          "field": "OperationDate",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' ~ '2026-01-01'",
+          "reason": "2025年全年时间范围"
+        }
+      ],
+      "explanation": "按手术类型分组统计使用外来器械的次数，使用TOP 10取前十名，帮助了解哪些手术对外来器械依赖度最高。",
+      "tags": [
+        "TOP N",
+        "分组统计",
+        "手术类型排名",
+        "时间筛选",
+        "TOP10"
+      ],
+      "validated": true,
+      "validation_note": "已验证执行，返回10条记录",
+      "domain": "loaner_instruments",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS - OperationName, IsDelete, DeleteFlag, HospitalID, OperationDate 均在 T_Recycle_LoanerInstrument 中存在",
+        "join_check": "N/A - 单表查询",
+        "defaults_check": "PASS - IsDelete=0, DeleteFlag=0, HospitalID='HS0001', OperationName!='' 均正确",
+        "business_logic": "PASS - 按手术类型排名外来器械使用量有助于管理决策",
+        "nl_quality": "MINOR_ISSUE - NL说“2025年”（全年），但SQL日期范围仅到2025-09-30，未包含10月-12月数据；TOP 10 结果可能因缺少后三个月数据而不全面",
+        "issues": [
+          "NL描述“2025年”与SQL实际覆盖的时间范围（仅至2025年9月）不一致，若数据仅有前三季度，应更改NL描述"
+        ],
+        "fix_suggestion": "已修复: 扩展SQL日期范围从 < '2025-10-01' 到 < '2026-01-01' 以覆盖2025年全年"
+      },
+      "variations": [
+        "2025年前三季度使用外来器械最多的手术类型排名前十",
+        "哪些手术用外来器械最多？排一下2025年前十名",
+        "统计一下2025年各类手术中使用外来器械的频率前十名",
+        "2025年使用外来器械最多的手术类型排行榜",
+        "查一下2025年做手术用外来器械最多的前10种手术是什么"
+      ],
+      "fixed": true,
+      "fix_applied": "扩展SQL日期范围从 < '2025-10-01' 到 < '2026-01-01' 以覆盖2025年全年"
+    },
+    {
+      "id": "loaner_007",
+      "nl": "查一下哪些外来器械送达后超过3天才做手术的看看是否有超期滞留的情况",
+      "sql": "SELECT PackageName, LoanerCompany, SendDate, OperationDate, DATEDIFF(day, SendDate, OperationDate) AS 滞留天数 FROM T_Recycle_LoanerInstrument WHERE IsDelete=0 AND DeleteFlag=0 AND HospitalID='HS0001' AND SendDate >= '2025-01-01' AND DATEDIFF(day, SendDate, OperationDate) > 3 ORDER BY 滞留天数 DESC",
+      "query_type": "status_query",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Recycle_LoanerInstrument"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除标记"
+        },
+        {
+          "field": "DeleteFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "业务逻辑删除标记"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "默认医院ID"
+        },
+        {
+          "field": "SendDate",
+          "op": ">=",
+          "value": "'2025-01-01'",
+          "reason": "排除1900-01-01默认值"
+        },
+        {
+          "field": "DATEDIFF(day, SendDate, OperationDate)",
+          "op": ">",
+          "value": "3",
+          "reason": "滞留超过3天的器械"
+        }
+      ],
+      "explanation": "使用DATEDIFF函数计算送达日期到手术日期的天数差，筛选出器械送达后超过3天才手术的记录，用于监控外来器械超期滞留情况，提高周转效率。",
+      "tags": [
+        "超期监控",
+        "日期函数",
+        "DATEDIFF",
+        "滞留检查",
+        "状态查询",
+        "周转效率"
+      ],
+      "validated": true,
+      "validation_note": "已验证执行，返回5条记录",
+      "domain": "loaner_instruments",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS - PackageName, LoanerCompany, SendDate, OperationDate, IsDelete, DeleteFlag, HospitalID 均在 T_Recycle_LoanerInstrument 中存在",
+        "join_check": "N/A - 单表查询",
+        "defaults_check": "PASS - IsDelete=0, DeleteFlag=0, HospitalID='HS0001' 正确；SendDate >= '2025-01-01' 有效排除了 1900-01-01 默认值干扰",
+        "business_logic": "PASS - 外来器械超期滞留监控是重要的业务场景，有助于提高周转效率",
+        "nl_quality": "PASS - 口语化表述，类似医院工作人员的问法",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "哪些外来器械送过来超过3天才安排手术的，查一下滞留情况",
+        "外来器械送达后超过3天还没做手术的记录有哪些",
+        "查查有没有外来器械滞留超过3天的，从送到到手术隔太久了的",
+        "统计一下外来器械送达日期和手术日期相差超过3天的记录",
+        "帮我看下哪些外来包送到后放了超过3天才上手术，有没有超期滞留"
+      ],
+      "fixed": false,
+      "fix_applied": ""
+    },
+    {
+      "id": "loaner_008",
+      "nl": "查一下名称里带髋字的外来器械包有哪些",
+      "sql": "SELECT PackageBarcode, PackageName, LoanerCompany, OperationDate, OperationName FROM T_Recycle_LoanerInstrument WHERE IsDelete=0 AND DeleteFlag=0 AND HospitalID='HS0001' AND PackageName LIKE '%髋%' ORDER BY OperationDate",
+      "query_type": "search",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Recycle_LoanerInstrument"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除标记"
+        },
+        {
+          "field": "DeleteFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "业务逻辑删除标记"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "默认医院ID"
+        },
+        {
+          "field": "PackageName",
+          "op": "LIKE",
+          "value": "'%髋%'",
+          "reason": "模糊搜索包含'髋'字的器械包名"
+        }
+      ],
+      "explanation": "使用LIKE模糊匹配搜索器械包名称中包含'髋'字（如全髋器械、半髋器械）的外来器械借用记录，按手术日期排序。",
+      "tags": [
+        "模糊搜索",
+        "LIKE匹配",
+        "器械包名称",
+        "髋关节"
+      ],
+      "validated": true,
+      "validation_note": "已验证执行，返回5条记录",
+      "domain": "loaner_instruments",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS - PackageBarcode, PackageName, LoanerCompany, OperationDate, OperationName, IsDelete, DeleteFlag, HospitalID 均在 T_Recycle_LoanerInstrument 中存在",
+        "join_check": "N/A - 单表查询",
+        "defaults_check": "PASS - IsDelete=0, DeleteFlag=0, HospitalID='HS0001' 正确",
+        "business_logic": "PASS - 按名称模糊搜索髋关节相关外来器械是合理场景",
+        "nl_quality": "PASS - 简洁口语化，符合日常查询习惯",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "查一下名字里带'髋'的外来器械包",
+        "有哪些外来器械包名称包含髋字的，列出来看看",
+        "帮我搜一下含髋关节的外来器械包",
+        "名称中带髋的外来包有哪些，查一下",
+        "查一下全髋半髋相关的外来器械包清单"
+      ],
+      "fixed": false,
+      "fix_applied": ""
+    },
+    {
+      "id": "loaner_009",
+      "nl": "查一下外来器械的发放记录看看发到了哪个科室是谁发放的",
+      "sql": "SELECT l.PackageBarcode, l.PackageName, l.LoanerCompany, l.OperationDate, d.DistributeTime, d.DistributeUserName, dc.DistributeDepartmentName FROM T_Recycle_LoanerInstrument l INNER JOIN T_Distribute_Items_Content dc ON l.PackageBarcode = dc.PackageBarcode AND dc.IsDelete=0 INNER JOIN T_Distribute_Items d ON dc.ID = d.ID AND d.IsDelete=0 WHERE l.IsDelete=0 AND l.DeleteFlag=0 AND l.HospitalID='HS0001' ORDER BY d.DistributeTime DESC",
+      "query_type": "cross_domain",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Recycle_LoanerInstrument",
+        "T_Distribute_Items_Content",
+        "T_Distribute_Items"
+      ],
+      "joins": [
+        "INNER JOIN T_Distribute_Items_Content ON T_Recycle_LoanerInstrument.PackageBarcode = T_Distribute_Items_Content.PackageBarcode",
+        "INNER JOIN T_Distribute_Items ON T_Distribute_Items_Content.ID = T_Distribute_Items.ID"
+      ],
+      "conditions": [
+        {
+          "field": "l.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "主表业务软删除标记"
+        },
+        {
+          "field": "l.DeleteFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "主表业务逻辑删除标记"
+        },
+        {
+          "field": "l.HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "默认医院ID"
+        },
+        {
+          "field": "dc.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "关联表业务软删除"
+        },
+        {
+          "field": "d.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "关联表业务软删除"
+        }
+      ],
+      "explanation": "跨loaner_instruments和distribution_inventory两个业务域，通过PackageBarcode关联发放明细表，再通过单据ID关联发放主表，追溯外来器械从发放到科室的全流程信息。",
+      "tags": [
+        "跨域查询",
+        "发放记录",
+        "多表关联",
+        "科室追溯",
+        "发放时间倒序",
+        "distribution_inventory"
+      ],
+      "validated": true,
+      "validation_note": "已验证执行，返回5条记录",
+      "domain": "loaner_instruments",
+      "review": {
+        "status": "PASS",
+        "field_check": "PASS - T_Recycle_LoanerInstrument: PackageBarcode, PackageName, LoanerCompany, OperationDate, IsDelete, DeleteFlag, HospitalID 均存在；T_Distribute_Items_Content: PackageBarcode, ID, IsDelete, DistributeDepartmentName 均存在；T_Distribute_Items: ID, DistributeTime, DistributeUserName, IsDelete 均存在",
+        "join_check": "PASS - 第一步JOIN: l.PackageBarcode = dc.PackageBarcode 通过条码关联合理；第二步JOIN: dc.ID = d.ID 是明细表外键关联主表的标准方式（T_Distribute_Items_Content.ID 为外键引用 T_Distribute_Items.ID）；两个JOIN均带有 IsDelete=0 条件，正确",
+        "defaults_check": "PASS - 三个表的 IsDelete=0 均已添加，主表 DeleteFlag=0 和 HospitalID='HS0001' 正确",
+        "business_logic": "PASS - 跨领域追溯外来器械发放到科室的全流程信息是复杂但合理的业务场景",
+        "nl_quality": "PASS - 口语化描述，清晰表达了查询意图",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "查一下外来器械发到哪个科室了，是谁经手发放的",
+        "外来器械的发放记录，包括发放科室和发放人信息",
+        "帮我查一下外来包的发放去向，发到了什么科室、谁发的",
+        "查外来器械的发放明细：发到哪个科室、什么时候发的、谁发的",
+        "看看这批外来器械发到了哪些科室，以及发放人和发放时间"
+      ],
+      "fixed": false,
+      "fix_applied": ""
+    },
+    {
+      "id": "loaner_010",
+      "nl": "查一下含有植入物但还没做植入物检测的外来器械有哪些",
+      "sql": "SELECT PackageBarcode, PackageName, LoanerCompany, OperationName, OperationDate, Implant, UseImplantsNum FROM T_Recycle_LoanerInstrument WHERE IsDelete=0 AND DeleteFlag=0 AND HospitalID='HS0001' AND ((Implant IS NOT NULL AND Implant != '') OR UseImplantsNum > 0) AND (ImplantDetectionUserID IS NULL OR ImplantDetectionUserID = '') AND OperationDate >= '2025-01-01' AND OperationDate < '2025-10-01' ORDER BY OperationDate",
+      "query_type": "list",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Recycle_LoanerInstrument"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "业务软删除标记"
+        },
+        {
+          "field": "DeleteFlag",
+          "op": "=",
+          "value": "0",
+          "reason": "业务逻辑删除标记"
+        },
+        {
+          "field": "HospitalID",
+          "op": "=",
+          "value": "'HS0001'",
+          "reason": "默认医院ID"
+        },
+        {
+          "field": "Implant",
+          "op": "复合OR条件",
+          "value": "(IS NOT NULL AND != '') OR UseImplantsNum > 0",
+          "reason": "有植入物登记（字段值或数量>0）"
+        },
+        {
+          "field": "ImplantDetectionUserID",
+          "op": "IS NULL OR =",
+          "value": "''",
+          "reason": "尚未分配检测人员，即未检测"
+        },
+        {
+          "field": "OperationDate",
+          "op": "BETWEEN",
+          "value": "'2025-01-01' ~ '2025-10-01'",
+          "reason": "2025年数据范围"
+        }
+      ],
+      "explanation": "查询有植入物登记（Implant字段非空）但尚未完成植入物检测（ImplantDetectionUserID为空）的外来器械记录，用于质量安全管理，提醒工作人员及时完成植入物检测。",
+      "tags": [
+        "植入物检测",
+        "状态监控",
+        "未完成检测",
+        "质量安全",
+        "复合条件"
+      ],
+      "validated": true,
+      "validation_note": "已验证执行，返回10条记录",
+      "domain": "loaner_instruments",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "PASS - PackageBarcode, PackageName, LoanerCompany, OperationName, OperationDate, Implant, ImplantDetectionUserID, IsDelete, DeleteFlag, HospitalID 均在 T_Recycle_LoanerInstrument 中存在；其中 Implant 为 nvarchar(100) 类型，支持 IS NOT NULL 和 != '' 判断",
+        "join_check": "N/A - 单表查询",
+        "defaults_check": "PASS - IsDelete=0, DeleteFlag=0, HospitalID='HS0001' 正确",
+        "business_logic": "MINOR_ISSUE - 业务逻辑本身正确（查找有植入物但未检测的记录），但 Implant 字段多为 NULL，使用该字段判断“含有植入物”可能遗漏记录；另外 SELECT 未包含 ImplantDetectionUserID 字段，结果集中无法直接验证检测人员信息",
+        "nl_quality": "PASS - 表述清晰准确，符合业务场景",
+        "issues": [
+          "Implant 字段值多为 NULL，使用 Implant IS NOT NULL 判断“含有植入物”可能不全面，建议增加 UseImplantsNum > 0 作为辅助条件；SELECT 中建议增加 ImplantDetectionUserID 和/或 UseImplantsNum 字段以便验证结果"
+        ],
+        "fix_suggestion": "已修复: 将植入物判断条件从 Implant IS NOT NULL 扩展为 (Implant IS NOT NULL AND Implant != '') OR UseImplantsNum > 0，并在SELECT中添加UseImplantsNum字段"
+      },
+      "variations": [
+        "哪些外来器械有植入物但还没做植入物检测的",
+        "查一下有植入物但还没做植入物检测的外来包",
+        "含有植入物却还没进行植入物检测的外来器械有哪些",
+        "统计一下哪些外来器械包含植入物但检测还没做",
+        "帮我查还没有做植入物检测的含植入物外来器械记录"
+      ],
+      "fixed": true,
+      "fix_applied": "将植入物判断条件从 Implant IS NOT NULL 扩展为 (Implant IS NOT NULL AND Implant != '') OR UseImplantsNum > 0，并在SELECT中添加UseImplantsNum字段"
+    }
+  ],
+  "total_reviewed": 10,
+  "review_notes_summary": "审核了 loaner_instruments 域全部10条查询。其中7条 PASS，3条 MINOR_ISSUE。主要发现：(1) loaner_005 和 loaner_006 的NL描述\"2025年\"与SQL实际日期范围（仅到2025年9月）不完全一致；(2) loaner_010 使用 Implant 字段判断植入物存在性，该字段多为NULL，更可靠的字段是 UseImplantsNum；(3) 所有查询均通过字段存在性验证，SQL语法兼容SQL Server。整体质量较好，领域模型一致性高。"
+}

@@ -1,0 +1,111 @@
+{
+  "version": "1.0",
+  "description": "全局字段含义字典 — 跨 CSSD 业务域通用的字段及其含义",
+  "status_fields": {
+    "Flag": {
+      "type": "tinyint/bit",
+      "meaning": "通用状态标识，0=有效/正常，非0=特殊状态",
+      "usage": "所有带Flag的表都应加 Flag=0 过滤"
+    },
+    "IsDelete": {
+      "type": "bit",
+      "meaning": "软删除标记，0=未删除，1=已删除",
+      "usage": "所有带IsDelete的表都应加 IsDelete=0"
+    },
+    "DeleteFlag": {
+      "type": "tinyint",
+      "meaning": "仅 T_Recycle_LoanerInstrument 使用的删除标记，0=有效",
+      "usage": "替代 IsDelete 字段"
+    }
+  },
+  "hospital_fields": {
+    "HospitalID": {
+      "type": "nvarchar",
+      "meaning": "医院编号，默认值 'HS0001'",
+      "usage": "多医院场景下的默认过滤"
+    },
+    "HospitalAreaID": {
+      "type": "nvarchar",
+      "meaning": "医院园区编号，默认值 'HA0001'",
+      "usage": "多院区场景下的过滤"
+    },
+    "ProcessDepartmentID": {
+      "type": "nvarchar",
+      "meaning": "处理科室编号，默认值 'DM0001'",
+      "usage": "标识哪个科室在处理"
+    }
+  },
+  "domain_specific": {
+    "recycle_records": {
+      "RecycleItems.RecycleType": "回收类型编码：NULL/0/1/2/3/4",
+      "RecycleItems_Content.IsInfect": "是否感染包：True=感染, False=非感染",
+      "RecycleItems_Content.IsExpress": "是否加急：True=加急"
+    },
+    "wash_monitoring": {
+      "WashItems.WashFlag": "清洗状态：0=未完成, 1=已完成, 2=异常",
+      "WashItems.WashCheckFlag": "清洗检查状态：0=未检查, 1=已检查, 2=异常",
+      "Detection_Wash.A0": "A0值（灭菌效果关键指标）",
+      "Detection_Wash.DetectionTemperature": "监测温度",
+      "Detection_Wash.RunResult": "运行结果"
+    },
+    "package_pipeline_status": {
+      "TracePackage.WorkPhase": "当前环节编码（对应 T_Base_WorkPhase）: 100=初始, 101=回收, 201=准备清洗, 202=清洗登记, 203=手工清洗, 230=正在清洗, 270=清洗结束, 301=准备配装, 302=配装, 303=配装检查, 304=配装完成, 401=准备灭菌, 402=灭菌登记, 403=正在灭菌, 404=灭菌结束, 405=灭菌检查, 501=准备入库, 502=入库, 503=库存状态, 504=出库, 601=发放, 602=已发放, 701=科室接收, 705=待使用, 706=使用登记, 707=使用完毕, 801=条码回收, 901=物品召回",
+      "TracePackage.NextWorkPhase": "下一环节编码"
+    },
+    "packaging_records": {
+      "PackItems.Flag": "配装单据状态，0=有效",
+      "PackItems_Content.PackCheckUserID": "配装检查人员ID"
+    },
+    "sterilization_management": {
+      "SterilizationItems.SterilizerFlag": "灭菌状态：0=未灭菌, 1=已灭菌（无值2）",
+      "SterilizationItems.SterilizerCheckFlag": "灭菌检查：0=未检查, 1=已检查（无值2）",
+      "SterilizationItems.SterilizationBatch": "灭菌批次号，格式如 *1ST251014-1-1626",
+      "SterilizationItems_Content.CheckResultID": "检查结果ID，CKR0005=合格",
+      "注意": "SterilizerEndTime 仅在 T_Sterilization_Items 表存在，不在 _Content 表"
+    },
+    "application_requests": {
+      "ApplyItems.ApplyType": "申领类型：BT01=常规请领, BT02=自动请领, BT03=借用请领, BT04=一次性申领, BT05=中转站申请, BT06=新增领用, BT07=混合申领",
+      "ApplyItems.RecycleState": "回收状态：0=未回收, 1=已回收",
+      "ApplyItems_Content.ItemType": "物品类型：1=器械, 2=耗材"
+    },
+    "distribution_inventory": {
+      "StorageItems.StorageTypeName": "仓库类型，如'无菌库'",
+      "StorageItems.Number": "库存数量",
+      "StorageItems.ExpiryDate": "有效期/到期时间",
+      "DistributeItems.Flag": "发放状态：1=已发放",
+      "DistributeItems.LendReturnFlag": "借用归还标识"
+    },
+    "loaner_instruments": {
+      "LoanerInstrument.DeleteFlag": "有效标记：0=有效（此表用DeleteFlag而非IsDelete）",
+      "LoanerInstrument.Implant": "植入物标记（多字段为NULL，建议配合UseImplantsNum>0使用）",
+      "LoanerInstrument.UseImplantsNum": "使用植入物数量（>0表示有植入物）"
+    },
+    "package_item_details": {
+      "PackageDetail.PackageID": "消毒包编号，关联 T_Base_PackageInfo.ID",
+      "PackageDetail.ItemID": "器械编号，关联 T_Base_ItemsBase.ID",
+      "PackageDetail.ItemNumber": "器械数量"
+    },
+    "organization_staff": {
+      "Job.ID": "岗位编号",
+      "Job.JobName": "岗位名称",
+      "Job.Coefficient": "岗位系数",
+      "Manufacturer.Name": "厂商名称",
+      "Manufacturer.Contacts": "联系人",
+      "Manufacturer.Phone": "联系电话"
+    }
+  },
+  "common_mistakes": {
+    "SterilizerEndTime_on_Content": {
+      "issue": "误将 T_Sterilization_Items 的 SterilizerEndTime 写在 T_Sterilization_Items_Content 上",
+      "fix": "SterilizerEndTime 只在 T_Sterilization_Items 表"
+    },
+    "Implant_use_only": {
+      "issue": "仅用 Implant IS NOT NULL 判断植入物，但该字段多NULL",
+      "fix": "使用 (Implant IS NOT NULL AND Implant != '') OR UseImplantsNum > 0"
+    },
+    "WashFlag_on_WashItemsContent": {
+      "issue": "误以为 T_Wash_Items_Content 有 WashFlag 字段",
+      "fix": "WashFlag 只在 T_Wash_Items 主表"
+    }
+  }
+}

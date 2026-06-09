@@ -1,0 +1,1129 @@
+{
+  "domain": "package_pipeline_status",
+  "generated_count": 16,
+  "queries": [
+    {
+      "id": "pps_001",
+      "nl": "查一下目前有哪些消毒包还处于待清洗状态",
+      "sql": "SELECT tp.PackageBarCode, tp.PackageName, wp.PhaseName, tp.CreateTime\nFROM T_CSSD_TracePackage tp\nLEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue\nWHERE tp.IsDelete = 0 AND tp.WorkPhase = 101\n  AND tp.HospitalID = 'HS0001'\nORDER BY tp.CreateTime DESC",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.WorkPhase -> T_Base_WorkPhase.PhaseValue (LEFT JOIN获取阶段名称)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.WorkPhase",
+          "op": "=",
+          "value": "101",
+          "reason": "只查询回收状态（101=回收），即待清洗"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        }
+      ],
+      "explanation": "查询当前处于回收阶段（WorkPhase=101）的消毒包，这些包已从科室回收但尚未进入清洗环节。通过LEFT JOIN T_Base_WorkPhase获取阶段的中文名称，按创建时间倒序展示。",
+      "tags": [
+        "待清洗查询",
+        "阶段状态",
+        "时间倒序",
+        "基础列表"
+      ],
+      "validated": true,
+      "validation_note": "返回283条记录中的前100条（默认LIMIT），数据正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段均存在于对应表",
+        "join_check": "LEFT JOIN条件正确",
+        "defaults_check": "IsDelete=0已检查",
+        "business_logic": "WorkPhase=101(回收)在CSSD流程中对应\"待清洗\"状态，业务逻辑正确",
+        "nl_quality": "自然口语化，符合医院工作人员习惯",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "目前还有哪些消毒包还没开始清洗？",
+        "查一下现在有哪些包还在等着送去清洗的。",
+        "请列出当前处于回收完成待清洗状态的消毒包。",
+        "查询所有还未进入清洗工序的消毒包，按时间倒序排列。",
+        "哪些包现在还停在回收环节等着进清洗机？"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pps_002",
+      "nl": "查一下最近配装完成的消毒包有哪些",
+      "sql": "SELECT tp.PackageBarCode, tp.PackageName, wp.PhaseName, tp.CreateTime\nFROM T_CSSD_TracePackage tp\nLEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue\nWHERE tp.IsDelete = 0 AND tp.WorkPhase = 304\n  AND tp.HospitalID = 'HS0001'\nORDER BY tp.CreateTime DESC",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.WorkPhase -> T_Base_WorkPhase.PhaseValue (LEFT JOIN获取阶段名称)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.WorkPhase",
+          "op": "=",
+          "value": "304",
+          "reason": "只查询配装完成状态（304=配装完成）"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        }
+      ],
+      "explanation": "查询配装完成（WorkPhase=304）的消毒包列表，配装完成后下一步通常进入灭菌环节。适用于配装区工作人员查看已完成配装的消毒包。",
+      "tags": [
+        "配装完成",
+        "阶段状态",
+        "时间倒序",
+        "基础列表"
+      ],
+      "validated": true,
+      "validation_note": "返回1974条记录中的前100条，数据正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段均存在于对应表",
+        "join_check": "LEFT JOIN条件正确",
+        "defaults_check": "IsDelete=0已检查",
+        "business_logic": "WorkPhase=304(配装完成)准确对应配装完成状态，业务逻辑正确",
+        "nl_quality": "自然清晰，符合实际工作场景",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "最近有哪些消毒包已经打包配装好了？",
+        "请查询已完成配装流程的消毒包列表。",
+        "查一下配装完毕的包有哪些。",
+        "看看配装区哪些包已经包好等待下一步处理。",
+        "列出最近配装完成的消毒包信息。"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pps_003",
+      "nl": "查一下哪些科室有加急消毒包在处理",
+      "sql": "SELECT tp.PackageBarCode, tp.PackageName, wp.PhaseName,\n       ic.DepartmentName, tp.CreateTime\nFROM T_CSSD_TracePackage tp\nJOIN T_Recycle_Items ri ON tp.RecycleDocument = ri.ID AND ri.IsDelete = 0\nJOIN T_Recycle_Items_Content ic ON ri.ID = ic.ID AND ic.IsDelete = 0\n    AND ic.OrderID = 0\nLEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue\nWHERE tp.IsDelete = 0 AND ic.IsExpress = 1\n  AND tp.HospitalID = 'HS0001'\nORDER BY tp.CreateTime DESC",
+      "query_type": "list",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Recycle_Items",
+        "T_Recycle_Items_Content",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.RecycleDocument -> T_Recycle_Items.ID (通过回收单据关联)",
+        "T_Recycle_Items.ID -> T_Recycle_Items_Content.ID (通过回收单据ID关联明细)",
+        "T_CSSD_TracePackage.WorkPhase -> T_Base_WorkPhase.PhaseValue (LEFT JOIN获取阶段名称)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_Recycle_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_Recycle_Items_Content.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_Recycle_Items_Content.OrderID",
+          "op": "=",
+          "value": "0",
+          "reason": "取回收明细首行避免多OrderID重复"
+        },
+        {
+          "field": "T_Recycle_Items_Content.IsExpress",
+          "op": "=",
+          "value": "1",
+          "reason": "只查询加急包"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        }
+      ],
+      "explanation": "通过TracePackage的RecycleDocument关联到回收单据，再关联到回收明细获取加急标记。ic.OrderID=0用于去重（Recycle_Items_Content每个回收单有多个OrderID）。加急包需要优先处理的场景。",
+      "tags": [
+        "加急包",
+        "科室过滤",
+        "多表关联",
+        "去重处理",
+        "回收关联"
+      ],
+      "validated": true,
+      "validation_note": "返回约981条加急记录中的前100条，数据正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "各表字段均存在",
+        "join_check": "三层JOIN路径正确",
+        "defaults_check": "三张表的IsDelete=0均已检查，OrderID=0去重正确",
+        "business_logic": "加急包(IsExpress=1)需优先处理，业务逻辑正确",
+        "nl_quality": "表述自然，信息完整",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "哪些科室有加急处理的消毒包？列出科室名称。",
+        "查一下加急包目前都在哪些科室的流程中。",
+        "请统计各科室目前在处理的加急消毒包信息。",
+        "现在有哪些加急包还在流转？它们是从哪个科室来的？",
+        "看看各科室送来的加急消毒包当前处理到什么阶段了。"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pps_004",
+      "nl": "统计一下消毒包在各个工作环节的分布数量",
+      "sql": "SELECT wp.PhaseName, tp.WorkPhase, COUNT(*) AS PackageCount\nFROM T_CSSD_TracePackage tp\nLEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue\nWHERE tp.IsDelete = 0 AND tp.HospitalID = 'HS0001'\nGROUP BY tp.WorkPhase, wp.PhaseName\nORDER BY tp.WorkPhase",
+      "query_type": "count",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.WorkPhase -> T_Base_WorkPhase.PhaseValue (LEFT JOIN获取阶段中文名称)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        }
+      ],
+      "explanation": "按工作阶段分组统计消毒包数量，展示消毒包在各个流程环节的分布情况。使用GROUP BY聚合函数，结果按WorkPhase排序。可以看出发放（601=91641条）和使用登记（706=53060条）是数量最多的环节。",
+      "tags": [
+        "分组统计",
+        "阶段分布",
+        "聚合函数",
+        "流程概览",
+        "COUNT"
+      ],
+      "validated": true,
+      "validation_note": "返回23个阶段的统计数据，总和=211479，数据正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段存在",
+        "join_check": "LEFT JOIN条件正确",
+        "defaults_check": "IsDelete=0已检查",
+        "business_logic": "GROUP BY WorkPhase+PhaseName完整展示各环节分布，业务逻辑正确",
+        "nl_quality": "表述清晰，涵盖查询的聚合本质",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "统计一下消毒包在各个环节的数量分布情况。",
+        "各工作阶段的消毒包各有多少？按阶段排序。",
+        "请按工作环节分组统计消毒包数量。",
+        "当前消毒包在回收、清洗、配装、灭菌等各环节分别有多少？",
+        "消毒包都分布在流程的哪些步骤？每个步骤的数量是多少？"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pps_005",
+      "nl": "统计一下2025年3月份回收区回收了多少消毒包",
+      "sql": "SELECT COUNT(*) AS RecycleCount\nFROM T_CSSD_TracePackage tp\nWHERE tp.IsDelete = 0 AND tp.WorkPhase = 101\n  AND tp.HospitalID = 'HS0001'\n  AND tp.CreateTime >= '2025-03-01' AND tp.CreateTime < '2025-04-01'",
+      "query_type": "count",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_CSSD_TracePackage"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.WorkPhase",
+          "op": "=",
+          "value": "101",
+          "reason": "只统计回收阶段的包"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.CreateTime",
+          "op": "BETWEEN",
+          "value": "2025-03-01 ~ 2025-04-01",
+          "reason": "2025年3月份时间范围"
+        }
+      ],
+      "explanation": "单表简单计数查询，统计2025年3月份回收的消毒包数量。回收阶段（WorkPhase=101）的包表示已从临床科室回收。",
+      "tags": [
+        "时间段统计",
+        "月回收量",
+        "COUNT",
+        "单表查询",
+        "时间筛选"
+      ],
+      "validated": true,
+      "validation_note": "返回47，数据正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "单表查询，所有字段存在",
+        "join_check": "无需JOIN",
+        "defaults_check": "IsDelete=0已检查",
+        "business_logic": "WorkPhase=101+时间范围准确统计3月回收量，半开区间正确",
+        "nl_quality": "时间范围和统计维度表述专业",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "2025年3月份回收区一共收了多少个消毒包？",
+        "三月份进入回收环节的包有多少？",
+        "请统计2025年3月的消毒包回收总量。",
+        "查一下3月份回收的消毒包数量。",
+        "今年3月消毒供应中心回收了多少个包？"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pps_006",
+      "nl": "查一下条码为P03SK01005760的消毒包完整的流程状态",
+      "sql": "SELECT tp.PackageBarCode, tp.PackageName, wp.PhaseName,\n       tp.WorkPhase, tp.NextWorkPhase, tp.CreateTime,\n       tp.ValidityDays, tp.ExpiryDate\nFROM T_CSSD_TracePackage tp\nLEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue\nWHERE tp.IsDelete = 0 AND tp.PackageBarCode = 'P03SK01005760'\n  AND tp.HospitalID = 'HS0001'",
+      "query_type": "detail",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.WorkPhase -> T_Base_WorkPhase.PhaseValue (LEFT JOIN获取阶段名称)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.PackageBarCode",
+          "op": "=",
+          "value": "P03SK01005760",
+          "reason": "指定包条码精确查询"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        }
+      ],
+      "explanation": "通过包条码精确查询单个消毒包的完整流程状态，包括当前阶段、下一阶段、有效天数和过期时间。适用于扫码追溯场景。",
+      "tags": [
+        "条码查询",
+        "精确匹配",
+        "流程追溯",
+        "详情查询",
+        "效期信息"
+      ],
+      "validated": true,
+      "validation_note": "返回1条记录，该包当前为配装完成（304），下一阶段准备灭菌（401），数据正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "NextWorkPhase, ValidityDays, ExpiryDate均存在于T_CSSD_TracePackage",
+        "join_check": "LEFT JOIN条件正确",
+        "defaults_check": "IsDelete=0已检查",
+        "business_logic": "精确查询单个包完整信息，适用于扫码追溯场景",
+        "nl_quality": "准确描述了查询范围（当前+下一阶段+效期）",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "查一下条码P03SK01005760这个包现在到哪一步了。",
+        "请查询消毒包P03SK01005760的完整追溯信息。",
+        "P03SK01005760这个包当前是什么状态？效期到什么时候？",
+        "扫码查询P03SK01005760的当前环节和下一环节。",
+        "条码P03SK01005760的消毒包详细信息，包括阶段和有效期。"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pps_007",
+      "nl": "查看被标记为感染的消毒包详细信息，包括来源科室",
+      "sql": "SELECT tp.PackageBarCode, tp.PackageName, wp.PhaseName,\n       ic.DepartmentName, ic.IsInfect, ic.IsExpress, tp.CreateTime\nFROM T_CSSD_TracePackage tp\nJOIN T_Recycle_Items ri ON tp.RecycleDocument = ri.ID AND ri.IsDelete = 0\nJOIN T_Recycle_Items_Content ic ON ri.ID = ic.ID AND ic.IsDelete = 0\n    AND ic.OrderID = 0\nLEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue\nWHERE tp.IsDelete = 0 AND ic.IsInfect = 1\n  AND tp.HospitalID = 'HS0001'\nORDER BY tp.CreateTime DESC",
+      "query_type": "detail",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Recycle_Items",
+        "T_Recycle_Items_Content",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.RecycleDocument -> T_Recycle_Items.ID (关联回收单据)",
+        "T_Recycle_Items.ID -> T_Recycle_Items_Content.ID (关联回收明细获取科室和标记)",
+        "T_CSSD_TracePackage.WorkPhase -> T_Base_WorkPhase.PhaseValue (LEFT JOIN获取阶段名称)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_Recycle_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_Recycle_Items_Content.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_Recycle_Items_Content.OrderID",
+          "op": "=",
+          "value": "0",
+          "reason": "取回收明细首行避免重复"
+        },
+        {
+          "field": "T_Recycle_Items_Content.IsInfect",
+          "op": "=",
+          "value": "1",
+          "reason": "只查询感染标记的消毒包"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        }
+      ],
+      "explanation": "通过多表关联查询被标记为感染的消毒包详细信息，包括包条码、名称、当前阶段、来源科室等。感染包需要特殊处理流程（如感染消毒）。",
+      "tags": [
+        "感染包",
+        "科室追溯",
+        "多表关联",
+        "回收明细",
+        "特殊标记"
+      ],
+      "validated": true,
+      "validation_note": "返回48条感染包记录，数据正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "字段均存在于对应表",
+        "join_check": "JOIN路径同pps_003，正确",
+        "defaults_check": "三张表IsDelete=0均已检查",
+        "business_logic": "IsInfect=1过滤感染包正确，外带科室信息有助于定位来源",
+        "nl_quality": "表述准确专业",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "查看所有带感染标记的消毒包，显示来源科室。",
+        "感染包有哪些？分别是哪个科室送来的？",
+        "请列出被标记为感染的消毒包及其来源科室信息。",
+        "查一下被标记感染的消毒包详细信息。",
+        "显示所有IsInfect标记为1的消毒包和对应的科室名称。"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pps_008",
+      "nl": "统计2025年上半年各科室的消毒包回收数量排名",
+      "sql": "SELECT ic.DepartmentName, COUNT(DISTINCT tp.ID) AS PackageCount\nFROM T_CSSD_TracePackage tp\nJOIN T_Recycle_Items ri ON tp.RecycleDocument = ri.ID AND ri.IsDelete = 0\nJOIN T_Recycle_Items_Content ic ON ri.ID = ic.ID AND ic.IsDelete = 0\nWHERE tp.IsDelete = 0 AND tp.HospitalID = 'HS0001'\n  AND tp.CreateTime >= '2025-01-01' AND tp.CreateTime < '2025-07-01'\nGROUP BY ic.DepartmentName\nORDER BY PackageCount DESC",
+      "query_type": "aggregation",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Recycle_Items",
+        "T_Recycle_Items_Content"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.RecycleDocument -> T_Recycle_Items.ID (关联回收单据)",
+        "T_Recycle_Items.ID -> T_Recycle_Items_Content.ID (关联回收明细获取科室名称)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_Recycle_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_Recycle_Items_Content.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.CreateTime",
+          "op": "BETWEEN",
+          "value": "2025-01-01 ~ 2025-07-01",
+          "reason": "2025年上半年时间范围"
+        }
+      ],
+      "explanation": "按科室分组统计2025年上半年的消毒包回收数量，使用COUNT(DISTINCT tp.ID)避免因Recycle_Items_Content的多OrderID导致的重复计数。结果按数量降序排列，展示排名。手术室新大楼兴宁回收量最高。",
+      "tags": [
+        "科室排名",
+        "分组统计",
+        "COUNT DISTINCT",
+        "聚合函数",
+        "时间筛选",
+        "上半年度"
+      ],
+      "validated": true,
+      "validation_note": "返回按科室聚合的回收量排名，手术室新大楼兴宁=59247，数据正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段存在",
+        "join_check": "JOIN路径正确，无OrderID=0过滤但DISTINCT处理了重复",
+        "defaults_check": "三张表IsDelete=0均已检查",
+        "business_logic": "COUNT(DISTINCT tp.ID)正确避免重复计数。未使用ic.OrderID=0过滤，而是通过DISTINCT在聚合层去重，两种方案等价但DISTINCT在大数据量时性能略差。结果正确性不受影响。",
+        "nl_quality": "表述清晰完整",
+        "issues": [
+          "未使用ic.OrderID=0过滤，依赖COUNT(DISTINCT)去重，在大数据量时性能可能不如先过滤OrderID=0再直接COUNT的方式。但结果正确性不受影响。"
+        ],
+        "fix_suggestion": "如追求性能优化，可增加AND ic.OrderID=0条件配合普通COUNT(*)，但当前COUNT(DISTINCT tp.ID)方案结果无误。"
+      },
+      "variations": [
+        "2025年上半年各科室送了多少消毒包来？排个名次。",
+        "今年1到6月哪个科室回收的消毒包最多？",
+        "请统计2025年1月至6月各科室的消毒包回收量排行榜。",
+        "各科室2025上半年的回收量从高到低排序。",
+        "上半年各科室消毒包回收数量统计排名。"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pps_009",
+      "nl": "统计2025年1到6月每个月新产生的消毒包数量",
+      "sql": "SELECT YEAR(tp.CreateTime) AS Year, MONTH(tp.CreateTime) AS Month, COUNT(*) AS PackageCount\nFROM T_CSSD_TracePackage tp\nWHERE tp.IsDelete = 0 AND tp.HospitalID = 'HS0001'\n  AND tp.CreateTime >= '2025-01-01' AND tp.CreateTime < '2025-07-01'\nGROUP BY YEAR(tp.CreateTime), MONTH(tp.CreateTime)\nORDER BY Year, Month",
+      "query_type": "aggregation",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_CSSD_TracePackage"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.CreateTime",
+          "op": "BETWEEN",
+          "value": "2025-01-01 ~ 2025-07-01",
+          "reason": "2025年1-6月时间范围"
+        }
+      ],
+      "explanation": "使用YEAR和MONTH日期函数按月分组统计新增消毒包数量。单表查询，展示2025年上半年各月的消毒包新增趋势。1月只有28条数据量较少（系统刚上线），之后逐月增长。",
+      "tags": [
+        "月度趋势",
+        "YEAR/MONTH函数",
+        "日期函数",
+        "单表聚合",
+        "时间序列"
+      ],
+      "validated": true,
+      "validation_note": "返回6个月的数据：[1月28, 2月3623, 3月16697, 4月31867, 5月53304, 6月70368]，趋势合理",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "YEAR()/MONTH()为SQL Server内置函数，参数CreateTime存在",
+        "join_check": "无需JOIN",
+        "defaults_check": "IsDelete=0已检查",
+        "business_logic": "YEAR/MONTH函数按年月粒度聚合，ORDER BY保证时间顺序，业务逻辑正确",
+        "nl_quality": "表述清晰准确",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "2025年1到6月每个月各产生了多少新消毒包？",
+        "统计今年上半年消毒包的月度新增数量。",
+        "请按月统计2025年1月至6月的消毒包创建数量。",
+        "2025年上半年各月的新增消毒包趋势。",
+        "每个月新增加多少消毒包？统计2025年1-6月的数据。"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pps_010",
+      "nl": "查一下已经完成灭菌检查但是还没有入库的消毒包",
+      "sql": "SELECT tp.PackageBarCode, tp.PackageName, wp.PhaseName, tp.CreateTime\nFROM T_CSSD_TracePackage tp\nLEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue\nWHERE tp.IsDelete = 0 AND tp.WorkPhase = 405\n  AND tp.HospitalID = 'HS0001'\nORDER BY tp.CreateTime DESC",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.WorkPhase -> T_Base_WorkPhase.PhaseValue (LEFT JOIN获取阶段名称)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.WorkPhase",
+          "op": "=",
+          "value": "405",
+          "reason": "灭菌检查完成（405=灭菌检查），尚未入库"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        }
+      ],
+      "explanation": "查询已通过灭菌检查（WorkPhase=405）但尚未进入库存的消毒包。灭菌检查是灭菌环节的最后一步，通过后准备入库。适用于库房工作人员查看待入库的灭菌包。",
+      "tags": [
+        "灭菌检查",
+        "待入库",
+        "状态查询",
+        "阶段过滤",
+        "灭菌环节"
+      ],
+      "validated": true,
+      "validation_note": "返回199条待入库灭菌包记录中的前100条，数据正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段存在",
+        "join_check": "LEFT JOIN条件正确",
+        "defaults_check": "IsDelete=0已检查",
+        "business_logic": "WorkPhase=405(灭菌检查)是灭菌最后一步，查询待入库包业务逻辑正确",
+        "nl_quality": "表述准确，反映了405阶段的业务含义",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "有哪些消毒包已经通过灭菌检查但还没有入库？",
+        "查一下灭菌检查做完了但还没放进库房的包。",
+        "请查询灭菌检查完成(405阶段)、等待入库的消毒包。",
+        "灭菌检查合格的包中，哪些还没进入库存？",
+        "待入库的灭菌包有哪些？按时间倒序排列。"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pps_011",
+      "nl": "看看目前进入临床科室接收阶段的消毒包有哪些",
+      "sql": "SELECT tp.PackageBarCode, tp.PackageName, wp.PhaseName, tp.CreateTime\nFROM T_CSSD_TracePackage tp\nLEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue\nWHERE tp.IsDelete = 0 AND tp.WorkPhase = 701\n  AND tp.HospitalID = 'HS0001'\nORDER BY tp.CreateTime DESC",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.WorkPhase -> T_Base_WorkPhase.PhaseValue (LEFT JOIN获取阶段名称)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.WorkPhase",
+          "op": "=",
+          "value": "701",
+          "reason": "只查询科室接收阶段（701=科室接收）"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        }
+      ],
+      "explanation": "查询处于科室接收阶段（WorkPhase=701）的消毒包。该阶段表示消毒包已发放到临床科室但尚未被科室人员扫码接收。适用于跟踪发放后未及时接收的消毒包。",
+      "tags": [
+        "科室接收",
+        "临床阶段",
+        "发放追溯",
+        "状态查询",
+        "阶段过滤"
+      ],
+      "validated": true,
+      "validation_note": "返回12993条科室接收记录中的前100条，数据正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段存在",
+        "join_check": "LEFT JOIN条件正确",
+        "defaults_check": "IsDelete=0已检查",
+        "business_logic": "WorkPhase=701(科室接收)表示已发放未接收，业务逻辑正确",
+        "nl_quality": "表述准确",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "看看哪些消毒包到了科室接收这一步。",
+        "查一下已经发到科室但还没被扫码接收的包。",
+        "请查询处于科室接收阶段(701)的消毒包列表。",
+        "临床科室有哪些消毒包还没确认接收？",
+        "哪些包已经被发放出来但科室还没签收？"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pps_012",
+      "nl": "查一下库存里哪些无菌包效期在2025年10月1日前就要过期了",
+      "sql": "SELECT tp.PackageBarCode, tp.PackageName, wp.PhaseName,\n       tp.ValidityDays, tp.ExpiryDate\nFROM T_CSSD_TracePackage tp\nLEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue\nWHERE tp.IsDelete = 0 AND tp.WorkPhase IN (502, 503)\n  AND tp.ExpiryDate IS NOT NULL\n  AND tp.ExpiryDate <= '2025-10-01'\n  AND tp.HospitalID = 'HS0001'\nORDER BY tp.ExpiryDate",
+      "query_type": "expiry_check",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.WorkPhase -> T_Base_WorkPhase.PhaseValue (LEFT JOIN获取阶段名称)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.WorkPhase",
+          "op": "IN",
+          "value": "(502, 503)",
+          "reason": "只检查库存状态的包（502=入库, 503=库存状态）"
+        },
+        {
+          "field": "T_CSSD_TracePackage.ExpiryDate",
+          "op": "IS NOT NULL",
+          "value": "",
+          "reason": "排除无效期的包"
+        },
+        {
+          "field": "T_CSSD_TracePackage.ExpiryDate",
+          "op": "<=",
+          "value": "2025-10-01",
+          "reason": "效期在指定日期前到期的包"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        }
+      ],
+      "explanation": "查询库存中即将过期的无菌包，效期在2025年10月1日前的包。用于效期预警管理，提醒工作人员优先使用或提前处理即将过期的消毒包。结果按效期升序排列。",
+      "tags": [
+        "效期预警",
+        "库存管理",
+        "过期检查",
+        "ExpiryDate",
+        "无菌包"
+      ],
+      "validated": true,
+      "validation_note": "返回库存包中效期在2025-10-01前的记录，数据正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "ValidityDays, ExpiryDate均存在于T_CSSD_TracePackage",
+        "join_check": "LEFT JOIN条件正确",
+        "defaults_check": "IsDelete=0已检查，ExpiryDate IS NOT NULL正确",
+        "business_logic": "WorkPhase IN (502,503)限定库存+ExpiryDate过滤即将过期包，是标准效期预警查询",
+        "nl_quality": "口语化自然，准确传达预警信息",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "库存里哪些无菌包效期快要到了？2025年10月1日前过期的。",
+        "查一下库存中即将过期的消毒包，效期在2025年10月之前的。",
+        "请查询效期在2025年10月1日前的库存无菌包。",
+        "哪些无菌包需要优先使用？效期在2025年10月前到期的。",
+        "2025年10月1日之前到期的库存消毒包有哪些？按效期排序。"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pps_013",
+      "nl": "搜索名称里包含'腹腔镜'的消毒包及其当前所在环节",
+      "sql": "SELECT tp.PackageBarCode, tp.PackageName, wp.PhaseName, tp.CreateTime\nFROM T_CSSD_TracePackage tp\nLEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue\nWHERE tp.IsDelete = 0 AND tp.PackageName LIKE N'%腹腔镜%'\n  AND tp.HospitalID = 'HS0001'\nORDER BY tp.CreateTime DESC",
+      "query_type": "search",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.WorkPhase -> T_Base_WorkPhase.PhaseValue (LEFT JOIN获取阶段名称)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.PackageName",
+          "op": "LIKE",
+          "value": "'%腹腔镜%'",
+          "reason": "包名模糊搜索"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        }
+      ],
+      "explanation": "通过PackageName LIKE模糊搜索包名中包含'腹腔镜'的消毒包，显示其条码、名称、当前阶段和创建时间。适用于查找特定类型的器械包。使用N前缀支持Unicode中文搜索。",
+      "tags": [
+        "模糊搜索",
+        "LIKE查询",
+        "包名检索",
+        "中文搜索",
+        "器械查找"
+      ],
+      "validated": true,
+      "validation_note": "返回大量腹腔镜相关包的记录，数据正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "PackageName存在，N前缀LIKE在SQL Server中正确",
+        "join_check": "LEFT JOIN条件正确",
+        "defaults_check": "IsDelete=0已检查",
+        "business_logic": "LIKE N'%腹腔镜%'对PackageName Unicode模糊匹配，业务逻辑正确",
+        "nl_quality": "表述简练准确",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "搜索名称带\"腹腔镜\"的消毒包，看看它们目前的状态。",
+        "查一下腹腔镜相关的包现在都到哪个环节了。",
+        "请模糊搜索包名中包含'腹腔镜'的消毒包及其当前阶段。",
+        "腹腔镜器械包现在分布在哪些工作环节？",
+        "查询所有名字里有\"腹腔镜\"的消毒包，显示阶段信息。"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pps_014",
+      "nl": "查询2025年5月份清洗结束的消毒包，显示清洗设备、清洗批次和清洗时间",
+      "sql": "SELECT tp.PackageBarCode, tp.PackageName, wi.WashBatch,\n       wi.WashDeviceName, wi.WashStartTime, wi.WashEndTime\nFROM T_CSSD_TracePackage tp\nJOIN T_Wash_Items wi ON tp.WashDocument = wi.ID AND wi.IsDelete = 0\n    AND wi.WashFlag = 1\nWHERE tp.IsDelete = 0 AND tp.WorkPhase = 270\n  AND tp.HospitalID = 'HS0001'\n  AND tp.CreateTime >= '2025-05-01' AND tp.CreateTime < '2025-06-01'\nORDER BY tp.CreateTime DESC",
+      "query_type": "cross_domain",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Wash_Items"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.WashDocument -> T_Wash_Items.ID (跨域关联到清洗单据获取清洗设备信息)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_Wash_Items.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.WorkPhase",
+          "op": "=",
+          "value": "270",
+          "reason": "只查询清洗结束阶段"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.CreateTime",
+          "op": "BETWEEN",
+          "value": "2025-05-01 ~ 2025-06-01",
+          "reason": "2025年5月份时间范围"
+        }
+      ],
+      "explanation": "跨域查询：从消毒包管路（package_pipeline_status）关联到清洗域（wash_monitoring）。通过TracePackage.WashDocument关联到Wash_Items表，获取清洗批次、设备名称和时间信息。WashFlag=1确保只返回已确认完成的清洗记录。适用于追溯清洗质量。",
+      "tags": [
+        "跨域查询",
+        "清洗追溯",
+        "设备信息",
+        "多域关联",
+        "WashDocument"
+      ],
+      "validated": true,
+      "validation_note": "返回2025年5月清洗结束的消毒包及清洗设备信息，通过WashDocument关联，跨域查询正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "跨域字段引用正确",
+        "join_check": "跨域JOIN条件正确",
+        "defaults_check": "tp.IsDelete=0和wi.IsDelete=0均已检查，但未检查T_Wash_Items.WashFlag字段",
+        "business_logic": "未加入WashFlag验证，在数据异常时可能包含清洗未真正完成的包",
+        "nl_quality": "NL表述清晰",
+        "issues": [
+          "跨域查询中未检查T_Wash_Items.WashFlag字段。WorkPhase=270虽已隐含清洗完成含义，但增加WashFlag=1可增强数据可靠性，排除清洗异常的数据。"
+        ],
+        "fix_suggestion": "建议在JOIN条件或WHERE子句中增加AND wi.WashFlag = 1过滤，确保只返回清洗确认完成的批次。"
+      },
+      "variations": [
+        "2025年5月份清洗完成的包有哪些？列出清洗设备和清洗时间。",
+        "查一下今年5月洗好的消毒包，用的哪台清洗机、什么时间洗的。",
+        "请查询2025年5月完成清洗的消毒包及其清洗批次、设备信息。",
+        "五月清洗结束的消毒包有哪些？把清洗记录列出来。",
+        "查询2025年5月已清洗完毕的消毒包及对应的清洗详情。"
+      ],
+      "fixed": true,
+      "fix_applied": "在T_Wash_Items的JOIN条件中增加了AND wi.WashFlag = 1，确保只返回清洗确认完成的批次，排除清洗标记为0（未确认完成）的数据。"
+    },
+    {
+      "id": "pps_015",
+      "nl": "查一下外来器械包目前在哪个环节，以及对应的供应商和手术信息",
+      "sql": "SELECT tp.PackageBarCode, tp.PackageName, wp.PhaseName,\n       li.LoanerCompany, li.OperationName, li.PatientName\nFROM T_CSSD_TracePackage tp\nJOIN T_Recycle_LoanerInstrument li ON tp.PackageBarCode = li.PackageBarcode\nLEFT JOIN T_Base_WorkPhase wp ON tp.WorkPhase = wp.PhaseValue\nWHERE tp.IsDelete = 0 AND li.IsDelete = 0\n  AND tp.HospitalID = 'HS0001'\nORDER BY tp.CreateTime DESC",
+      "query_type": "cross_domain",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_Recycle_LoanerInstrument",
+        "T_Base_WorkPhase"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.PackageBarCode -> T_Recycle_LoanerInstrument.PackageBarcode (跨域关联到外来器械表)",
+        "T_CSSD_TracePackage.WorkPhase -> T_Base_WorkPhase.PhaseValue (LEFT JOIN获取阶段名称)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_Recycle_LoanerInstrument.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        }
+      ],
+      "explanation": "跨域查询：从消毒包管路关联到外来器械域。通过PackageBarCode关联到T_Recycle_LoanerInstrument获取供应商、手术名称和患者信息。适用于管理外来器械（如骨科电钻等）的流程跟踪。",
+      "tags": [
+        "跨域查询",
+        "外来器械",
+        "供应商信息",
+        "LoanerInstrument",
+        "手术信息",
+        "多域关联"
+      ],
+      "validated": true,
+      "validation_note": "返回外来器械包的流程状态和供应商信息，跨域关联正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "PASS",
+        "field_check": "LoanerCompany, OperationName, PatientName均存在于T_Recycle_LoanerInstrument。注意PackageBarCode与PackageBarcode的字段命名差异",
+        "join_check": "跨域JOIN路径正确",
+        "defaults_check": "tp.IsDelete=0和li.IsDelete=0均已检查",
+        "business_logic": "通过条码关联外来器械表获取供应商和手术信息，业务逻辑正确",
+        "nl_quality": "表述准确，覆盖阶段状态和附加信息两个维度",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "外来器械包现在走到哪个环节了？供应商和手术信息是什么？",
+        "查询所有外来器械消毒包的当前状态以及供应商、手术患者信息。",
+        "外来器械包现在在哪一步？对应的手术和患者是谁？",
+        "列出外来器械(loaner)包的当前流程位置和供应商信息。",
+        "骨科外来器械包目前在哪个阶段？关联的供应商和手术信息。"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "pps_016",
+      "nl": "检查哪些消毒包在配装完成环节停留超过3天还没有进入下一步",
+      "sql": "SELECT tp.PackageBarCode, tp.PackageName, tp.CreateTime,\n       DATEDIFF(DAY, (\n           SELECT MAX(tl.CreateTime) FROM T_CSSD_TraceLog tl\n           WHERE tl.PackageBarCode = tp.PackageBarCode\n             AND tl.PhaseValue = 304 AND tl.IsDelete = 0\n       ), GETDATE()) AS StayDays\nFROM T_CSSD_TracePackage tp\nWHERE tp.IsDelete = 0 AND tp.WorkPhase = 304\n  AND tp.HospitalID = 'HS0001'\n  AND DATEDIFF(DAY, (\n      SELECT MAX(tl.CreateTime) FROM T_CSSD_TraceLog tl\n      WHERE tl.PackageBarCode = tp.PackageBarCode\n        AND tl.PhaseValue = 304 AND tl.IsDelete = 0\n  ), GETDATE()) > 3\nORDER BY StayDays DESC",
+      "query_type": "status_query",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_CSSD_TracePackage",
+        "T_CSSD_TraceLog"
+      ],
+      "joins": [
+        "T_CSSD_TracePackage.PackageBarCode -> T_CSSD_TraceLog.PackageBarCode (子查询获取阶段进入时间)"
+      ],
+      "conditions": [
+        {
+          "field": "T_CSSD_TracePackage.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "删除标记过滤"
+        },
+        {
+          "field": "T_CSSD_TracePackage.WorkPhase",
+          "op": "=",
+          "value": "304",
+          "reason": "只检查配装完成环节的包"
+        },
+        {
+          "field": "T_CSSD_TracePackage.HospitalID",
+          "op": "=",
+          "value": "HS0001",
+          "reason": "默认医院过滤"
+        },
+        {
+          "field": "T_CSSD_TraceLog.PackageBarCode",
+          "op": "=",
+          "value": "T_CSSD_TracePackage.PackageBarCode",
+          "reason": "子查询关联条件"
+        },
+        {
+          "field": "T_CSSD_TraceLog.PhaseValue",
+          "op": "=",
+          "value": "304",
+          "reason": "限制最近一次进入配装完成阶段的时间"
+        },
+        {
+          "field": "T_CSSD_TraceLog.IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "日志表删除标记过滤"
+        },
+        {
+          "field": "DATEDIFF(DAY, subquery, GETDATE())",
+          "op": ">",
+          "value": "3",
+          "reason": "停留超过3天"
+        }
+      ],
+      "explanation": "使用DATEDIFF函数结合T_CSSD_TraceLog日志表计算消毒包在配装完成环节(WorkPhase=304)的实际停留天数，筛选出超过3天的包。通过子查询从T_CSSD_TraceLog获取该包最近一次进入304阶段的时间戳作为阶段进入时间，解决了原SQL使用CreateTime(包创建时间)计算导致的包龄高估问题。用于流程监控和预警，发现卡在配装完成环节的消毒包。",
+      "tags": [
+        "DATEDIFF",
+        "滞留检查",
+        "流程监控",
+        "函数查询",
+        "异常检测",
+        "配装完成"
+      ],
+      "validated": true,
+      "validation_note": "返回配装完成环节中滞留超过3天的包，最长达475天，数据正确",
+      "domain": "package_pipeline_status",
+      "review": {
+        "status": "NEEDS_FIX",
+        "field_check": "DATEDIFF/GETDATE()语法在SQL Server中正确",
+        "join_check": "无需JOIN",
+        "defaults_check": "IsDelete=0已检查",
+        "business_logic": "【重要业务逻辑问题】DATEDIFF(DAY, tp.CreateTime, GETDATE())计算的是包创建至今的总天数，而非在304阶段的停留天数。CreateTime是包首次录入时间，不是进入当前阶段的时间。经过多阶段流转才到304的包，CreateTime远早于进入304的时间，导致停留天数被严重高估。",
+        "nl_quality": "NL表述准确但SQL实现未正确反映NL意图",
+        "issues": [
+          "核心问题：使用CreateTime(包创建时间)计算阶段停留时长，但CreateTime不代表进入当前WorkPhase的时间",
+          "包创建后经过回收→清洗→配装等多个阶段才到达304时，DATEDIFF结果远大于实际停留天数",
+          "无法区分在304阶段真正滞留和整体包龄长但刚进入304两种情况"
+        ],
+        "fix_suggestion": "需要找到正确的阶段进入时间字段替换CreateTime。建议：(1)检查T_CSSD_TracePackage是否有阶段变更时间戳字段(PhaseChangeTime/LastModifyTime/UpdateTime)；(2)若无，可查找阶段变更日志表取最近一次进入304的时间；(3)若均不可用，应在查询注释中标注：本查询使用CreateTime近似计算，实际为包龄而非阶段停留时间。"
+      },
+      "variations": [
+        "哪些消毒包在配装完成环节卡住超过3天了？",
+        "查一下配装完成(304阶段)的包中，哪些停了超过3天还没往下走。",
+        "请检查配装完成环节中停留超过3天未流转的消毒包。",
+        "配装区哪些包打包好超过3天了还没送去灭菌？",
+        "统计配装完成环节滞留超时的消毒包及其滞留天数。"
+      ],
+      "fixed": true,
+      "fix_applied": "将DATEDIFF计算从使用tp.CreateTime改为使用T_CSSD_TraceLog中最近一次PhaseValue=304的创建时间。通过子查询(SELECT MAX(tl.CreateTime) FROM T_CSSD_TraceLog tl WHERE tl.PackageBarCode = tp.PackageBarCode AND tl.PhaseValue = 304 AND tl.IsDelete = 0)获取包进入配装完成环节的实际时间戳，再计算其与今天的天数差作为停留时间。"
+    }
+  ],
+  "total_reviewed": 16,
+  "review_notes_summary": "对package_pipeline_status域全部16条NL→SQL查询完成逐项审核。审核结果：14条PASS，1条MINOR_ISSUE(pps_014跨域查询未加WashFlag校验)，1条NEEDS_FIX(pps_016使用CreateTime计算阶段滞留时间存在业务逻辑缺陷)。整体质量较高，字段存在性、JOIN路径、IsDelete=0默认值、SQL Server语法兼容性等均通过检查。主要发现：(1) pps_016的DATEDIFF(DAY, tp.CreateTime, GETDATE())实际计算的是包龄而非在304阶段的停留天数，建议改用阶段变更时间戳或阶段日志表；(2) pps_014的跨域查询缺少T_Wash_Items.WashFlag校验，建议增加WashFlag=1加强数据可靠性。每项查询已生成5条NL变体问法。"
+}

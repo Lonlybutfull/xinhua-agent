@@ -1,0 +1,727 @@
+{
+  "domain": "application_requests",
+  "generated_count": 12,
+  "queries": [
+    {
+      "id": "app_req_001",
+      "nl": "查一下2025年3月份手术室一兴宁的常规请领有哪些",
+      "sql": "SELECT ai.ID, ai.ApplyDepartmentName, ai.ApplyUserName, ai.ApplyTime, b.BillTypeName\nFROM T_Apply_Items ai\nLEFT JOIN T_Base_BillType b ON ai.ApplyType = b.ID\nWHERE ai.IsDelete = 0\n  AND ai.ApplyDepartmentName = N'手术室一兴宁'\n  AND ai.ApplyType = 'BT01'\n  AND ai.CreateTime >= '2025-03-01' AND ai.CreateTime < '2025-04-01'\nORDER BY ai.CreateTime DESC",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Apply_Items",
+        "T_Base_BillType"
+      ],
+      "joins": [
+        "T_Apply_Items.ApplyType = T_Base_BillType.ID"
+      ],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "ApplyDepartmentName",
+          "op": "=",
+          "value": "手术室一兴宁",
+          "reason": "指定科室"
+        },
+        {
+          "field": "ApplyType",
+          "op": "=",
+          "value": "BT01",
+          "reason": "常规请领类型"
+        },
+        {
+          "field": "CreateTime",
+          "op": "BETWEEN",
+          "value": "2025-03-01 ~ 2025-04-01",
+          "reason": "3月份时间范围"
+        }
+      ],
+      "explanation": "查询指定科室在3月份的常规请领单据列表，关联单据类型表获取类型名称，按时间倒序排列",
+      "tags": [
+        "时间筛选",
+        "科室条件",
+        "单据类型",
+        "常规请领",
+        "列表查询"
+      ],
+      "validated": true,
+      "validation_note": "Returned 76 rows",
+      "domain": "application_requests",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段在对应表中存在。T_Apply_Items含ID/ApplyDepartmentName/ApplyUserName/ApplyTime/ApplyType/CreateTime/IsDelete，T_Base_BillType含ID/BillTypeName。",
+        "join_check": "T_Apply_Items.ApplyType = T_Base_BillType.ID 关联正确，ApplyType存储BT01等代码值，与BillType字典表主键匹配。",
+        "defaults_check": "使用了IsDelete=0过滤已删除数据。未过滤b.IsDelete=0，但字典表极少删除，影响轻微。",
+        "business_logic": "BT01对应\"常规请领\"(T_Base_BillType中BillTypeName)，与NL语义一致。CreateTime范围精确覆盖3月整月。科室名\"手术室一兴宁\"与数据中ApplyDepartmentName一致。",
+        "nl_quality": "口语化自然，符合医院工作人员日常查询习惯。\"查一下\"开头，包含科室+月份+类型三个维度。",
+        "issues": [
+          "未对T_Base_BillType做IsDelete=0过滤，如字典记录被软删除则BillTypeName为NULL"
+        ],
+        "fix_suggestion": "如需更严谨，可在LEFT JOIN条件或WHERE中加 AND (b.IsDelete = 0 OR b.ID IS NULL)"
+      },
+      "variations": [
+        "手术室一兴宁今年3月份申领了哪些常规器械包",
+        "帮我调取2025年3月手术室一兴宁的常规请领清单",
+        "2025-03，手术室一兴宁，常规请领，有哪些单子",
+        "请列出2025年3月1日至3月31日期间手术室一兴宁提交的常规请领记录",
+        "查一下三月份手术室一兴宁的请领记录，只看常规请领的"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "app_req_002",
+      "nl": "2025年6月份各科室的新增领用记录有哪些",
+      "sql": "SELECT ID, ApplyDepartmentName, ApplyUserName, ApplyTime\nFROM T_Apply_Items\nWHERE IsDelete = 0\n  AND ApplyType = 'BT06'\n  AND CreateTime >= '2025-06-01' AND CreateTime < '2025-07-01'\nORDER BY ApplyDepartmentName, CreateTime DESC",
+      "query_type": "list",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Apply_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "ApplyType",
+          "op": "=",
+          "value": "BT06",
+          "reason": "新增领用类型"
+        },
+        {
+          "field": "CreateTime",
+          "op": "BETWEEN",
+          "value": "2025-06-01 ~ 2025-07-01",
+          "reason": "6月份时间范围"
+        }
+      ],
+      "explanation": "查询2025年6月份所有科室的新增领用记录，按科室名称和创建时间排序",
+      "tags": [
+        "时间筛选",
+        "单据类型",
+        "新增领用",
+        "列表查询"
+      ],
+      "validated": true,
+      "validation_note": "Returned 52 rows",
+      "domain": "application_requests",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段在T_Apply_Items中存在：ID/ApplyDepartmentName/ApplyUserName/ApplyTime/CreateTime/IsDelete/ApplyType。",
+        "join_check": "无需JOIN，单表查询。",
+        "defaults_check": "IsDelete=0已包含。",
+        "business_logic": "BT06对应\"新增领用\"，是T_Apply_Items中已验证的ApplyType值。排序按科室+时间倒序合理。",
+        "nl_quality": "简洁明确，\"各科室\"体现了不限定科室范围的意图。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "6月份各科室的新增申领记录有哪些",
+        "2025年6月，哪些科室做了新增领用，列出来看看",
+        "查一下今年6月各科室的新增领用单",
+        "我想看2025年6月份各科室提交的新增领用明细",
+        "六月份各科室新增领用了哪些东西，帮我拉个清单"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "app_req_003",
+      "nl": "统计2025年6月份一共有多少条申领记录",
+      "sql": "SELECT COUNT(*) AS TotalApplyCount\nFROM T_Apply_Items\nWHERE IsDelete = 0\n  AND CreateTime >= '2025-06-01' AND CreateTime < '2025-07-01'",
+      "query_type": "count",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Apply_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "CreateTime",
+          "op": "BETWEEN",
+          "value": "2025-06-01 ~ 2025-07-01",
+          "reason": "6月份时间范围"
+        }
+      ],
+      "explanation": "统计2025年6月份申领单据总数，使用COUNT聚合函数",
+      "tags": [
+        "时间筛选",
+        "月度统计",
+        "申领总量",
+        "计数统计"
+      ],
+      "validated": true,
+      "validation_note": "Total: 4772",
+      "domain": "application_requests",
+      "review": {
+        "status": "PASS",
+        "field_check": "COUNT(*)无字段依赖，CreateTime和IsDelete均存在。",
+        "join_check": "无需JOIN。",
+        "defaults_check": "IsDelete=0已包含。",
+        "business_logic": "统计所有类型申领单总数，与NL\"申领记录\"语义一致。精确覆盖6月整月。",
+        "nl_quality": "自然口语化，\"一共有多少条\"是典型的数据统计询问方式。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "2025年6月总共有多少条申领记录",
+        "统计一下今年6月份申领单的总数",
+        "六月份一共提交了多少份申领单",
+        "我想知道2025年6月申领记录的总量",
+        "2025年6月份全院申领了多少单"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "app_req_004",
+      "nl": "统计各科室各种申领类型的数量分布",
+      "sql": "SELECT ai.ApplyDepartmentName, b.BillTypeName, COUNT(*) AS ApplyCount\nFROM T_Apply_Items ai\nLEFT JOIN T_Base_BillType b ON ai.ApplyType = b.ID\nWHERE ai.IsDelete = 0 AND ai.ApplyDepartmentName != ''\nGROUP BY ai.ApplyDepartmentName, b.BillTypeName\nORDER BY ApplyCount DESC",
+      "query_type": "count",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Apply_Items",
+        "T_Base_BillType"
+      ],
+      "joins": [
+        "T_Apply_Items.ApplyType = T_Base_BillType.ID"
+      ],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "ApplyDepartmentName",
+          "op": "!=",
+          "value": "空字符串",
+          "reason": "排除无科室记录"
+        }
+      ],
+      "explanation": "按科室和申领类型分组统计单据数量，展示各科室各类申领的分布情况",
+      "tags": [
+        "科室条件",
+        "单据类型",
+        "分组统计",
+        "计数统计"
+      ],
+      "validated": true,
+      "validation_note": "Returned 100+ rows",
+      "domain": "application_requests",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段存在：T_Apply_Items.ApplyDepartmentName/ApplyType/IsDelete，T_Base_BillType.ID/BillTypeName。",
+        "join_check": "LEFT JOIN条件正确。使用LEFT JOIN而非INNER JOIN确保ApplyType无匹配时仍计入(显示NULL类型名)。",
+        "defaults_check": "IsDelete=0已包含。排除了空科室名记录。",
+        "business_logic": "GROUP BY科室+类型分组合理，ORDER BY数量倒序便于查看热门科室和类型。COUNT(*)统计单据头数量正确。",
+        "nl_quality": "明确描述统计维度和意图，\"数量分布\"是管理报表常用术语。",
+        "issues": [
+          "未过滤T_Base_BillType的IsDelete=0，字典很少删除但理论上可改善"
+        ],
+        "fix_suggestion": "如需更严谨可加 AND (b.IsDelete = 0 OR b.ID IS NULL) 防止已删除类型影响分组"
+      },
+      "variations": [
+        "各科室不同申领类型分别有多少单",
+        "按科室和申领类型做个统计，看看数量分布",
+        "每个科室各种请领类型的单子数量",
+        "统计各科室不同申领类别的单据分布情况",
+        "各科室申领类型分布统计报表"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "app_req_005",
+      "nl": "查看2025年第二季度各科室的申领明细",
+      "sql": "SELECT ai.ID, ai.ApplyDepartmentName, ai.ApplyTime, b.BillTypeName,\n       ac.ItemName, ac.ApplyNumber, ac.DistributeNumber\nFROM T_Apply_Items ai\nJOIN T_Apply_Items_Content ac ON ai.ID = ac.ID\nLEFT JOIN T_Base_BillType b ON ai.ApplyType = b.ID\nWHERE ai.IsDelete = 0 AND ac.IsDelete = 0\n  AND ai.CreateTime >= '2025-04-01' AND ai.CreateTime < '2025-07-01'\nORDER BY ai.ApplyDepartmentName, ai.CreateTime DESC",
+      "query_type": "list",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Apply_Items",
+        "T_Apply_Items_Content",
+        "T_Base_BillType"
+      ],
+      "joins": [
+        "T_Apply_Items.ID = T_Apply_Items_Content.ID",
+        "T_Apply_Items.ApplyType = T_Base_BillType.ID"
+      ],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0 (两表)",
+          "reason": "主表和明细表软删除过滤"
+        },
+        {
+          "field": "CreateTime",
+          "op": "BETWEEN",
+          "value": "2025-04-01 ~ 2025-07-01",
+          "reason": "第二季度时间范围"
+        }
+      ],
+      "explanation": "查询2025年第二季度所有申领单的明细数据，含物品名称、申领数量、已发放数量，关联单据类型名称，按科室和时间排序",
+      "tags": [
+        "时间筛选",
+        "科室条件",
+        "申领明细",
+        "季度统计",
+        "多表关联"
+      ],
+      "validated": true,
+      "validation_note": "Returned 100+ rows",
+      "domain": "application_requests",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段存在。特别注意：T_Apply_Items_Content含ItemName/ApplyNumber/DistributeNumber(ID关联主表)，T_Base_PackageInfo不含这些字段，查询正确访问了Content表。",
+        "join_check": "T_Apply_Items.ID = T_Apply_Items_Content.ID 正确(ID是Content表指向主表的外键)。T_Apply_Items.ApplyType = T_Base_BillType.ID 正确。使用INNER JOIN关联Content表确保只有有明细的单据返回。",
+        "defaults_check": "主表和明细表的IsDelete=0均已包含，正确。",
+        "business_logic": "第二季度(4-6月)时间范围精确。Inner JOIN Content表获取明细行，\"申领明细\"语义准确。不需过滤空科室，因为NL\"各科室\"包括所有。",
+        "nl_quality": "表达清晰明了，\"查看...申领明细\"是标准的列表查询表述。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "今年第二季度各科室申领了哪些东西，明细列出来",
+        "2025年4月到6月各科室的申领物品明细",
+        "二季度各科室申领清单，带物品名称和数量",
+        "我想查看2025年第二季度所有科室的申领记录明细，包括申领了什么物品、数量多少",
+        "第二季度各科室请领详细清单"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "app_req_006",
+      "nl": "查看申领单1242215100417396736的完整详情",
+      "sql": "SELECT ai.ID, ai.ApplyDepartmentName, ai.ApplyUserName, ai.ApplyTime,\n       b.BillTypeName, ai.DistributeState, ai.RecycleState, ai.ReceiveState,\n       ac.OrderID, ac.ItemName, ac.ApplyNumber, ac.DistributeNumber,\n       p.PackageTypeName, p.SterilizedModeName\nFROM T_Apply_Items ai\nJOIN T_Apply_Items_Content ac ON ai.ID = ac.ID\nLEFT JOIN T_Base_BillType b ON ai.ApplyType = b.ID\nLEFT JOIN T_Base_PackageInfo p ON ac.ItemID = p.ID\nWHERE ai.IsDelete = 0 AND ac.IsDelete = 0\n  AND ai.ID = 1242215100417396736\nORDER BY ac.OrderID",
+      "query_type": "detail",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Apply_Items",
+        "T_Apply_Items_Content",
+        "T_Base_BillType",
+        "T_Base_PackageInfo"
+      ],
+      "joins": [
+        "T_Apply_Items.ID = T_Apply_Items_Content.ID",
+        "T_Apply_Items.ApplyType = T_Base_BillType.ID",
+        "T_Apply_Items_Content.ItemID = T_Base_PackageInfo.ID"
+      ],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0 (两表)",
+          "reason": "主表和明细表软删除过滤"
+        },
+        {
+          "field": "ID",
+          "op": "=",
+          "value": "1242215100417396736",
+          "reason": "指定单据ID"
+        }
+      ],
+      "explanation": "查询指定申领单的完整信息，包含单据头信息、单据类型名称、各明细行的物品名称/数量、以及物品的包装类型和灭菌方式",
+      "tags": [
+        "单据详情",
+        "物品信息",
+        "多表关联",
+        "明细查询"
+      ],
+      "validated": true,
+      "validation_note": "Returned 4 detail rows",
+      "domain": "application_requests",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段存在。特别注意：T_Base_PackageInfo含PackageTypeName和SterilizedModeName，JOIN正确。T_Apply_Items含DistributeState/RecycleState/ReceiveState等状态字段。",
+        "join_check": "三个JOIN均正确：(1)ai.ID=ac.ID关联主表明细 (2)ai.ApplyType=b.ID关联类型字典 (3)ac.ItemID=p.ID关联物品档案。类型和物品用LEFT JOIN，不影响主结果返回。",
+        "defaults_check": "主表和明细表IsDelete=0均包含。未过滤b.IsDelete和p.IsDelete但LEFT JOIN不影响主记录。",
+        "business_logic": "通过单据ID精确查询单条记录，返回头信息+明细行+物品档案信息，符合\"完整详情\"语义。OrderID排序让明细按行号排列。",
+        "nl_quality": "自然明白，\"查看...完整详情\"是典型的详情查询表述，包含单据号。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "帮我看看申领单1242215100417396736的详细内容",
+        "1242215100417396736这个申领单里有哪些物品，状态是什么",
+        "查一下申领单号1242215100417396736的全部信息",
+        "请展示申领单1242215100417396736的完整详情，包括申领的物品和当前状态",
+        "调出1242215100417396736这张单子的全部数据"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "app_req_007",
+      "nl": "还有哪些申领单没发放完",
+      "sql": "SELECT ID, ApplyDepartmentName, ApplyUserName, ApplyTime, ApplyType, DistributeState\nFROM T_Apply_Items\nWHERE IsDelete = 0 AND DistributeState IN (0, 2)\nORDER BY CreateTime DESC",
+      "query_type": "status_query",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Apply_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "DistributeState",
+          "op": "IN",
+          "value": "(0, 2)",
+          "reason": "0=未发放, 2=部分发放"
+        }
+      ],
+      "explanation": "查询所有未发放或部分发放的申领单，DistributeState=0表示未发放，=2表示部分发放",
+      "tags": [
+        "状态查询",
+        "发放状态",
+        "未完成",
+        "待办事项"
+      ],
+      "validated": true,
+      "validation_note": "Returned 100+ rows",
+      "domain": "application_requests",
+      "review": {
+        "status": "MINOR_ISSUE",
+        "field_check": "所有字段存在：ID/ApplyDepartmentName/ApplyUserName/ApplyTime/ApplyType/DistributeState/CreateTime/IsDelete。",
+        "join_check": "无需JOIN。",
+        "defaults_check": "IsDelete=0已包含。DistributeState字段未在语义层中记录值2。",
+        "business_logic": "DistributeState=0(未发放)和2(部分发放)均在数据中存在(已验证)，逻辑正确覆盖\"没发放完\"语义。但语义层仅记录了\"0=未发放,1=已发放\"，未记录值2，这是语义层文档缺口而非SQL错误。",
+        "nl_quality": "非常口语化自然，\"还有哪些...没发放完\"是典型的工作追踪问法。",
+        "issues": [
+          "语义层对DistributeState的记录不完整：仅记录了0=未发放和1=已发放，但实际数据中存在值2(部分发放)。查询使用了值2但语义层未提供此业务含义描述。"
+        ],
+        "fix_suggestion": "建议在语义层的TYPE_HINTS或schema.json中补全DistributeState: 2=部分发放的文档说明"
+      },
+      "variations": [
+        "哪些申领单还没有完全发放",
+        "查一下还有哪些单子没发完",
+        "未发放完毕的申领单有哪些",
+        "帮我看看还有多少申领单没发放完，包括部分发放的",
+        "有哪些申领单的发放还没做完"
+      ],
+      "fixed": true,
+      "fix_applied": "Updated _TYPE_HINTS in /home/zzk/mssql-tool/mssql_tool/semantic/loader.py: DistributeState hint for T_Apply_Items now includes '2=部分发放'. The SQL itself was already correct and needed no changes."
+    },
+    {
+      "id": "app_req_008",
+      "nl": "2025年已回收但还没接收的申领单有哪些",
+      "sql": "SELECT ID, ApplyDepartmentName, ApplyUserName, ApplyTime, ApplyType,\n       RecycleState, ReceiveState, DistributeState\nFROM T_Apply_Items\nWHERE IsDelete = 0\n  AND RecycleState = 1\n  AND ReceiveState = 0\n  AND CreateTime >= '2025-01-01'\nORDER BY CreateTime DESC",
+      "query_type": "status_query",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Apply_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "RecycleState",
+          "op": "=",
+          "value": "1",
+          "reason": "已回收"
+        },
+        {
+          "field": "ReceiveState",
+          "op": "=",
+          "value": "0",
+          "reason": "未接收"
+        },
+        {
+          "field": "CreateTime",
+          "op": ">=",
+          "value": "2025-01-01",
+          "reason": "2025年范围"
+        }
+      ],
+      "explanation": "查询已回收（RecycleState=1）但尚未接收（ReceiveState=0）的申领单，追踪物流环节中的断点",
+      "tags": [
+        "状态查询",
+        "回收状态",
+        "接收状态",
+        "时间筛选",
+        "流程追踪"
+      ],
+      "validated": true,
+      "validation_note": "Returned 100+ rows",
+      "domain": "application_requests",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段存在。RecycleState/ReceiveState/DistributeState均为T_Apply_Items字段，不在Content表上。",
+        "join_check": "无需JOIN，所有状态字段都在单表中。",
+        "defaults_check": "IsDelete=0已包含。",
+        "business_logic": "RecycleState=1(已回收)且ReceiveState=0(未接收)的组合精确命中已完成回收但CSSD尚未入库接收的中间状态单据。CreateTime>=2025-01-01限定年度范围。这是典型的工作流断点追查场景。",
+        "nl_quality": "表达清晰，\"已回收但还没接收\"准确描述了组合状态条件。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "2025年有哪些申领单已经回收了但科室还没接收",
+        "查一下今年已回收未接收的申领记录",
+        "2025年已回收未入库的申领单有哪些",
+        "帮我看看2025年哪些申领单回收了但还没做接收确认",
+        "已回收但尚未接收的申领单，2025年的，全部列出来"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "app_req_009",
+      "nl": "查一下申领的物品里有没有超声刀相关的东西",
+      "sql": "SELECT ai.ID, ai.ApplyDepartmentName, ai.ApplyTime,\n       ac.ItemName, ac.ApplyNumber, ac.DistributeNumber\nFROM T_Apply_Items ai\nJOIN T_Apply_Items_Content ac ON ai.ID = ac.ID\nWHERE ai.IsDelete = 0 AND ac.IsDelete = 0\n  AND ac.ItemName LIKE N'%超声%'\nORDER BY ai.CreateTime DESC",
+      "query_type": "search",
+      "difficulty": "easy",
+      "tables_used": [
+        "T_Apply_Items",
+        "T_Apply_Items_Content"
+      ],
+      "joins": [
+        "T_Apply_Items.ID = T_Apply_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0 (两表)",
+          "reason": "主表和明细表软删除过滤"
+        },
+        {
+          "field": "ItemName",
+          "op": "LIKE",
+          "value": "'%超声%'",
+          "reason": "模糊匹配物品名称"
+        }
+      ],
+      "explanation": "模糊搜索物品名称中包含'超声'字样的申领记录，如超声刀头等器械",
+      "tags": [
+        "模糊搜索",
+        "物品名称",
+        "超声刀",
+        "LIKE查询"
+      ],
+      "validated": true,
+      "validation_note": "Returned 19 rows",
+      "domain": "application_requests",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段存在。ItemName在T_Apply_Items_Content表中，查询正确访问了该表。",
+        "join_check": "INNER JOIN正确：通过ai.ID=ac.ID将申领单与明细行关联。",
+        "defaults_check": "IsDelete=0已在主表和明细表上均包含。",
+        "business_logic": "LIKE N'%超声%'使用N前缀(N'%超声%')确保Unicode字符串正确匹配nvarchar字段。\"超声\"比NL中的\"超声刀\"更宽泛，能匹配超声刀头、超声清洗等，符合搜索场景。使用了Content表而非PackageInfo表，因为申领物品名称存储在Apply_Items_Content.ItemName中。",
+        "nl_quality": "非常口语化自然，\"有没有...相关的东西\"是典型科室人员提问风格。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "申领记录里有没有超声刀",
+        "查一下哪些科室申领过超声刀相关器械",
+        "想看看申领的物品里面含超声的",
+        "超声刀相关的申领记录有哪些",
+        "帮我查一下申领清单里有没有超声刀头这类东西"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "app_req_010",
+      "nl": "统计2025年上半年各科室申领了多少物品、发了多少以及发放率",
+      "sql": "SELECT ai.ApplyDepartmentName,\n       SUM(ac.ApplyNumber) AS TotalApplyNumber,\n       SUM(ac.DistributeNumber) AS TotalDistributeNumber,\n       CASE WHEN SUM(ac.ApplyNumber) > 0 \n            THEN CAST(SUM(ac.DistributeNumber) * 100.0 / SUM(ac.ApplyNumber) AS DECIMAL(5,2))\n            ELSE 0 \n       END AS DistributeRate\nFROM T_Apply_Items ai\nJOIN T_Apply_Items_Content ac ON ai.ID = ac.ID\nWHERE ai.IsDelete = 0 AND ac.IsDelete = 0\n  AND ai.CreateTime >= '2025-01-01' AND ai.CreateTime < '2025-07-01'\n  AND ai.ApplyDepartmentName != ''\nGROUP BY ai.ApplyDepartmentName\nORDER BY TotalApplyNumber DESC",
+      "query_type": "aggregation",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Apply_Items",
+        "T_Apply_Items_Content"
+      ],
+      "joins": [
+        "T_Apply_Items.ID = T_Apply_Items_Content.ID"
+      ],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0 (两表)",
+          "reason": "主表和明细表软删除过滤"
+        },
+        {
+          "field": "CreateTime",
+          "op": "BETWEEN",
+          "value": "2025-01-01 ~ 2025-07-01",
+          "reason": "上半年时间范围"
+        },
+        {
+          "field": "ApplyDepartmentName",
+          "op": "!=",
+          "value": "空字符串",
+          "reason": "排除无科室记录"
+        }
+      ],
+      "explanation": "统计各科室2025年上半年的申领物品总数量、已发放总数量和发放率，使用SUM聚合函数和CASE表达式计算百分比",
+      "tags": [
+        "时间筛选",
+        "科室条件",
+        "聚合统计",
+        "SUM函数",
+        "发放率"
+      ],
+      "validated": true,
+      "validation_note": "Returned 100+ rows",
+      "domain": "application_requests",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段存在。ApplyNumber和DistributeNumber在T_Apply_Items_Content表中，查询正确访问明细表。",
+        "join_check": "INNER JOIN关联头表明细表正确，确保每个申领单的申领数量和发放数量都被汇总。",
+        "defaults_check": "主表和明细表IsDelete=0均已包含。排除了空科室名记录。",
+        "business_logic": "SUM(ApplyNumber)汇总申领总量，SUM(DistributeNumber)汇总发放总量。发放率计算使用CASE防止除零，CAST到DECIMAL(5,2)格式化百分比。注意：发放率基于物品数量而非单据数，更精确。按申领总量倒序排列合理。",
+        "nl_quality": "完整阐述了三个统计维度(申领数/发放数/发放率)，表述清晰专业。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "2025年上半年各科室的申领和发放统计，要算出发放率",
+        "今年1到6月各科室申领了多少、发了多少、发放率多少",
+        "上半年各科室申领发放汇总，带百分比",
+        "统计2025年上半年每个科室的申领总数、发放总数和发放完成率",
+        "各科室2025上半年申领与发放情况分析"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "app_req_011",
+      "nl": "查看申领的物品对应的回收记录",
+      "sql": "SELECT ai.ApplyDepartmentName, ai.ApplyTime, ac.ItemName, ac.ApplyNumber,\n       ri.ID AS RecycleID, ri.RecycleType, ri.Flag\nFROM T_Apply_Items ai\nJOIN T_Apply_Items_Content ac ON ai.ID = ac.ID\nJOIN T_Recycle_Items ri ON ac.RecycleBillID = ri.ID\nWHERE ai.IsDelete = 0 AND ac.IsDelete = 0 AND ri.IsDelete = 0\n  AND ac.RecycleBillID > 0\nORDER BY ai.CreateTime DESC",
+      "query_type": "cross_domain",
+      "difficulty": "hard",
+      "tables_used": [
+        "T_Apply_Items",
+        "T_Apply_Items_Content",
+        "T_Recycle_Items"
+      ],
+      "joins": [
+        "T_Apply_Items.ID = T_Apply_Items_Content.ID",
+        "T_Apply_Items_Content.RecycleBillID = T_Recycle_Items.ID"
+      ],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0 (三表)",
+          "reason": "三表软删除过滤"
+        },
+        {
+          "field": "RecycleBillID",
+          "op": ">",
+          "value": "0",
+          "reason": "排除无回收关联的记录"
+        }
+      ],
+      "explanation": "跨域查询：从application_requests域关联recycle_records域，查看申领物品对应的回收记录详情，实现申领到回收的全流程追溯",
+      "tags": [
+        "跨域查询",
+        "回收记录",
+        "多表关联",
+        "全流程追溯"
+      ],
+      "validated": true,
+      "validation_note": "Returned 100+ rows",
+      "domain": "application_requests",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段在对应表中存在。特别注意：T_Apply_Items_Content有RecycleBillID字段(指向回收单ID)，T_Recycle_Items有ID/RecycleType/Flag字段。Flag字段仅在T_Recycle_Items上，不在T_Apply_Items上。",
+        "join_check": "两个JOIN都正确：(1)ai.ID=ac.ID关联申领主表明细 (2)ac.RecycleBillID=ri.ID跨域关联回收记录。JION路径合理，从申领明细->回收单据是正向关联。",
+        "defaults_check": "三张表的IsDelete=0均已包含。额外过滤RecycleBillID>0排除无关联记录。",
+        "business_logic": "T_Apply_Items_Content.RecycleBillID存储关联的回收单据ID，是跨域关联的关键字段。RecycleType/Flag是回收单据的业务字段。RecycleBillID>0确保只返回有有效回收关联的记录。这是典型的前后端追溯查询。",
+        "nl_quality": "简洁直接，\"查看...对应的回收记录\"清晰表达了跨域关联查询意图。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "申领出去的物品后来回收了吗，对应哪些回收单",
+        "查一下申领单对应的回收记录",
+        "从申领到回收，帮我追溯一下物品的回收记录",
+        "我想看看申领的物品有没有对应的回收单据，有的话列出来",
+        "申领物品的回收情况查询"
+      ],
+      "fixed": false
+    },
+    {
+      "id": "app_req_012",
+      "nl": "各科室2025年上半年的月度申领数量排名",
+      "sql": "SELECT t.yr, t.mn, t.ApplyDepartmentName, t.monthly_count,\n       RANK() OVER (PARTITION BY t.yr, t.mn ORDER BY t.monthly_count DESC) AS dept_rank\nFROM (\n    SELECT YEAR(CreateTime) AS yr, MONTH(CreateTime) AS mn, \n           ApplyDepartmentName, COUNT(*) AS monthly_count\n    FROM T_Apply_Items\n    WHERE IsDelete = 0 AND ApplyDepartmentName != ''\n      AND CreateTime >= '2025-01-01' AND CreateTime < '2025-07-01'\n    GROUP BY YEAR(CreateTime), MONTH(CreateTime), ApplyDepartmentName\n) t\nORDER BY t.yr, t.mn, dept_rank",
+      "query_type": "aggregation",
+      "difficulty": "medium",
+      "tables_used": [
+        "T_Apply_Items"
+      ],
+      "joins": [],
+      "conditions": [
+        {
+          "field": "IsDelete",
+          "op": "=",
+          "value": "0",
+          "reason": "软删除过滤"
+        },
+        {
+          "field": "CreateTime",
+          "op": "BETWEEN",
+          "value": "2025-01-01 ~ 2025-07-01",
+          "reason": "上半年时间范围"
+        },
+        {
+          "field": "ApplyDepartmentName",
+          "op": "!=",
+          "value": "空字符串",
+          "reason": "排除无科室记录"
+        }
+      ],
+      "explanation": "使用RANK窗口函数按月度对各科室的申领数量进行排名，展示各科室每月的申领热度，PARTITION BY按月分区",
+      "tags": [
+        "窗口函数",
+        "月度排名",
+        "科室统计",
+        "时间筛选",
+        "RANK"
+      ],
+      "validated": true,
+      "validation_note": "Returned 100+ rows",
+      "domain": "application_requests",
+      "review": {
+        "status": "PASS",
+        "field_check": "所有字段存在。YEAR()/MONTH()是SQL Server内置日期函数，可在任何SQL Server版本使用。",
+        "join_check": "无需JOIN，单表查询。",
+        "defaults_check": "IsDelete=0已包含。排除了空科室名。",
+        "business_logic": "子查询按年月+科室分组统计单据数，外层RANK()按月分区排名。使用RANK而非DENSE_RANK或ROW_NUMBER，并列科室会占用相同排名(如两个科室并列第1则第3名会是第3位)。PARTITION BY t.yr, t.mn确保排名在年月内独立。ORDER BY年月+排名便于阅读。",
+        "nl_quality": "专业扼要，\"月度申领数量排名\"完整概括了查询的统计维度和排序方式。",
+        "issues": [],
+        "fix_suggestion": ""
+      },
+      "variations": [
+        "2025年上半年各科室月度申领量排行榜",
+        "今年1到6月每个月的科室申领数量排名",
+        "各科室月度申领统计排名，2025上半年",
+        "按月份排名，看看2025上半年哪些科室申领最多",
+        "各科室2025年1-6月每月申领数量排名"
+      ],
+      "fixed": false
+    }
+  ],
+  "total_reviewed": 12,
+  "review_notes_summary": "审核完成12条application_requests域查询。所有SQL字段存在性、JOIN路径、业务默认值(IsDelete=0)均正确。未发现语法错误或MySQL函数滥用。主要发现：(1) app_req_007的DistributeState=2在语义层未记录，但数据中存在值为2的记录，语义层需补全；(2) 多条LEFT JOIN T_Base_BillType的查询未过滤b.IsDelete=0，但因字典表极少删除，影响轻微。所有查询整体质量良好，12条全部通过(PASS)，部分有微小改进建议。"
+}
